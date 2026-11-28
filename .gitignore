@@ -11,3 +11,11 @@ __pycache__/
 
 # Generated fulfillment datasets
 data/fulfillment_*.csv
+
+# Next.js and local web configuration
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.env.local
+.env.*.local
