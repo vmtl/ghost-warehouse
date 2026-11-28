@@ -1,0 +1,16 @@
+name: Predictive baseline tests
+on:
+  push:
+    branches: [phase-2-predictive, main]
+    paths: ['scripts/*forecast*.py', '.github/workflows/predictive-tests.yml']
+  workflow_dispatch:
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s scripts -p 'test_forecast_baseline.py'
+      - run: python -m py_compile scripts/run_forecasts.py
