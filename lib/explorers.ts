@@ -32,3 +32,21 @@ export async function warehouse(f:Filters){
  await c.query('COMMIT');return {zones,zone,aisles,aisle,locations,selected,contents};
  }catch(e){await c.query('ROLLBACK').catch(()=>{});throw e;}finally{c.release();}
 }
+
+export async function orders(f:Filters){
+ const q=field(f,'q'),status=field(f,'status'),reason=field(f,'reason'),age=field(f,'age'),selected=field(f,'order');
+ const page=Math.max(1,Math.min(100000,Math.floor(Number(field(f,'page'))||1)));
+ const c=await getPool().connect();
+ try{
+ await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+ const where="WHERE ($1='' OR strpos(lower(order_number),lower($1))>0 OR EXISTS (SELECT 1 FROM reporting.order_explorer_lines l WHERE l.order_number=o.order_number AND strpos(lower(concat_ws(' ',l.sku,l.product_name)),lower($1))>0)) AND ($2='' OR status=$2) AND ($3='' OR pending_reason=$3) AND ($4='' OR ($4='under24' AND age_hours<24) OR ($4='24to72' AND age_hours>=24 AND age_hours<72) OR ($4='72plus' AND age_hours>=72))";
+ const args=[q,status,reason,age];
+ const count=Number((await c.query('SELECT count(*) AS total FROM reporting.order_explorer o '+where,args)).rows[0].total);
+ const last=Math.max(1,Math.ceil(count/50)),current=Math.min(page,last);
+ const rows=(await c.query("SELECT *,to_char(placed_at AT TIME ZONE 'America/Chicago','YYYY-MM-DD HH24:MI') AS placed_local FROM reporting.order_explorer o "+where+' ORDER BY placed_at DESC,order_number LIMIT 50 OFFSET $5',[...args,(current-1)*50])).rows;
+ const detail=selected?(await c.query("SELECT *,to_char(placed_at AT TIME ZONE 'America/Chicago','YYYY-MM-DD HH24:MI') AS placed_local FROM reporting.order_explorer WHERE order_number=$1",[selected])).rows[0]:undefined;
+ const lines=detail?(await c.query('SELECT *,next_arrival::text AS arrival FROM reporting.order_explorer_lines WHERE order_number=$1 ORDER BY sku',[selected])).rows:[];
+ const events=detail?(await c.query("SELECT event_type,to_char(occurred_at AT TIME ZONE 'America/Chicago','YYYY-MM-DD HH24:MI:SS') AS event_local FROM reporting.order_explorer_events WHERE order_number=$1 ORDER BY occurred_at,event_type",[selected])).rows:[];
+ await c.query('COMMIT');return {rows,count,current,last,q,status,reason,age,detail,lines,events};
+ }catch(e){await c.query('ROLLBACK').catch(()=>{});throw e;}finally{c.release();}
+}
