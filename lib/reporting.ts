@@ -2,6 +2,8 @@ import 'server-only';
 import { Pool } from 'pg';
 
 export type Daily = {operating_date:string; opening_inventory:string; opening_backlog:number; new_orders:number; shipped_orders:number; shipped_units:string; closing_backlog:number; closing_inventory:string; units_received:string; units_deferred_receiving:string; purchase_orders_created:number; units_ordered:string; purchase_value:string; suppliers_deferred:number|null};
+export type Backlog = {as_of_date:string|null;outstanding_orders:string;avg_age_hours:string|null;age_under_24h:string;age_24_to_72h:string;age_72h_plus:string};
+export type FulfillmentDaily = {operating_date:string;net_backlog_growth:number;shipment_demand_pct:string|null};
 export type Inventory = {products:string;out_of_stock:string;units:string;inventory_cost:string};
 export type Fulfillment = {status:string;pending_reason:string;orders:string};
 export type Procurement = {status:string;purchase_orders:string;units_ordered:string;units_received:string;units_outstanding:string;ordered_value:string};
@@ -19,7 +21,7 @@ export function getPool(){
   }
   return pool;
 }
-export async function readSnapshot(){
+export async function readSnapshot(includeBacklog=false){
   const client=await getPool().connect();
   try {
     await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
@@ -28,9 +30,11 @@ export async function readSnapshot(){
     const fulfillment=(await client.query<Fulfillment>('SELECT * FROM reporting.fulfillment ORDER BY status,pending_reason')).rows;
     const procurement=(await client.query<Procurement>('SELECT * FROM reporting.procurement ORDER BY status')).rows;
     const workforce=(await client.query<Workforce>('SELECT * FROM reporting.workforce ORDER BY department,shift')).rows;
+    const backlog=includeBacklog?(await client.query<Backlog>('SELECT as_of_date::text, outstanding_orders, avg_age_hours, age_under_24h, age_24_to_72h, age_72h_plus FROM reporting.fulfillment_backlog')).rows[0]:undefined;
+    const fulfillmentDaily=includeBacklog?(await client.query<FulfillmentDaily>('SELECT operating_date::text, net_backlog_growth, shipment_demand_pct FROM reporting.fulfillment_daily ORDER BY operating_date DESC LIMIT 90')).rows:[];
     if(!inventory) throw new Error('Inventory report unavailable');
     await client.query('COMMIT');
-    return {daily,inventory,fulfillment,procurement,workforce};
+    return {daily,inventory,fulfillment,procurement,workforce,backlog,fulfillmentDaily};
   } catch(error) { await client.query('ROLLBACK').catch(()=>{}); throw error; }
   finally {client.release();}
 }
