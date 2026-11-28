@@ -1,0 +1,136 @@
+"""Due purchase order receiving with conservative storage placement.
+CLI previews only. receive_due(cursor, day) is for the atomic daily pipeline.
+"""
+import argparse
+import os
+from collections import defaultdict
+from datetime import date, datetime, time
+from decimal import Decimal
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo('America/Chicago')
+
+
+def capacity(product, slot):
+    """Product: (weight, length, width, height); slot: (units, weight, L,W,H,volume)."""
+    if any(x is None or Decimal(x) <= 0 for x in (*product, *slot)):
+        return 0
+    weight, pl, pw, ph = map(Decimal, product)
+    units, limit, ll, lw, lh, volume = map(Decimal, slot)
+    grid = int(ll // pl) * int(lw // pw) * int(lh // ph)
+    return min(int(units), int(limit // weight), grid,
+               int(volume * 1000000 // (pl * pw * ph)))
+
+
+def build_plan(lines, slots, balances):
+    """Plan against a private snapshot; no mixing SKUs or use of secure slots.
+    lines: (line_id, po_id, product_id, outstanding, weight,L,W,H).
+    slots: (location_id, code, units, weight,L,W,H,volume,priority).
+    balances: (product_id,location_id,on_hand).
+    """
+    occupied = defaultdict(dict)
+    for pid, lid, qty in balances:
+        if qty < 0:
+            raise RuntimeError('Negative stock before receiving')
+        if qty:
+            occupied[lid][pid] = int(qty)
+    ordered_slots = sorted(slots, key=lambda s: (s[-1], s[1]))
+    placements = []
+    deferred = 0
+    for line_id, po_id, pid, outstanding, *product in lines:
+        need = int(outstanding)
+        if need <= 0:
+            raise RuntimeError('Invalid outstanding purchase quantity')
+        existing = [s for s in ordered_slots if set(occupied.get(s[0], {})) == {pid}]
+        empty = [s for s in ordered_slots if not occupied.get(s[0])]
+        for slot in existing + empty:
+            lid = slot[0]
+            current = occupied[lid].get(pid, 0)
+            room = max(0, capacity(product, slot[2:8]) - current)
+            take = min(need, room)
+            if take:
+                placements.append((line_id, po_id, pid, lid, take))
+                occupied[lid][pid] = current + take
+                need -= take
+            if not need:
+                break
+        deferred += need
+    return placements, deferred
+
+
+def load_plan(c, day):
+    lines = c.execute('''SELECT b.purchase_order_line_id,b.purchase_order_id,b.product_id,
+        b.quantity_outstanding,p.weight_kg,p.package_length_cm,p.package_width_cm,p.package_height_cm
+        FROM ghost.purchase_line_balance b JOIN ghost.purchase_orders po USING(purchase_order_id)
+        JOIN ghost.products p USING(product_id)
+        WHERE po.status IN ('OPEN','PARTIALLY_RECEIVED') AND po.expected_delivery_on <= %s
+        AND b.quantity_outstanding > 0
+        ORDER BY po.expected_delivery_on,po.purchase_order_id,b.purchase_order_line_id''',(day,)).fetchall()
+    slots = c.execute('''SELECT l.location_id,l.location_code,l.capacity_units,l.max_weight_kg,
+        l.length_cm,l.width_cm,l.height_cm,l.capacity_volume_m3,coalesce(l.pick_priority,5)
+        FROM ghost.locations l JOIN ghost.zones z USING(zone_id)
+        WHERE l.active AND NOT l.secure AND z.zone_type='STORAGE' ''').fetchall()
+    balances = c.execute('SELECT product_id,location_id,on_hand FROM ghost.inventory_balance').fetchall()
+    placements, deferred = build_plan(lines, slots, balances)
+    return lines, placements, deferred
+
+
+def receive_due(c, day):
+    """Caller owns the transaction; invoke before daily demand/fulfillment."""
+    if day.weekday() == 6:
+        raise ValueError('Sunday is not an operating day')
+    c.execute('SELECT pg_advisory_xact_lock(612006)')
+    c.execute('LOCK TABLE ghost.inventory_movements, ghost.purchase_orders, ghost.purchase_order_lines, ghost.inbound_receipts IN SHARE ROW EXCLUSIVE MODE')
+    opening = c.execute('SELECT coalesce(sum(on_hand),0) FROM ghost.inventory_balance').fetchone()[0]
+    lines, placements, deferred = load_plan(c, day)
+    stamp = datetime.combine(day,time(6),tzinfo=TZ)
+    received = 0
+    for line, po, pid, lid, qty in placements:
+        code = f'RCV-{day:%Y%m%d}-{line}-{lid}'
+        movement = c.execute('''INSERT INTO ghost.inventory_movements
+            (product_id,to_location_id,quantity,movement_type,occurred_at,reference_type,reference_id)
+            VALUES (%s,%s,%s,'RECEIPT',%s,'PURCHASE_RECEIPT',%s) RETURNING movement_id''',
+            (pid,lid,qty,stamp,code)).fetchone()[0]
+        c.execute('''INSERT INTO ghost.inbound_receipts
+            (receipt_code,purchase_order_line_id,product_id,location_id,quantity_received,received_at,movement_id)
+            VALUES (%s,%s,%s,%s,%s,%s,%s)''',(code,line,pid,lid,qty,stamp,movement))
+        received += qty
+    for po in sorted({r[1] for r in lines}):
+        outstanding, total_received = c.execute('''SELECT sum(quantity_outstanding),sum(quantity_received)
+            FROM ghost.purchase_line_balance WHERE purchase_order_id=%s''',(po,)).fetchone()
+        status = 'RECEIVED' if outstanding == 0 else 'PARTIALLY_RECEIVED' if total_received else 'OPEN'
+        c.execute('UPDATE ghost.purchase_orders SET status=%s WHERE purchase_order_id=%s',(status,po))
+    closing, negatives = c.execute('SELECT coalesce(sum(on_hand),0),count(*) FILTER (WHERE on_hand<0) FROM ghost.inventory_balance').fetchone()
+    if closing != opening + received or negatives or received+deferred != sum(int(r[3]) for r in lines):
+        raise RuntimeError('Receiving reconciliation failed')
+    if c.execute('SELECT 1 FROM ghost.purchase_line_balance WHERE quantity_outstanding < 0 LIMIT 1').fetchone():
+        raise RuntimeError('Over-receipt detected')
+    return dict(units_received=received,units_deferred=deferred,receipt_rows=len(placements))
+
+
+def main():
+    import psycopg
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--preview',action='store_true',required=True)
+    parser.add_argument('--date',required=True,type=date.fromisoformat)
+    args = parser.parse_args()
+    if args.date.weekday() == 6:
+        parser.error('Sunday is not an operating day')
+    with psycopg.connect(os.environ['DATABASE_URL']) as conn, conn.cursor() as c:
+        c.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
+        last = c.execute('SELECT max(operating_date) FROM ghost.daily_operations').fetchone()[0]
+        if last is not None and args.date <= last:
+            parser.error('Preview date must follow the last completed day')
+        lines, placements, deferred = load_plan(c,args.date)
+        print(f'{args.date}: receiving preview using current stock (no writes; last completed day {last})')
+        print(f'Due purchase orders: {len({r[1] for r in lines})}')
+        print(f'Due purchase lines: {len(lines)}')
+        print(f'Due units: {sum(int(r[3]) for r in lines)}')
+        print(f'Units placeable: {sum(r[4] for r in placements)}')
+        print(f'Units deferred: {deferred}')
+        print(f'Receipt rows: {len(placements)}')
+        print(f'Distinct storage locations: {len({r[3] for r in placements})}')
+
+
+if __name__ == '__main__':
+    main()
