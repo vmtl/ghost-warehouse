@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import {Explorer} from './explorers';
+import {Intelligence} from './intelligence';
+import {field} from '../lib/explorers';
 import type {Filters} from '../lib/explorers';
 import type {ReactNode} from 'react';
 import {readSnapshot,type Snapshot,type Daily} from '../lib/reporting';
-export const sections=[{id:'overview',label:'Overview',icon:'◈'},{id:'inventory',label:'Inventory',icon:'▦'},{id:'products',label:'Product explorer',icon:'▤'},{id:'warehouse',label:'Warehouse map',icon:'▥'},{id:'fulfillment',label:'Fulfillment',icon:'⇄'},{id:'procurement',label:'Procurement',icon:'↳'},{id:'workforce',label:'Workforce',icon:'◎'},{id:'engineering',label:'Engineering',icon:'⌘'},{id:'case-studies',label:'Case studies',icon:'▤'}];
+export const sections=[{id:'overview',label:'Overview',icon:'◈'},{id:'inventory',label:'Inventory',icon:'▦'},{id:'products',label:'Product explorer',icon:'▤'},{id:'warehouse',label:'Warehouse map',icon:'▥'},{id:'fulfillment',label:'Fulfillment',icon:'⇄'},{id:'procurement',label:'Procurement',icon:'↳'},{id:'suppliers',label:'Suppliers',icon:'◇'},{id:'workforce',label:'Workforce',icon:'◎'},{id:'employees',label:'Employee explorer',icon:'◉'},{id:'quality',label:'Data quality',icon:'✓'},{id:'engineering',label:'Engineering',icon:'⌘'},{id:'case-studies',label:'Case studies',icon:'▤'}];
 const nf=new Intl.NumberFormat('en-US');
 const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
 const n=(v:string|number|undefined|null)=>nf.format(Number(v??0));
@@ -43,7 +45,19 @@ export async function Dashboard({section,filters={}}:{section:string;filters?:Fi
   const name=sections.find(x=>x.id===section)?.label??'Overview';
   const isDocs=section==='engineering'||section==='case-studies';
   const isExplorer=section==='products'||section==='warehouse';
+  const isIntelligence=['suppliers','employees','quality'].includes(section);
   let snapshot:Snapshot|undefined;
-  if(!isDocs&&!isExplorer){try{snapshot=await readSnapshot();}catch{console.error('Warehouse reporting unavailable');}}
-  return <div className="shell"><aside><Link href="/" className="brand"><span className="mark">G</span><div><b>GHOST<span> / </span>WAREHOUSE</b><small>PERFORMANCE PARTS LOGISTICS</small></div></Link><div className="nav-label">OPERATIONS INTELLIGENCE</div><nav aria-label="Main navigation">{sections.map(s=><Link key={s.id} href={s.id==='overview'?'/':'/'+s.id} aria-current={section===s.id?'page':undefined} className={section===s.id?'active':''}><span aria-hidden="true">{s.icon}</span>{s.label}</Link>)}</nav><div className="side-footer">SYNTHETIC WAREHOUSE<br/><span>Data engineering portfolio · v0.2</span></div></aside><main><header><div><div className="eyebrow">GHOST / OPERATIONS</div><h1>{name}</h1><p>Performance parts distribution · operational intelligence</p></div><div className="status">{snapshot?<><i/>As of {snapshot.daily.at(-1)?.operating_date??'no operating history'}</>:isDocs?'Project documentation':isExplorer?'Current inventory':'Data unavailable'}</div></header>{isDocs?<Documentation section={section}/>:isExplorer?<Explorer section={section} filters={filters}/>:snapshot?<Operational section={section} s={snapshot}/>:<Panel title="Reporting temporarily unavailable"><p>Live metrics could not be loaded. No synthetic fallback values are displayed. Please try again later.</p></Panel>}<footer>Ghost Warehouse · Fictional, synthetic data · Not affiliated with BMW · Completed-day reporting</footer></main></div>
+  if(!isDocs&&!isExplorer&&!isIntelligence){try{snapshot=await readSnapshot();}catch{console.error('Warehouse reporting unavailable');}}
+  return <div className="shell"><aside><Link href="/" className="brand"><span className="mark">G</span><div><b>GHOST<span> / </span>WAREHOUSE</b><small>PERFORMANCE PARTS LOGISTICS</small></div></Link><div className="nav-label">OPERATIONS INTELLIGENCE</div><nav aria-label="Main navigation">{sections.map(s=><Link key={s.id} href={s.id==='overview'?'/':'/'+s.id} aria-current={section===s.id?'page':undefined} className={section===s.id?'active':''}><span aria-hidden="true">{s.icon}</span>{s.label}</Link>)}</nav><div className="side-footer">SYNTHETIC WAREHOUSE<br/><span>Data engineering portfolio · v0.3</span></div></aside><main><header><div><div className="eyebrow">GHOST / OPERATIONS</div><h1>{name}</h1><p>Performance parts distribution · operational intelligence</p></div><div className="status">{snapshot?<><i/>As of {snapshot.daily.at(-1)?.operating_date??'no operating history'}</>:isDocs?'Project documentation':isExplorer||isIntelligence?'Current reporting':'Data unavailable'}</div></header>{isDocs?<Documentation section={section}/>:isExplorer?<Explorer section={section} filters={filters}/>:isIntelligence?<Intelligence section={section} filters={filters}/>:snapshot?<Historical section={section} s={snapshot} filters={filters}/>:<Panel title="Reporting temporarily unavailable"><p>Live metrics could not be loaded. No synthetic fallback values are displayed. Please try again later.</p></Panel>}<footer>Ghost Warehouse · Fictional, synthetic data · Not affiliated with BMW · Completed-day reporting</footer></main></div>
+}
+
+function Historical({section,s,filters}:{section:string;s:Snapshot;filters:Filters}){
+ const valid=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v));
+ const rawFrom=field(filters,'from'),rawTo=field(filters,'to');
+ const from=valid(rawFrom)?rawFrom:'',to=valid(rawTo)?rawTo:'';
+ const invalid=Boolean(from&&to&&from>to);
+ const selected=invalid?[]:s.daily.filter(d=>(!from||d.operating_date>=from)&&(!to||d.operating_date<=to));
+ // Current snapshot cards remain unchanged; only historical charts/tables use the selected dates.
+ const filtered={...s,daily:selected};
+ return <><section className="panel"><h2>Historical date range</h2><form className="explorer-form" action={section==='overview'?'/':'/'+section}><label>From<input type="date" name="from" defaultValue={from}/></label><label>Through<input type="date" name="to" defaultValue={to}/></label><button>Apply range</button><Link href={section==='overview'?'/':'/'+section}>Reset</Link></form><p className="muted">{invalid?'Start date must not follow end date.':selected.length+' matching completed operating days in the latest 90-day record window.'} Current-state metrics remain all-time snapshots; charts and historical tables use the selected range. Latest-day KPI cards in Fulfillment reflect the last matching date (zero when no days match).</p></section><Operational section={section} s={filtered}/></>;
 }
