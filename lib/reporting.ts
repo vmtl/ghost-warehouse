@@ -7,13 +7,14 @@ export type Fulfillment = {status:string;pending_reason:string;orders:string};
 export type Procurement = {status:string;purchase_orders:string;units_ordered:string;units_received:string;units_outstanding:string;ordered_value:string};
 export type Workforce = {department:string;shift:string;employees:string};
 let pool:Pool|undefined;
-function getPool(){
+export function getPool(){
   if(!pool){
     const uri=process.env.REPORTING_DATABASE_URL;
     if(!uri) throw new Error('Reporting configuration missing');
     const parsed=new URL(uri);
     if(decodeURIComponent(parsed.username)!=='ghost_web_app') throw new Error('Restricted reporting login required');
-    pool=new Pool({connectionString:uri,max:2,connectionTimeoutMillis:8000,idleTimeoutMillis:10000,statement_timeout:10000});
+    parsed.searchParams.set('sslmode','verify-full');
+    pool=new Pool({connectionString:parsed.toString(),max:2,connectionTimeoutMillis:8000,idleTimeoutMillis:10000,statement_timeout:10000});
     pool.on('error',()=>console.error('Reporting pool idle connection error'));
   }
   return pool;
