@@ -1,6 +1,7 @@
-"""One atomic operating day. Requires migration 007 and the imported pilot.
+"""One atomic operating day. Requires migration 010 and the imported pilot.
 Run: python scripts/simulate_day.py --date YYYY-MM-DD
-No replenishment yet. Packing/shipping durations are conceptual, not resource constrained.
+Receiving, fulfillment and purchasing share one transaction.
+Packing/shipping durations and receiving labor are not resource constrained.
 """
 import argparse
 import os
@@ -9,6 +10,8 @@ from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 import psycopg
 from generate_daily_orders import generate
+from receive_inventory import receive_due
+from replenishment import create_purchase_orders
 from pick_paths import build_network, read_locations, route
 
 TZ = ZoneInfo('America/Chicago')
@@ -30,7 +33,7 @@ def require(condition, message):
 def run(day):
     with psycopg.connect(os.environ['DATABASE_URL']) as conn, conn.cursor() as c:
         c.execute('SELECT pg_advisory_xact_lock(612006)')
-        c.execute('LOCK TABLE ghost.inventory_movements, ghost.orders IN SHARE ROW EXCLUSIVE MODE')
+        c.execute('LOCK TABLE ghost.inventory_movements, ghost.orders, ghost.purchase_orders, ghost.purchase_order_lines, ghost.inbound_receipts IN SHARE ROW EXCLUSIVE MODE')
         if c.execute('SELECT 1 FROM ghost.daily_operations WHERE operating_date=%s', (day,)).fetchone():
             return f'{day}: already processed; no changes made.'
         require(c.execute("SELECT 1 FROM ghost.pilot_imports WHERE batch_id='pilot-2026-11-23'").fetchone(), 'Import pilot first')
@@ -40,12 +43,17 @@ def run(day):
         close = datetime.combine(day, time(22), tzinfo=TZ)
         require(not c.execute("SELECT 1 FROM ghost.orders WHERE status NOT IN ('NEW','BACKORDER','SHIPPED','CANCELLED') LIMIT 1").fetchone(), 'Unexpected in-progress order')
         require(not c.execute('SELECT 1 FROM ghost.orders WHERE placed_at >= %s LIMIT 1', (start,)).fetchone(), 'Future orders already exist')
+        opening = c.execute("SELECT coalesce(sum(on_hand),0) FROM ghost.inventory_balance").fetchone()[0]
+        prior = c.execute("SELECT closing_inventory,closing_backlog FROM ghost.daily_operations WHERE operating_date=%s",(last,)).fetchone()
+        require(prior is not None and opening == prior[0], "Opening inventory differs from previous close")
+        inbound = receive_due(c, day)
         stock = defaultdict(dict)
         for pid, lid, q, code in c.execute('SELECT b.product_id,b.location_id,b.on_hand,l.location_code FROM ghost.inventory_balance b JOIN ghost.locations l USING(location_id) ORDER BY b.product_id,l.location_code'):
             require(q >= 0, 'Negative opening stock')
             stock[pid][lid] = [q, code]
-        opening = sum(v[0] for locs in stock.values() for v in locs.values())
+        require(sum(v[0] for locs in stock.values() for v in locs.values()) == opening + inbound["units_received"], "Receiving snapshot mismatch")
         backlog = c.execute("SELECT count(*) FROM ghost.orders WHERE status IN ('NEW','BACKORDER')").fetchone()[0]
+        require(backlog == prior[1], "Opening backlog differs from previous close")
         customers = c.execute("SELECT customer_id,channel FROM ghost.customers WHERE status='ACTIVE' ORDER BY customer_id").fetchall()
         products = c.execute('SELECT product_id,retail_price FROM ghost.products WHERE active ORDER BY product_id').fetchall()
         demand = generate(day, customers, products, TZ)
@@ -83,7 +91,7 @@ def run(day):
                     complete = False
                     break
             if not complete:
-                c.execute("UPDATE ghost.orders SET status='BACKORDER' WHERE order_id=%s",(oid,))
+                c.execute("UPDATE ghost.orders SET status='BACKORDER', pending_reason='INSUFFICIENT_STOCK' WHERE order_id=%s",(oid,))
                 continue
             trip = route(graph,coords,[a[4] for a in allocations],optimize=True)
             distance = float(trip['distance_ft'])
@@ -96,7 +104,7 @@ def run(day):
                 if picked <= end and picked + timedelta(minutes=12) <= close:
                     options.append((begin,eid,picked))
             if not options:
-                c.execute("UPDATE ghost.orders SET status='BACKORDER' WHERE order_id=%s",(oid,))
+                c.execute("UPDATE ghost.orders SET status='BACKORDER', pending_reason='PICKER_OR_CUTOFF' WHERE order_id=%s",(oid,))
                 continue
             begin,eid,picked = min(options)
             workers[eid][0] = picked
@@ -110,16 +118,26 @@ def run(day):
                 c.execute("INSERT INTO ghost.inventory_movements(product_id,from_location_id,quantity,movement_type,occurred_at,reference_type,reference_id) VALUES (%s,%s,%s,'SHIP',%s,'DAILY_SHIPMENT',%s)",(pid,lid,q,ship,f'{number}-{i:03d}'))
                 stock[pid][lid][0] -= q
                 units += q
-            c.execute("UPDATE ghost.orders SET status='SHIPPED' WHERE order_id=%s",(oid,))
+            c.execute("UPDATE ghost.orders SET status='SHIPPED', pending_reason=NULL WHERE order_id=%s",(oid,))
             shipped += 1
         closing, negatives = c.execute('SELECT coalesce(sum(on_hand),0),count(*) FILTER (WHERE on_hand<0) FROM ghost.inventory_balance').fetchone()
         remaining = c.execute("SELECT count(*) FROM ghost.orders WHERE status IN ('NEW','BACKORDER')").fetchone()[0]
-        require(negatives==0 and closing==opening-units, 'Inventory reconciliation failed')
+        require(negatives==0 and closing==opening+inbound["units_received"]-units, 'Inventory reconciliation failed')
         require(backlog+len(demand)==shipped+remaining,'Order reconciliation failed')
         actual = {(p,l):q for p,l,q in c.execute('SELECT product_id,location_id,on_hand FROM ghost.inventory_balance')}
         require(actual=={(p,l):v[0] for p,locs in stock.items() for l,v in locs.items()},'Location-level reconciliation failed')
-        c.execute('INSERT INTO ghost.daily_operations(operating_date,opening_inventory,opening_backlog,new_orders,shipped_orders,shipped_units,closing_backlog,closing_inventory) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)',(day,opening,backlog,len(demand),shipped,units,remaining,closing))
-    return f'{day}: {len(demand)} new orders, {shipped} shipped, {remaining} backlog, {units} units shipped, {closing} inventory remaining.'
+        purchasing = create_purchase_orders(c, day)
+        po_totals = c.execute("""SELECT count(DISTINCT po.purchase_order_id),coalesce(sum(l.quantity_ordered),0),coalesce(sum(l.quantity_ordered*l.unit_cost),0)
+            FROM ghost.purchase_orders po JOIN ghost.purchase_order_lines l USING(purchase_order_id)
+            WHERE po.ordered_on=%s""", (day,)).fetchone()
+        require(po_totals == (purchasing['purchase_orders'],purchasing['units_ordered'],purchasing['purchase_value']), 'Purchasing reconciliation failed')
+        c.execute("""INSERT INTO ghost.daily_operations
+            (operating_date,opening_inventory,opening_backlog,new_orders,shipped_orders,shipped_units,closing_backlog,closing_inventory,
+             units_received,units_deferred_receiving,purchase_orders_created,units_ordered,purchase_value,suppliers_deferred)
+             VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            (day,opening,backlog,len(demand),shipped,units,remaining,closing,inbound['units_received'],inbound['units_deferred'],
+             purchasing['purchase_orders'],purchasing['units_ordered'],purchasing['purchase_value'],purchasing['deferred_suppliers']))
+    return f'{day}: {len(demand)} new orders, {shipped} shipped, {remaining} backlog, {units} units shipped, {closing} inventory remaining; {inbound["units_received"]} units received, {purchasing["purchase_orders"]} purchase orders created, {purchasing["units_ordered"]} units ordered.'
 
 
 if __name__ == '__main__':
