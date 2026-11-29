@@ -1,0 +1,10 @@
+-- VALIDATION BRANCH ONLY. Requires frozen plan and baseline tables; validate candidate compatibility before execution.
+DO $$ BEGIN
+PERFORM pg_advisory_xact_lock(612006);
+LOCK TABLE ghost.inventory_movements IN EXCLUSIVE MODE;
+IF EXISTS(SELECT 1 FROM ghost.inventory_movements WHERE reference_type='RELOCATION_VALIDATION' AND reference_id='phase5-distance-v1') THEN RAISE EXCEPTION 'Already executed'; END IF;
+IF EXISTS(SELECT * FROM ghost.inventory_balance EXCEPT ALL SELECT * FROM reporting.relocation_before_balance) OR EXISTS(SELECT * FROM reporting.relocation_before_balance EXCEPT ALL SELECT * FROM ghost.inventory_balance) THEN RAISE EXCEPTION 'Baseline changed'; END IF;
+IF EXISTS(SELECT 1 FROM reporting.relocation_execution_plan GROUP BY destination_location_id HAVING count(*)>1) OR EXISTS(SELECT 1 FROM reporting.relocation_execution_plan p LEFT JOIN reporting.relocation_before_exceptions e ON e.location_id=p.source_location_id AND e.sku=p.sku GROUP BY p.source_location_id,p.sku,e.on_hand,e.conservative_unit_capacity HAVING e.on_hand IS NULL OR sum(p.quantity)>e.on_hand-e.conservative_unit_capacity) THEN RAISE EXCEPTION 'Invalid plan'; END IF;
+INSERT INTO ghost.inventory_movements(product_id,from_location_id,to_location_id,quantity,movement_type,occurred_at,reference_type,reference_id) SELECT s.product_id,p.source_location_id,p.destination_location_id,p.quantity::int,'TRANSFER',now(),'RELOCATION_VALIDATION','phase5-distance-v1' FROM reporting.relocation_execution_plan p JOIN ghost.products s USING(sku);
+IF EXISTS(WITH a AS (SELECT product_id,sum(on_hand) q FROM reporting.relocation_before_balance GROUP BY 1),b AS (SELECT product_id,sum(on_hand) q FROM ghost.inventory_balance GROUP BY 1) SELECT 1 FROM a FULL JOIN b USING(product_id) WHERE coalesce(a.q,0)<>coalesce(b.q,0)) OR EXISTS(SELECT 1 FROM ghost.inventory_balance WHERE on_hand<0) OR EXISTS(SELECT 1 FROM reporting.storage_utilization u JOIN reporting.relocation_execution_plan p ON p.destination_location_id=u.location_id WHERE u.volume_pct>100 OR u.weight_pct>100 OR u.unit_pct>100) THEN RAISE EXCEPTION 'Reconciliation failed'; END IF;
+END $$;
