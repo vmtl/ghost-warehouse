@@ -1,0 +1,391 @@
+{
+  "assessments": [
+    {
+      "assessment_id": "1",
+      "assessed_at": "2026-11-29T15:29:16.773Z",
+      "blocking_columns": "0",
+      "review_columns": "19",
+      "schema_readiness_pct": "100.00",
+      "failed_outputs": "0",
+      "release_gate": "HOLD"
+    },
+    {
+      "assessment_id": "2",
+      "assessed_at": "2026-11-29T15:29:22.412Z",
+      "blocking_columns": "0",
+      "review_columns": "0",
+      "schema_readiness_pct": "100.00",
+      "failed_outputs": "0",
+      "release_gate": "PASS"
+    }
+  ],
+  "impact": [
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "products",
+      "downstream_views": "21",
+      "max_depth": 5,
+      "dependency_risk": "HIGH"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "inventory_movements",
+      "downstream_views": "20",
+      "max_depth": 6,
+      "dependency_risk": "HIGH"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "inventory_balance",
+      "downstream_views": "19",
+      "max_depth": 5,
+      "dependency_risk": "HIGH"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "daily_operations",
+      "downstream_views": "17",
+      "max_depth": 4,
+      "dependency_risk": "HIGH"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "orders",
+      "downstream_views": "17",
+      "max_depth": 3,
+      "dependency_risk": "HIGH"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "locations",
+      "downstream_views": "14",
+      "max_depth": 5,
+      "dependency_risk": "MEDIUM"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "order_lines",
+      "downstream_views": "10",
+      "max_depth": 3,
+      "dependency_risk": "MEDIUM"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "inbound_receipts",
+      "downstream_views": "8",
+      "max_depth": 3,
+      "dependency_risk": "MEDIUM"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "purchase_order_lines",
+      "downstream_views": "8",
+      "max_depth": 3,
+      "dependency_risk": "MEDIUM"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "storage_utilization",
+      "downstream_views": "7",
+      "max_depth": 4,
+      "dependency_risk": "MEDIUM"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "employees",
+      "downstream_views": "7",
+      "max_depth": 3,
+      "dependency_risk": "MEDIUM"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "purchase_line_balance",
+      "downstream_views": "7",
+      "max_depth": 2,
+      "dependency_risk": "MEDIUM"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "fulfillment_events",
+      "downstream_views": "6",
+      "max_depth": 3,
+      "dependency_risk": "MEDIUM"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "purchase_orders",
+      "downstream_views": "6",
+      "max_depth": 2,
+      "dependency_risk": "MEDIUM"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "pipeline_history",
+      "downstream_views": "5",
+      "max_depth": 3,
+      "dependency_risk": "MEDIUM"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "storage_capacity_exceptions",
+      "downstream_views": "5",
+      "max_depth": 3,
+      "dependency_risk": "MEDIUM"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "financial_assumptions",
+      "downstream_views": "4",
+      "max_depth": 2,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "migration_expected_columns",
+      "downstream_views": "4",
+      "max_depth": 4,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "pipeline_schema_manifest",
+      "downstream_views": "4",
+      "max_depth": 4,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "categories",
+      "downstream_views": "4",
+      "max_depth": 2,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "migration_column_differences",
+      "downstream_views": "3",
+      "max_depth": 3,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "daily",
+      "downstream_views": "3",
+      "max_depth": 1,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "migration_expected_dependencies",
+      "downstream_views": "3",
+      "max_depth": 3,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "pipeline_relation_dependencies",
+      "downstream_views": "2",
+      "max_depth": 2,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "migration_blockers",
+      "downstream_views": "2",
+      "max_depth": 2,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "suppliers",
+      "downstream_views": "2",
+      "max_depth": 2,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "relocation_coordinates",
+      "downstream_views": "2",
+      "max_depth": 1,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "pick_tasks",
+      "downstream_views": "2",
+      "max_depth": 1,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "migration_output_baseline",
+      "downstream_views": "2",
+      "max_depth": 2,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "financial_sales_daily",
+      "downstream_views": "2",
+      "max_depth": 2,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "facilities",
+      "downstream_views": "2",
+      "max_depth": 2,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "financial_product",
+      "downstream_views": "2",
+      "max_depth": 1,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "migration_output_current",
+      "downstream_views": "2",
+      "max_depth": 2,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "financial_labor_schedule",
+      "downstream_views": "2",
+      "max_depth": 2,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "zones",
+      "downstream_views": "2",
+      "max_depth": 1,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "financial_pnl_daily",
+      "downstream_views": "1",
+      "max_depth": 1,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "migration_approval",
+      "downstream_views": "1",
+      "max_depth": 1,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "ghost",
+      "upstream_name": "brands",
+      "downstream_views": "1",
+      "max_depth": 1,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "supplier_orders",
+      "downstream_views": "1",
+      "max_depth": 1,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "migration_output_checks",
+      "downstream_views": "1",
+      "max_depth": 1,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "pipeline_execution_log",
+      "downstream_views": "1",
+      "max_depth": 1,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "pipeline_relation_impact",
+      "downstream_views": "1",
+      "max_depth": 1,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "storage_compatibility",
+      "downstream_views": "1",
+      "max_depth": 1,
+      "dependency_risk": "LOW"
+    },
+    {
+      "upstream_schema": "reporting",
+      "upstream_name": "storage_relocation_demand",
+      "downstream_views": "1",
+      "max_depth": 1,
+      "dependency_risk": "LOW"
+    }
+  ],
+  "outputs": [
+    {
+      "metric": "inventory_units",
+      "expected": "16726",
+      "actual": "16726",
+      "status": "PASS"
+    },
+    {
+      "metric": "inventory_value",
+      "expected": "2494721.02",
+      "actual": "2494721.02",
+      "status": "PASS"
+    },
+    {
+      "metric": "orders",
+      "expected": "1827",
+      "actual": "1827",
+      "status": "PASS"
+    },
+    {
+      "metric": "completed_days",
+      "expected": "5",
+      "actual": "5",
+      "status": "PASS"
+    },
+    {
+      "metric": "capacity_violations",
+      "expected": "1055",
+      "actual": "1055",
+      "status": "PASS"
+    }
+  ],
+  "freshness": [
+    {
+      "latest_operating_date": "2026-11-28T00:00:00.000Z",
+      "latest_completion": "2026-11-28T18:18:37.786Z",
+      "hours_since_completion": "21.18",
+      "freshness": "WITHIN_THRESHOLD"
+    }
+  ],
+  "registry": [
+    {
+      "pipeline_id": "daily_operations",
+      "execution_type": "GitHub Actions",
+      "entrypoint": ".github/workflows/daily_operations.yml",
+      "implementation": "scripts/run_daily.py",
+      "schedule_utc": "0 7 * * *",
+      "business_priority": "HIGH"
+    },
+    {
+      "pipeline_id": "storage_experiment",
+      "execution_type": "Manual validation",
+      "entrypoint": "sql/storage_relocation_execute_validation.sql",
+      "implementation": "sql/storage_relocation_distance.sql",
+      "schedule_utc": null,
+      "business_priority": "MEDIUM"
+    }
+  ],
+  "executions": []
+}
