@@ -1,0 +1,8 @@
+CREATE OR REPLACE VIEW reporting.pipeline_relation_dependencies AS
+SELECT DISTINCT nv.nspname AS dependent_schema,v.relname AS dependent_name,ns.nspname AS upstream_schema,s.relname AS upstream_name,s.relkind::text AS upstream_kind
+FROM pg_catalog.pg_rewrite r JOIN pg_catalog.pg_class v ON v.oid=r.ev_class JOIN pg_catalog.pg_namespace nv ON nv.oid=v.relnamespace JOIN pg_catalog.pg_depend d ON d.classid='pg_catalog.pg_rewrite'::regclass AND d.objid=r.oid AND d.refclassid='pg_catalog.pg_class'::regclass JOIN pg_catalog.pg_class s ON s.oid=d.refobjid JOIN pg_catalog.pg_namespace ns ON ns.oid=s.relnamespace
+WHERE nv.nspname IN ('ghost','reporting') AND v.relkind IN ('v','m') AND ns.nspname IN ('ghost','reporting') AND s.oid<>v.oid;
+CREATE OR REPLACE VIEW reporting.pipeline_relation_impact AS
+WITH RECURSIVE paths AS (SELECT upstream_schema,upstream_name,dependent_schema,dependent_name,ARRAY[upstream_schema||'.'||upstream_name,dependent_schema||'.'||dependent_name] visited FROM reporting.pipeline_relation_dependencies UNION ALL SELECT p.upstream_schema,p.upstream_name,d.dependent_schema,d.dependent_name,p.visited||(d.dependent_schema||'.'||d.dependent_name) FROM paths p JOIN reporting.pipeline_relation_dependencies d ON d.upstream_schema=p.dependent_schema AND d.upstream_name=p.dependent_name WHERE NOT (d.dependent_schema||'.'||d.dependent_name)=ANY(p.visited))
+SELECT upstream_schema,upstream_name,count(DISTINCT (dependent_schema,dependent_name)) downstream_views,max(cardinality(visited)-1) max_depth FROM paths GROUP BY 1,2;
+GRANT SELECT ON reporting.pipeline_relation_dependencies,reporting.pipeline_relation_impact TO ghost_web_app,ghost_web_reader;
