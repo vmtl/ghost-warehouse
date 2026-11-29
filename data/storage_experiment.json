@@ -1,0 +1,720 @@
+{
+  "experiment": "phase5-distance-v1",
+  "date": "2026-11-29",
+  "before": {
+    "units": 16726,
+    "value": 2494721.02,
+    "violations": 1055,
+    "empty": 5780
+  },
+  "after": {
+    "units": 16726,
+    "value": 2494721.02,
+    "violations": 89,
+    "empty": 1693
+  },
+  "algorithms": [
+    [
+      "Greedy",
+      9750,
+      5380,
+      1068809,
+      8250.44
+    ],
+    [
+      "Capacity optimized",
+      12544,
+      5380,
+      1121250,
+      8355.9
+    ],
+    [
+      "Generalized",
+      12386,
+      4087,
+      956260,
+      6784.64
+    ],
+    [
+      "Distance-aware",
+      12386,
+      4087,
+      947099,
+      6766.31
+    ]
+  ],
+  "storage": [
+    {
+      "stage": "after",
+      "storage_type": "FLOOR_BAY",
+      "locations": "600",
+      "empty": "0",
+      "violations": "0"
+    },
+    {
+      "stage": "before",
+      "storage_type": "FLOOR_BAY",
+      "locations": "600",
+      "empty": "301",
+      "violations": "0"
+    },
+    {
+      "stage": "after",
+      "storage_type": "PALLET_RACK",
+      "locations": "1400",
+      "empty": "0",
+      "violations": "0"
+    },
+    {
+      "stage": "before",
+      "storage_type": "PALLET_RACK",
+      "locations": "1400",
+      "empty": "1177",
+      "violations": "0"
+    },
+    {
+      "stage": "after",
+      "storage_type": "PARTS_DRAWER",
+      "locations": "4000",
+      "empty": "1293",
+      "violations": "0"
+    },
+    {
+      "stage": "before",
+      "storage_type": "PARTS_DRAWER",
+      "locations": "4000",
+      "empty": "3300",
+      "violations": "682"
+    },
+    {
+      "stage": "after",
+      "storage_type": "SECURE_CABINET",
+      "locations": "400",
+      "empty": "400",
+      "violations": "0"
+    },
+    {
+      "stage": "before",
+      "storage_type": "SECURE_CABINET",
+      "locations": "400",
+      "empty": "400",
+      "violations": "0"
+    },
+    {
+      "stage": "after",
+      "storage_type": "SHELVING",
+      "locations": "1600",
+      "empty": "0",
+      "violations": "89"
+    },
+    {
+      "stage": "before",
+      "storage_type": "SHELVING",
+      "locations": "1600",
+      "empty": "602",
+      "violations": "373"
+    }
+  ],
+  "transfers": [
+    {
+      "sku": "GH-00105",
+      "source": "SML-A01-B01-L02-P01",
+      "destination": "MED-A10-B01-L01-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00106",
+      "source": "SML-A01-B01-L02-P02",
+      "destination": "MED-A10-B01-L01-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00107",
+      "source": "SML-A01-B01-L02-P03",
+      "destination": "MED-A10-B01-L01-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00108",
+      "source": "SML-A01-B01-L02-P04",
+      "destination": "MED-A10-B01-L01-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00109",
+      "source": "SML-A01-B01-L03-P01",
+      "destination": "MED-A10-B01-L02-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00110",
+      "source": "SML-A01-B01-L03-P02",
+      "destination": "MED-A10-B01-L02-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00111",
+      "source": "SML-A01-B01-L03-P03",
+      "destination": "MED-A10-B01-L02-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00112",
+      "source": "SML-A01-B01-L03-P04",
+      "destination": "MED-A10-B01-L02-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00113",
+      "source": "SML-A01-B01-L04-P01",
+      "destination": "MED-A10-B01-L03-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00114",
+      "source": "SML-A01-B01-L04-P02",
+      "destination": "MED-A10-B01-L03-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00115",
+      "source": "SML-A01-B01-L04-P03",
+      "destination": "MED-A10-B01-L03-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00116",
+      "source": "SML-A01-B01-L04-P04",
+      "destination": "MED-A10-B01-L03-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00117",
+      "source": "SML-A01-B01-L05-P01",
+      "destination": "MED-A10-B01-L04-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00117",
+      "source": "SML-A01-B01-L05-P01",
+      "destination": "MED-A10-B01-L04-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00118",
+      "source": "SML-A01-B01-L05-P02",
+      "destination": "MED-A10-B01-L04-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00118",
+      "source": "SML-A01-B01-L05-P02",
+      "destination": "MED-A10-B01-L04-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00119",
+      "source": "SML-A01-B01-L05-P03",
+      "destination": "MED-A10-B02-L01-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00119",
+      "source": "SML-A01-B01-L05-P03",
+      "destination": "MED-A10-B02-L01-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00120",
+      "source": "SML-A01-B01-L05-P04",
+      "destination": "MED-A10-B02-L01-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00120",
+      "source": "SML-A01-B01-L05-P04",
+      "destination": "MED-A10-B02-L01-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00130",
+      "source": "SML-A01-B02-L03-P02",
+      "destination": "MED-A10-B02-L02-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00131",
+      "source": "SML-A01-B02-L03-P03",
+      "destination": "MED-A10-B02-L02-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00132",
+      "source": "SML-A01-B02-L03-P04",
+      "destination": "MED-A10-B02-L02-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00133",
+      "source": "SML-A01-B02-L04-P01",
+      "destination": "MED-A10-B02-L02-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00134",
+      "source": "SML-A01-B02-L04-P02",
+      "destination": "MED-A10-B02-L03-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00135",
+      "source": "SML-A01-B02-L04-P03",
+      "destination": "MED-A10-B02-L03-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00136",
+      "source": "SML-A01-B02-L04-P04",
+      "destination": "MED-A10-B02-L03-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00137",
+      "source": "SML-A01-B02-L05-P01",
+      "destination": "MED-A10-B02-L03-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00138",
+      "source": "SML-A01-B02-L05-P02",
+      "destination": "MED-A10-B02-L04-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00139",
+      "source": "SML-A01-B02-L05-P03",
+      "destination": "MED-A10-B02-L04-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00139",
+      "source": "SML-A01-B02-L05-P03",
+      "destination": "MED-A10-B02-L04-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00140",
+      "source": "SML-A01-B02-L05-P04",
+      "destination": "MED-A10-B02-L04-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00141",
+      "source": "SML-A01-B03-L01-P01",
+      "destination": "MED-A09-B01-L01-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00141",
+      "source": "SML-A01-B03-L01-P01",
+      "destination": "MED-A09-B01-L01-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00142",
+      "source": "SML-A01-B03-L01-P02",
+      "destination": "MED-A09-B01-L01-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00143",
+      "source": "SML-A01-B03-L01-P03",
+      "destination": "MED-A09-B01-L01-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00144",
+      "source": "SML-A01-B03-L01-P04",
+      "destination": "MED-A09-B01-L02-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00144",
+      "source": "SML-A01-B03-L01-P04",
+      "destination": "MED-A09-B01-L02-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00152",
+      "source": "SML-A01-B03-L03-P04",
+      "destination": "MED-A09-B01-L02-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00153",
+      "source": "SML-A01-B03-L04-P01",
+      "destination": "MED-A09-B01-L02-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00155",
+      "source": "SML-A01-B03-L04-P03",
+      "destination": "MED-A09-B01-L03-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00156",
+      "source": "SML-A01-B03-L04-P04",
+      "destination": "MED-A09-B01-L03-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00157",
+      "source": "SML-A01-B03-L05-P01",
+      "destination": "MED-A09-B01-L03-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00158",
+      "source": "SML-A01-B03-L05-P02",
+      "destination": "MED-A09-B01-L03-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00159",
+      "source": "SML-A01-B03-L05-P03",
+      "destination": "MED-A09-B01-L04-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00160",
+      "source": "SML-A01-B03-L05-P04",
+      "destination": "MED-A09-B01-L04-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00161",
+      "source": "SML-A01-B04-L01-P01",
+      "destination": "MED-A09-B01-L04-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00162",
+      "source": "SML-A01-B04-L01-P02",
+      "destination": "MED-A09-B01-L04-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00163",
+      "source": "SML-A01-B04-L01-P03",
+      "destination": "MED-A10-B03-L01-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00164",
+      "source": "SML-A01-B04-L01-P04",
+      "destination": "MED-A10-B03-L01-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00164",
+      "source": "SML-A01-B04-L01-P04",
+      "destination": "MED-A10-B03-L01-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00165",
+      "source": "SML-A01-B04-L02-P01",
+      "destination": "MED-A10-B03-L01-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00165",
+      "source": "SML-A01-B04-L02-P01",
+      "destination": "MED-A10-B03-L02-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00166",
+      "source": "SML-A01-B04-L02-P02",
+      "destination": "MED-A10-B03-L02-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00166",
+      "source": "SML-A01-B04-L02-P02",
+      "destination": "MED-A10-B03-L02-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00167",
+      "source": "SML-A01-B04-L02-P03",
+      "destination": "MED-A10-B03-L02-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00167",
+      "source": "SML-A01-B04-L02-P03",
+      "destination": "MED-A10-B03-L03-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00168",
+      "source": "SML-A01-B04-L02-P04",
+      "destination": "MED-A10-B03-L03-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00168",
+      "source": "SML-A01-B04-L02-P04",
+      "destination": "MED-A10-B03-L03-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00176",
+      "source": "SML-A01-B04-L04-P04",
+      "destination": "MED-A10-B03-L03-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00177",
+      "source": "SML-A01-B04-L05-P01",
+      "destination": "MED-A10-B03-L04-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00178",
+      "source": "SML-A01-B04-L05-P02",
+      "destination": "MED-A10-B03-L04-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00179",
+      "source": "SML-A01-B04-L05-P03",
+      "destination": "MED-A10-B03-L04-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00180",
+      "source": "SML-A01-B04-L05-P04",
+      "destination": "MED-A10-B03-L04-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00181",
+      "source": "SML-A01-B05-L01-P01",
+      "destination": "MED-A09-B02-L01-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00182",
+      "source": "SML-A01-B05-L01-P02",
+      "destination": "MED-A09-B02-L01-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00183",
+      "source": "SML-A01-B05-L01-P03",
+      "destination": "MED-A09-B02-L01-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00184",
+      "source": "SML-A01-B05-L01-P04",
+      "destination": "MED-A09-B02-L01-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00185",
+      "source": "SML-A01-B05-L02-P01",
+      "destination": "MED-A09-B02-L02-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00186",
+      "source": "SML-A01-B05-L02-P02",
+      "destination": "MED-A09-B02-L02-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00187",
+      "source": "SML-A01-B05-L02-P03",
+      "destination": "MED-A09-B02-L02-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00188",
+      "source": "SML-A01-B05-L02-P04",
+      "destination": "MED-A09-B02-L02-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00188",
+      "source": "SML-A01-B05-L02-P04",
+      "destination": "MED-A09-B02-L03-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00189",
+      "source": "SML-A01-B05-L03-P01",
+      "destination": "MED-A09-B02-L03-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00189",
+      "source": "SML-A01-B05-L03-P01",
+      "destination": "MED-A09-B02-L03-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00190",
+      "source": "SML-A01-B05-L03-P02",
+      "destination": "MED-A09-B02-L03-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00190",
+      "source": "SML-A01-B05-L03-P02",
+      "destination": "MED-A09-B02-L04-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00191",
+      "source": "SML-A01-B05-L03-P03",
+      "destination": "MED-A09-B02-L04-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00191",
+      "source": "SML-A01-B05-L03-P03",
+      "destination": "MED-A09-B02-L04-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00192",
+      "source": "SML-A01-B05-L03-P04",
+      "destination": "MED-A08-B01-L01-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00192",
+      "source": "SML-A01-B05-L03-P04",
+      "destination": "MED-A09-B02-L04-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00199",
+      "source": "SML-A01-B05-L05-P03",
+      "destination": "MED-A08-B01-L01-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00202",
+      "source": "SML-A01-B06-L01-P02",
+      "destination": "MED-A08-B01-L01-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00203",
+      "source": "SML-A01-B06-L01-P03",
+      "destination": "MED-A08-B01-L01-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00204",
+      "source": "SML-A01-B06-L01-P04",
+      "destination": "MED-A08-B01-L02-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00205",
+      "source": "SML-A01-B06-L02-P01",
+      "destination": "MED-A08-B01-L02-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00206",
+      "source": "SML-A01-B06-L02-P02",
+      "destination": "MED-A08-B01-L02-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00207",
+      "source": "SML-A01-B06-L02-P03",
+      "destination": "MED-A08-B01-L02-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00208",
+      "source": "SML-A01-B06-L02-P04",
+      "destination": "MED-A08-B01-L03-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00209",
+      "source": "SML-A01-B06-L03-P01",
+      "destination": "MED-A08-B01-L03-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00210",
+      "source": "SML-A01-B06-L03-P02",
+      "destination": "MED-A08-B01-L03-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00211",
+      "source": "SML-A01-B06-L03-P03",
+      "destination": "MED-A08-B01-L03-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00212",
+      "source": "SML-A01-B06-L03-P04",
+      "destination": "MED-A08-B01-L04-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00213",
+      "source": "SML-A01-B06-L04-P01",
+      "destination": "MED-A08-B01-L04-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00213",
+      "source": "SML-A01-B06-L04-P01",
+      "destination": "MED-A08-B01-L04-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00214",
+      "source": "SML-A01-B06-L04-P02",
+      "destination": "MED-A08-B01-L04-P04",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00214",
+      "source": "SML-A01-B06-L04-P02",
+      "destination": "MED-A10-B04-L01-P01",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00215",
+      "source": "SML-A01-B06-L04-P03",
+      "destination": "MED-A10-B04-L01-P02",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00215",
+      "source": "SML-A01-B06-L04-P03",
+      "destination": "MED-A10-B04-L01-P03",
+      "quantity": "12"
+    },
+    {
+      "sku": "GH-00216",
+      "source": "SML-A01-B06-L04-P04",
+      "destination": "MED-A10-B04-L01-P04",
+      "quantity": "12"
+    }
+  ]
+}
