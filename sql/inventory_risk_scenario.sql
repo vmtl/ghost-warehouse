@@ -1,0 +1,12 @@
+-- Current-state deterministic SKU scenario, not a historical forecast vintage.
+CREATE OR REPLACE VIEW reporting.inventory_risk_scenario AS
+WITH cutoff AS (SELECT max(operating_date) AS as_of_date, count(*) AS training_days FROM ghost.daily_operations WHERE completed_at IS NOT NULL),
+days AS (SELECT c.*, d::date AS target_date, row_number() OVER (ORDER BY d) AS horizon FROM cutoff c CROSS JOIN LATERAL generate_series(c.as_of_date+1,c.as_of_date+40,interval '1 day') d WHERE extract(isodow FROM d)<>7 ORDER BY d LIMIT 30),
+demand AS (SELECT l.product_id,sum(l.quantity) AS units FROM ghost.order_lines l JOIN ghost.orders o USING(order_id) CROSS JOIN cutoff c WHERE (o.placed_at AT TIME ZONE 'America/Chicago')::date IN (SELECT operating_date FROM ghost.daily_operations WHERE completed_at IS NOT NULL) GROUP BY l.product_id),
+stock AS (SELECT product_id,sum(on_hand) AS units FROM ghost.inventory_balance GROUP BY product_id),
+pending AS (SELECT l.product_id,sum(l.quantity) AS units FROM ghost.order_lines l JOIN ghost.orders o USING(order_id) WHERE o.status='BACKORDER' GROUP BY l.product_id),
+receipts AS (SELECT l.product_id,p.expected_delivery_on,sum(l.quantity_outstanding) AS units FROM ghost.purchase_line_balance l JOIN ghost.purchase_orders p USING(purchase_order_id) CROSS JOIN cutoff c WHERE l.quantity_outstanding>0 AND p.expected_delivery_on>c.as_of_date GROUP BY 1,2),
+base AS (SELECT p.product_id,p.sku,p.product_name,c.as_of_date,c.training_days,coalesce(s.units,0) AS on_hand,coalesce(b.units,0) AS outstanding,coalesce(d.units,0)::numeric/nullif(c.training_days,0) AS daily_demand FROM ghost.products p CROSS JOIN cutoff c LEFT JOIN stock s USING(product_id) LEFT JOIN pending b USING(product_id) LEFT JOIN demand d USING(product_id) WHERE p.active),
+projection AS (SELECT b.*,d.horizon,b.on_hand-b.outstanding-b.daily_demand*d.horizon+coalesce((SELECT sum(r.units) FROM receipts r WHERE r.product_id=b.product_id AND r.expected_delivery_on<=d.target_date),0) AS balance FROM base b CROSS JOIN days d)
+SELECT sku,product_name,as_of_date,training_days,on_hand,outstanding,daily_demand,CASE WHEN on_hand<outstanding THEN 0 ELSE min(horizon) FILTER (WHERE balance<0) END AS first_shortage_day,max(balance) FILTER (WHERE horizon=30) AS ending_balance FROM projection GROUP BY sku,product_name,as_of_date,training_days,on_hand,outstanding,daily_demand;
+GRANT SELECT ON reporting.inventory_risk_scenario TO ghost_web_reader,ghost_web_app;
