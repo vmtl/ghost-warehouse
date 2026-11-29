@@ -1,0 +1,2 @@
+INSERT INTO reporting.migration_expected_columns SELECT a.* FROM reporting.pipeline_schema_manifest a WHERE a.table_schema='reporting' AND a.table_name IN ('pipeline_data_freshness','pipeline_execution_log','pipeline_execution_metrics') AND NOT EXISTS(SELECT 1 FROM reporting.migration_expected_columns e WHERE (e.table_schema,e.table_name,e.column_name)=(a.table_schema,a.table_name,a.column_name));
+SELECT reporting.record_migration_assessment();
