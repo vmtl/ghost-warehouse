@@ -18,3 +18,23 @@ class RecoveryTests(unittest.TestCase):
 
     def test_unfinished_job(self):
         self.assertEqual(list(records({'id':123},1,[dict(name='daily-operations',status='in_progress')])),[])
+
+    def test_database_unavailable(self):
+        from unittest.mock import patch
+        import reconcile_pipeline
+        import psycopg
+        with patch.dict('os.environ',{'DATABASE_URL':'unused'}), patch('psycopg.connect',side_effect=psycopg.OperationalError('unavailable')), patch.object(reconcile_pipeline,'pages') as pages:
+            with self.assertRaises(psycopg.OperationalError):
+                reconcile_pipeline.main()
+            pages.assert_not_called()
+
+    def test_api_failure_rolls_back(self):
+        from unittest.mock import patch, MagicMock
+        import reconcile_pipeline
+        conn=MagicMock()
+        context=MagicMock()
+        context.__enter__.return_value=conn
+        with patch.dict('os.environ',{'DATABASE_URL':'unused'}), patch('psycopg.connect',return_value=context), patch.object(reconcile_pipeline,'pages',side_effect=OSError('API unavailable')):
+            with self.assertRaises(OSError):
+                reconcile_pipeline.main()
+        self.assertIs(context.__exit__.call_args.args[0],OSError)
