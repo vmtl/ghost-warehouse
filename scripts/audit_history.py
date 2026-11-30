@@ -5,6 +5,13 @@ from datetime import date, timedelta
 from pathlib import Path
 import psycopg
 
+def validate(rows, expected):
+    observed = {day for day, _, _ in rows if day is not None}
+    failures = [(day, name, status) for day, name, status in rows if status != "PASS"]
+    if observed != expected or failures or not rows:
+        raise ValueError(f"Audit failed: {failures}; missing dates={sorted(expected-observed)}; unexpected dates={sorted(observed-expected)}")
+    return len(observed)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--end", required=True, type=date.fromisoformat)
@@ -21,13 +28,8 @@ def main():
     with psycopg.connect(url) as conn:
         conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         rows = conn.execute(sql).fetchall()
-    observed = {day for day, _, _ in rows if day is not None}
-    failures = [(day, name, status) for day, name, status in rows if status != "PASS"]
-    for row in failures:
-        print(*row)
-    if observed != expected or failures:
-        raise SystemExit(f"Audit failed: {len(failures)} checks; missing dates={sorted(expected-observed)}; unexpected dates={sorted(observed-expected)}")
-    print(f"Audit passed: {len(rows)} checks across {len(observed)} operating days")
+    count = validate(rows, expected)
+    print(f"Audit passed: {len(rows)} checks across {count} operating days")
 
 if __name__ == "__main__":
     main()
