@@ -46,10 +46,6 @@ def main():
     with psycopg.connect(url) as conn:
         if conn.execute("SELECT 1 FROM ghost.pilot_imports LIMIT 1").fetchone():
             raise RuntimeError("Production pilot detected")
-        conn.execute("""CREATE TABLE IF NOT EXISTS ghost.historical_scenario (
-            singleton boolean PRIMARY KEY CHECK (singleton),
-            opening_date date NOT NULL, seed bigint NOT NULL,
-            profile text NOT NULL)""")
         conn.execute("""INSERT INTO ghost.historical_scenario VALUES (true,%s,%s,'seasonal-v1')
             ON CONFLICT DO NOTHING""", (args.start,args.seed))
         if conn.execute("SELECT opening_date,seed,profile FROM ghost.historical_scenario").fetchone() != (args.start,args.seed,"seasonal-v1"):
