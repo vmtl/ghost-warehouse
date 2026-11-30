@@ -21,9 +21,9 @@ def main():
             conn.execute("INSERT INTO ghost.pipeline_runs(run_id,attempt,stage) VALUES (%s,%s,%s) ON CONFLICT DO NOTHING",key)
         else:
             status=OUTCOMES[a.outcome]
-            conn.execute("""INSERT INTO ghost.pipeline_runs(run_id,attempt,stage,started_at,finished_at,status)
-                VALUES (%s,%s,%s,now(),now(),%s)
-                ON CONFLICT(run_id,attempt,stage) DO UPDATE SET finished_at=now(),status=excluded.status
+            conn.execute("""INSERT INTO ghost.pipeline_runs(run_id,attempt,stage,started_at,finished_at,status,timing_known)
+                VALUES (%s,%s,%s,now(),now(),%s,false)
+                ON CONFLICT(run_id,attempt,stage) DO UPDATE SET finished_at=now(),status=excluded.status,timing_known=ghost.pipeline_runs.timing_known AND excluded.status <> 'SKIPPED'
                 WHERE ghost.pipeline_runs.status='RUNNING'""",(*key,status))
     print(f'Telemetry: {a.stage} {a.action} {a.outcome or ""}')
 
