@@ -41,3 +41,5 @@ jobs:
           PY
       - name: Execute historical replay
         run: python scripts/replay_history.py --start 2025-12-01 --end "$END_DATE"
+      - name: Reconcile historical transactions
+        run: python scripts/audit_history.py --end "$END_DATE"
