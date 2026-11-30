@@ -30,21 +30,35 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
-def run(day):
+def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1.0):
+    if historical_opening is not None and (historical_opening.weekday() == 6 or day < historical_opening):
+        raise ValueError('Invalid historical operating date')
     with psycopg.connect(os.environ['DATABASE_URL']) as conn, conn.cursor() as c:
         c.execute('SELECT pg_advisory_xact_lock(612006)')
         c.execute('LOCK TABLE ghost.inventory_movements, ghost.orders, ghost.purchase_orders, ghost.purchase_order_lines, ghost.inbound_receipts IN SHARE ROW EXCLUSIVE MODE')
         if c.execute('SELECT 1 FROM ghost.daily_operations WHERE operating_date=%s', (day,)).fetchone():
             return f'{day}: already processed; no changes made.'
-        require(c.execute("SELECT 1 FROM ghost.pilot_imports WHERE batch_id='pilot-2026-11-23'").fetchone(), 'Import pilot first')
-        last = c.execute('SELECT max(operating_date) FROM ghost.daily_operations').fetchone()[0] or PILOT
-        require(day == next_day(last), f'Next operating date is {next_day(last)}')
+        last = c.execute('SELECT max(operating_date) FROM ghost.daily_operations').fetchone()[0]
+        if historical_opening is None:
+            require(c.execute("SELECT 1 FROM ghost.pilot_imports WHERE batch_id='pilot-2026-11-23'").fetchone(), 'Import pilot first')
+            last = last or PILOT
+        else:
+            require(not c.execute('SELECT 1 FROM ghost.pilot_imports LIMIT 1').fetchone(), 'Historical replay cannot use a production pilot')
+            first = c.execute('SELECT min(operating_date) FROM ghost.daily_operations').fetchone()[0]
+            require(first is None or first == historical_opening, 'Historical opening date mismatch')
+        expected = next_day(last) if last is not None else historical_opening
+        require(day == expected, f'Next operating date is {expected}')
         start = datetime.combine(day, time(6), tzinfo=TZ)
         close = datetime.combine(day, time(22), tzinfo=TZ)
         require(not c.execute("SELECT 1 FROM ghost.orders WHERE status NOT IN ('NEW','BACKORDER','SHIPPED','CANCELLED') LIMIT 1").fetchone(), 'Unexpected in-progress order')
         require(not c.execute('SELECT 1 FROM ghost.orders WHERE placed_at >= %s LIMIT 1', (start,)).fetchone(), 'Future orders already exist')
         opening = c.execute("SELECT coalesce(sum(on_hand),0) FROM ghost.inventory_balance").fetchone()[0]
         prior = c.execute("SELECT closing_inventory,closing_backlog FROM ghost.daily_operations WHERE operating_date=%s",(last,)).fetchone()
+        if historical_opening is not None and last is None:
+            require(opening > 0, 'Historical opening inventory is required')
+            require(not c.execute("SELECT 1 FROM ghost.inventory_movements WHERE reference_type IS DISTINCT FROM 'INITIAL_RECEIPT' LIMIT 1").fetchone(), 'Opening ledger contains non-initial movements')
+            require(not c.execute('SELECT 1 FROM ghost.orders LIMIT 1').fetchone(), 'Historical opening requires no orders')
+            prior = (opening, 0)
         require(prior is not None and opening == prior[0], "Opening inventory differs from previous close")
         inbound = receive_due(c, day)
         stock = defaultdict(dict)
@@ -56,7 +70,7 @@ def run(day):
         require(backlog == prior[1], "Opening backlog differs from previous close")
         customers = c.execute("SELECT customer_id,channel FROM ghost.customers WHERE status='ACTIVE' ORDER BY customer_id").fetchall()
         products = c.execute('SELECT product_id,retail_price FROM ghost.products WHERE active ORDER BY product_id').fetchall()
-        demand = generate(day, customers, products, TZ)
+        demand = generate(day, customers, products, TZ, scenario_seed=scenario_seed, demand_multiplier=demand_multiplier)
         for number, customer, channel, placed, lines in demand:
             oid = c.execute("INSERT INTO ghost.orders(order_number,customer_id,placed_at,status,channel,currency,simulated) VALUES (%s,%s,%s,'NEW',%s,'USD',true) RETURNING order_id", (number,customer,placed,channel)).fetchone()[0]
             for i,(pid,qty,price) in enumerate(lines,1):
