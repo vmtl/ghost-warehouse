@@ -1,0 +1,4 @@
+CREATE TABLE reporting.migration_assessment_history (assessment_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, assessed_at timestamptz NOT NULL DEFAULT now(), blocking_columns bigint NOT NULL, review_columns bigint NOT NULL, schema_readiness_pct numeric, failed_outputs bigint NOT NULL, release_gate text NOT NULL CHECK(release_gate IN ('PASS','HOLD')));
+CREATE OR REPLACE FUNCTION reporting.record_migration_assessment() RETURNS bigint LANGUAGE sql SECURITY INVOKER AS $$ INSERT INTO reporting.migration_assessment_history(blocking_columns,review_columns,schema_readiness_pct,failed_outputs,release_gate) SELECT blocking_columns,review_columns,schema_readiness_pct,failed_outputs,release_gate FROM reporting.migration_release_gate RETURNING assessment_id $$;
+GRANT SELECT ON reporting.migration_assessment_history TO ghost_web_app,ghost_web_reader;
+REVOKE ALL ON FUNCTION reporting.record_migration_assessment() FROM PUBLIC;

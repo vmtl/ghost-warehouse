@@ -1,0 +1,3 @@
+CREATE OR REPLACE VIEW reporting.pipeline_registry AS SELECT * FROM (VALUES ('daily_operations','GitHub Actions','.github/workflows/daily_operations.yml','scripts/run_daily.py','0 7 * * *','HIGH'),('storage_experiment','Manual validation','sql/storage_relocation_execute_validation.sql','sql/storage_relocation_distance.sql',NULL,'MEDIUM')) AS x(pipeline_id,execution_type,entrypoint,implementation,schedule_utc,business_priority);
+CREATE OR REPLACE VIEW reporting.pipeline_migration_readiness AS SELECT count(*) AS completed_operating_days,max(operating_date) AS latest_operating_date,max(completed_at) AS latest_completion FROM reporting.pipeline_history;
+GRANT SELECT ON reporting.pipeline_registry,reporting.pipeline_migration_readiness TO ghost_web_app,ghost_web_reader;

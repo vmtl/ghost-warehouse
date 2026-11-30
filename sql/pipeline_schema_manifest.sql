@@ -1,0 +1,3 @@
+CREATE OR REPLACE VIEW reporting.pipeline_object_criticality AS SELECT *,CASE WHEN downstream_views>=15 THEN 'HIGH' WHEN downstream_views>=5 THEN 'MEDIUM' ELSE 'LOW' END AS dependency_risk FROM reporting.pipeline_relation_impact;
+CREATE OR REPLACE VIEW reporting.pipeline_schema_manifest AS SELECT table_schema,table_name,column_name,ordinal_position,data_type,udt_schema,udt_name,is_nullable,character_maximum_length,numeric_precision,numeric_scale FROM information_schema.columns WHERE table_schema IN ('ghost','reporting');
+GRANT SELECT ON reporting.pipeline_object_criticality,reporting.pipeline_schema_manifest TO ghost_web_app,ghost_web_reader;
