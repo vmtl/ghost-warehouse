@@ -1,4 +1,57 @@
-# Ghost Warehouse
+# Ghost Warehouse | Operations Intelligence
+
+An end-to-end data engineering and analytics portfolio simulating an automotive performance-parts distribution warehouse.
+
+**[Live application](https://ghost-warehouse.vercel.app) · [Case studies](https://ghost-warehouse.vercel.app/case-studies) · [Implementation branch](https://github.com/vmtl/ghost-warehouse/tree/phase-5-operational-intelligence)**
+
+## Project at a glance
+
+Ghost Warehouse connects deterministic synthetic data generation, relational operational modeling, SQL reporting and decision-support analytics to a deployed web application. The conceptual facility spans 80,000 square feet, 2,500 SKUs and 8,000 storage locations.
+
+All data and modeled financial outcomes are synthetic; this is not an employer dataset or a claim of realized savings. The project is independent of BMW and vehicle fitments are unverified.
+
+## Architecture and stack
+
+```mermaid
+flowchart LR
+ A[Python generators and CSVs] --> B[PostgreSQL / Neon]
+ B --> C[SQL reporting and analytical views]
+ C --> D[Next.js / TypeScript / React]
+ D --> E[Vercel dashboard]
+ C --> F[Case study evidence]
+```
+
+- Python: deterministic generation, loading and validation.
+- PostgreSQL / Neon: operational schema, inventory movement ledger, reporting views and isolated analytical rehearsals.
+- Next.js 16, React 19, TypeScript and node-postgres: application and database access.
+- GitHub and Vercel: version control and deployment.
+
+The application includes inventory, fulfillment, procurement, workforce, financial intelligence, predictive and prescriptive analytics, storage optimization, data quality and engineering views.
+
+## Selected case studies
+
+| Case study | Synthetic results | Technical evidence |
+| --- | --- | --- |
+| [Capacity optimization](https://ghost-warehouse.vercel.app/case-studies/capacity) | 8,000 locations audited; 6,960 corrected; 310 newly identified violations. Separate relocation experiment reduced violations from 1,055 to 89 (91.56%). | [Simulation SQL](https://github.com/vmtl/ghost-warehouse/blob/phase-5-operational-intelligence/sql/case_study_simulation.sql) |
+| [Pipeline migration and governance](https://ghost-warehouse.vercel.app/case-studies/governance) | 19 additive schema changes reviewed; five aggregate reconciliation checks passed; release gate moved from HOLD to PASS. | [Reconciliation SQL](https://github.com/vmtl/ghost-warehouse/blob/phase-5-operational-intelligence/sql/pipeline_migration_reconciliation.sql) |
+| [Loss prevention](https://ghost-warehouse.vercel.app/case-studies/loss-prevention) | $205,000 calibrated annual exposure; base scenario projects $46,672.57 first-year net benefit and 188.45% ROI. | [Simulation SQL](https://github.com/vmtl/ghost-warehouse/blob/phase-5-operational-intelligence/sql/case_study_simulation.sql) |
+
+The capacity audit and relocation are separate experiments with matching aggregate baselines, not established row-level identity. Governance is a controlled rehearsal, not live pipeline telemetry. The $205,000 exposure is deliberately calibrated, not independently discovered; financial benefits depend on assumed intervention rates and costs.
+
+## Reproducibility and repository guide
+
+Use the implementation branch for the deployed analytical code. The numbered SQL files 001–013 describe the evolving schema and reporting layers; additional SQL files contain specialized analyses and dependencies. The case-study simulation was reproduced on an isolated Neon branch. Do not run experimental SQL against a production database.
+
+- [SQL models and experiments](https://github.com/vmtl/ghost-warehouse/tree/phase-5-operational-intelligence/sql)
+- [Python scripts](https://github.com/vmtl/ghost-warehouse/tree/phase-5-operational-intelligence/scripts)
+- [Tests](https://github.com/vmtl/ghost-warehouse/tree/phase-5-operational-intelligence/tests)
+- [Documentation](https://github.com/vmtl/ghost-warehouse/tree/phase-5-operational-intelligence/docs)
+
+For the web application, use Node.js 22–24, install dependencies with `npm install`, configure the database connection for an initialized non-production database, then run `npm run dev`. Use `npm run typecheck` and `npm run build` for application checks. Never commit connection credentials. The historical setup notes below cover the initial foundation only, not a complete fresh deployment of every current analytical dependency.
+
+## Historical implementation notes
+
+The following phase notes preserve the original development milestones and commands. Statements about work not yet implemented or executed reflect the status at those historical milestones, not the current deployed application.
 
 A **fictional** hybrid wholesale/retail BMW M performance parts warehouse simulation for data engineering, analytics, and BI case studies.
 
