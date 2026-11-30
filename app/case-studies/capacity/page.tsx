@@ -1,0 +1,12 @@
+export default function CapacityCaseStudy() {
+ const stages = [["Reported capacity",745],["Corrected capacity",1055],["After redistribution (separate experiment)",89]] as const;
+ return <main style={{maxWidth:960,margin:"auto",padding:"48px 24px",lineHeight:1.65}}>
+ <p>GHOST WAREHOUSE / CASE STUDY 01</p><h1>Warehouse Capacity Optimization</h1><h2>From data integrity to operational efficiency</h2>
+ <p>Inspired by professional warehouse capacity analysis at Amazon. All quantitative results below are from synthetic Ghost Warehouse experiments, not Amazon operational data.</p>
+ <h2>Business problem</h2><p>Overstated storage dimensions can conceal capacity violations and undermine inventory placement decisions.</p>
+ <h2>Method and results</h2><p>A deterministic audit scenario calibrated to an 87% discrepancy rate and 5–17 inch height errors modeled 8,000 locations. Correcting 6,960 configurations reduced estimated storage volume from 10,007 to 8,536.8 cubic meters (14.69%). No inventory was moved during this comparison.</p>
+ <h3>Detected capacity violations</h3>{stages.map(([label,n])=><div key={label} style={{margin:"16px 0"}}><strong>{label}: {n.toLocaleString("en-US")}</strong><div style={{height:14,width:(n/1055*100)+"%",background:"#64748b",borderRadius:4}} /></div>)}
+ <p>Corrected dimensions exposed 310 additional volumetric violations (41.61% increase). A separate distance-aware relocation experiment reduced its baseline of 1,055 violations to 89 (91.56%), moving 12,386 units with estimated labor cost of $6,766.31.</p>
+ <h2>Validation and limitations</h2><p>Both experiment baselines agree on aggregate inventory units (16,726), valuation ($2,494,721.02), occupied locations (2,220), and corrected violation count (1,055). Row-level snapshot identity has not been established; these are related experiments, not a proven continuous execution. The audit assumes known synthetic physical dimensions; package volume does not model packing geometry or clearance. Labor costs are modeled, not realized savings.</p>
+ <h2>Technical competencies</h2><p>PostgreSQL, dimensional data quality, inventory reconciliation, constraint-based optimization and financial modeling.</p><p><a href="/storage">Explore storage optimization dashboard</a></p></main>
+}
