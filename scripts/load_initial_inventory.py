@@ -22,9 +22,9 @@ def validate_capacity(qty, capacity, max_weight, unit_weight, dimensions, limits
 
 def main(opening_date=None):
     packaging = read("product_packaging.csv")
-    inventory = read("initial_inventory.csv")
-    if len(packaging) != 2500 or len(inventory) != 2500:
-        raise ValueError("Expected 2500 packaging and inventory rows")
+    inventory = read("initial_inventory.csv" if opening_date is None else "historical_opening_inventory.csv")
+    if len(packaging) != 2500 or len({r["sku"] for r in inventory}) != 2500 or (opening_date is None and len(inventory) != 2500):
+        raise ValueError("Expected 2500 packaging rows and distinct inventory SKUs")
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         with conn.cursor() as cur:
             for r in packaging:
