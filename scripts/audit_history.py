@@ -28,6 +28,11 @@ def main():
     with psycopg.connect(url) as conn:
         conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         rows = conn.execute(sql).fetchall()
+        financial_sql = (Path(__file__).resolve().parents[1] / "sql/historical_financial_reconciliation.sql").read_text()
+        financial_rows = conn.execute(financial_sql).fetchall()
+        if {day for day, _, _ in financial_rows} != expected:
+            raise ValueError("Financial audit dates do not match expected dates")
+        rows.extend(financial_rows)
     count = validate(rows, expected)
     print(f"Audit passed: {len(rows)} checks across {count} operating days")
 
