@@ -30,21 +30,69 @@ jobs:
       - name: Install dependencies
         run: python -m pip install "psycopg[binary]==3.3.9"
 
+      - name: Start telemetry (tests)
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python scripts/pipeline_telemetry.py start tests
       - name: Run automated tests
+        id: tests
         run: python -m unittest discover -s tests -v
 
+      - name: Finish telemetry (tests)
+        if: ${{ always() && steps.tests.outcome != 'skipped' && steps.tests.outcome != '' }}
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python scripts/pipeline_telemetry.py finish tests --outcome ${{ steps.tests.outcome }}
+      - name: Start telemetry (operations)
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python scripts/pipeline_telemetry.py start operations
       - name: Execute warehouse operations
+        id: operations
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python scripts/run_daily.py
+      - name: Finish telemetry (operations)
+        if: ${{ always() && steps.operations.outcome != 'skipped' && steps.operations.outcome != '' }}
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python scripts/pipeline_telemetry.py finish operations --outcome ${{ steps.operations.outcome }}
+      - name: Start telemetry (business_reviews)
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python scripts/pipeline_telemetry.py start business_reviews
       - name: Generate business reviews
+        id: business_reviews
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python scripts/business_reviews.py
+      - name: Finish telemetry (business_reviews)
+        if: ${{ always() && steps.business_reviews.outcome != 'skipped' && steps.business_reviews.outcome != '' }}
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python scripts/pipeline_telemetry.py finish business_reviews --outcome ${{ steps.business_reviews.outcome }}
+      - name: Start telemetry (artifact_publication)
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python scripts/pipeline_telemetry.py start artifact_publication
       - name: Publish business review artifact
+        id: artifact_publication
         uses: actions/upload-artifact@v4
         with:
           name: business-reviews-${{ github.run_id }}-${{ github.run_attempt }}
           path: reports/business_reviews.md
           if-no-files-found: error
           retention-days: 30
+      - name: Finish telemetry (artifact_publication)
+        if: ${{ always() && steps.artifact_publication.outcome != 'skipped' && steps.artifact_publication.outcome != '' }}
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python scripts/pipeline_telemetry.py finish artifact_publication --outcome ${{ steps.artifact_publication.outcome }}
