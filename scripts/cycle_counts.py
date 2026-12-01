@@ -73,3 +73,23 @@ def run_cycle_count_audit(balances, operating_date, observations=None, sample_si
                     f"variance={result['variance']}")
             results.append(result)
     return results
+
+
+def persist_planned_counts(cursor, operating_date, results):
+    """Persist planned count assignments in the caller's transaction.
+
+    Requires sql/011_icqa_cycle_counts.sql. Existing assignments are never
+    overwritten, preserving observations and investigation history.
+    """
+    if cursor.execute("SELECT to_regclass('ghost.icqa_cycle_counts')").fetchone()[0] is None:
+        raise RuntimeError("ICQA migration missing: apply sql/011_icqa_cycle_counts.sql")
+    for result in results:
+        if result["status"] != "PLANNED":
+            raise ValueError("Only unobserved count plans may be persisted here")
+        cursor.execute("""
+            INSERT INTO ghost.icqa_cycle_counts
+              (operating_date, product_id, location_id, system_quantity, status)
+            VALUES (%s, %s, %s, %s, 'PLANNED')
+            ON CONFLICT (operating_date, product_id, location_id) DO NOTHING
+        """, (operating_date, result["product_id"], result["location_id"],
+              result["system_quantity"]))
