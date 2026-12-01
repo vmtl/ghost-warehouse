@@ -3,12 +3,18 @@
 Runs inside the caller's daily transaction. Any raised exception rolls it back.
 """
 def assert_inventory_matches(cursor, expected):
-    actual = {(pid, lid): int(qty) for pid, lid, qty in cursor.execute(
-        'SELECT product_id, location_id, on_hand FROM ghost.inventory_balance')}
+    rows = cursor.execute(
+        'SELECT product_id, location_id, on_hand FROM ghost.inventory_balance').fetchall()
+    actual = {}
+    for pid, lid, qty in rows:
+        key = (pid, lid)
+        if key in actual:
+            raise RuntimeError(f'Duplicate inventory balance: product_id={pid}, location_id={lid}')
+        actual[key] = int(qty)
     expected = {key: int(qty) for key, qty in expected.items()}
     for pid, lid in sorted(set(expected) | set(actual)):
         want, got = expected.get((pid, lid), 0), actual.get((pid, lid), 0)
-        if want == got:
+        if want == got and want >= 0:
             continue
         movement = cursor.execute("""
             SELECT movement_id, movement_type, quantity, reference_type, reference_id
@@ -21,4 +27,5 @@ def assert_inventory_matches(cursor, expected):
                 if movement else "no inventory movements found")
         raise RuntimeError(
             f"Inventory variance: product_id={pid}, location_id={lid}, "
-            f"expected={want}, actual={got}, variance={got-want}; {hint}")
+            f"expected={want}, actual={got}, variance={got-want}, "
+            f"negative_stock={want < 0 or got < 0}; {hint}")
