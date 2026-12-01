@@ -43,6 +43,32 @@ class ReceivingTests(unittest.TestCase):
         self.assertEqual(placements, [(11, 1, 1, 1, 2), (12, 1, 2, 2, 2)])
         self.assertEqual(deferred, 0)
 
+    def test_backlog_demand_priority_and_control_unchanged(self):
+        slots = [(1, 'A', 2, 10, 20, 10, 10, '0.002', 1)]
+        lines = [(11, 1, 1, 2, 1, 10, 10, 10),
+                 (12, 1, 2, 2, 1, 10, 10, 10)]
+        self.assertEqual(build_plan(lines, slots, [], demand_by_product=None),
+                         ([(11, 1, 1, 1, 2)], 2))
+        self.assertEqual(build_plan(lines, slots, [],
+                         allow_rotation=True, demand_by_product={2: 5}),
+                         ([(12, 1, 2, 1, 2)], 2))
+
+    def test_demand_ties_preserve_po_order(self):
+        slots = [(1, 'A', 2, 10, 20, 10, 10, '0.002', 1)]
+        lines = [(11, 1, 1, 2, 1, 10, 10, 10),
+                 (12, 1, 2, 2, 1, 10, 10, 10)]
+        self.assertEqual(build_plan(lines, slots, [],
+                         demand_by_product={1: 3, 2: 3}),
+                         ([(11, 1, 1, 1, 2)], 2))
+
+    def test_demand_does_not_override_sku_or_capacity_constraints(self):
+        slots = [(1, 'A', 2, 10, 20, 10, 10, '0.002', 1)]
+        lines = [(11, 1, 1, 3, 1, 10, 10, 10),
+                 (12, 1, 2, 2, 1, 10, 10, 10)]
+        self.assertEqual(build_plan(lines, slots, [(9, 1, 1)],
+                         demand_by_product={2: 100}),
+                         ([], 5))
+
     def test_empty(self):
         self.assertEqual(build_plan([],[],[]),([],0))
 
