@@ -21,11 +21,12 @@ small{color:#b4c7d9}button{background:#365b80;color:white;border:0;border-radius
 <article>Open investigations<strong id="open">—</strong><small>Nonzero variances unresolved</small></article>
 </div><p class="help">Accuracy is the percentage of completed counts matching system inventory exactly. A resolved discrepancy still counts as inaccurate.</p></section>
 <section id="trends"><h2>Daily trends</h2><p class="help">Shortage and overage units compare observed counts with the system balance.</p><div class="table-scroll"><table><thead><tr><th>Date</th><th>Completed</th><th>Accuracy</th><th>Shortage units</th><th>Overage units</th></tr></thead><tbody id="daily"><tr><td colspan="5">No verified data</td></tr></tbody></table></div></section>
-<section id="investigations-section"><h2>Open investigations</h2><p class="help">Each row is a counted location with a discrepancy awaiting resolution. Negative variance means shortage; positive means overage.</p><div class="table-scroll"><table><thead><tr><th>Count ID</th><th>Product</th><th>Location</th><th>Variance</th></tr></thead><tbody id="investigations"><tr><td colspan="4">No verified data</td></tr></tbody></table></div></section><section id="definitions"><h2>Metric guide</h2><p><b>Pending:</b> count assigned but not observed. <b>Completed:</b> an observed count, whether passed or discrepant. <b>Open investigation:</b> nonzero variance awaiting documented resolution. <b>No accuracy data:</b> no completed counts yet.</p></section>
+<section id="investigations-section"><h2>Open investigations</h2><p class="help">Each row is a counted location with a discrepancy awaiting resolution. Negative variance means shortage; positive means overage.</p><div class="table-scroll"><table><thead><tr><th>Count ID</th><th>Product</th><th>Location</th><th>Discrepancy type</th></tr></thead><tbody id="investigations"><tr><td colspan="4">No verified data</td></tr></tbody></table></div></section><section id="definitions"><h2>Metric guide</h2><p><b>Pending:</b> count assigned but not observed. <b>Completed:</b> an observed count, whether passed or discrepant. <b>Open investigation:</b> nonzero variance awaiting documented resolution. <b>No accuracy data:</b> no completed counts yet.</p></section>
 <script>
 const byId=id=>document.getElementById(id);
 const fmt=v=>v==null?'—':String(v);
 const accuracyLabel=value=>value==null?'No accuracy data':String(value)+'%';
+const varianceLabel=value=>Number(value)<0?'Shortage ('+Math.abs(Number(value))+' units)':Number(value)>0?'Overage (+'+Number(value)+' units)':'Exact match';
 function rows(target,items,columns){const el=byId(target);el.replaceChildren();
 if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=columns.length;td.textContent='No records';tr.append(td);el.append(tr);return}
 for(const item of items){const tr=document.createElement('tr');for(const col of columns){const td=document.createElement('td');td.textContent=fmt(item[col]);tr.append(td)}el.append(tr)}}
@@ -41,7 +42,7 @@ byId('completed').textContent=fmt(s.completed_counts);
 byId('pending').textContent=fmt(s.pending_counts);
 byId('open').textContent=fmt(s.open_investigations);
 rows('daily',data.daily.map(d=>({...d,count_accuracy_pct:accuracyLabel(d.count_accuracy_pct),operating_date:String(d.operating_date).slice(0,10)})),['operating_date','counts_completed','count_accuracy_pct','shortage_units','overage_units']);
-rows('investigations',data.investigations,['cycle_count_id','product_id','location_id','variance']);
+rows('investigations',data.investigations.map(i=>({...i,variance:varianceLabel(i.variance)})),['cycle_count_id','product_id','location_id','variance']);
 byId('status').textContent=s.inventory_count_accuracy_pct==null?'ICQA data loaded. No completed physical counts; accuracy is not yet available.':'ICQA data loaded successfully.';
 }catch(err){byId('status').textContent='Live ICQA data unavailable: '+err.message+'. No metrics have been assumed.'}
 }
