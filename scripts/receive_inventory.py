@@ -25,7 +25,7 @@ def capacity(product, slot, *, allow_rotation=False):
                int(volume * 1000000 // (pl * pw * ph)))
 
 
-def build_plan(lines, slots, balances, *, allow_rotation=False):
+def build_plan(lines, slots, balances, *, allow_rotation=False, demand_by_product=None):
     """Plan against a private snapshot; no mixing SKUs or use of secure slots.
     lines: (line_id, po_id, product_id, outstanding, weight,L,W,H).
     slots: (location_id, code, units, weight,L,W,H,volume,priority).
@@ -40,6 +40,10 @@ def build_plan(lines, slots, balances, *, allow_rotation=False):
     ordered_slots = sorted(slots, key=lambda s: (s[-1], s[1]))
     placements = []
     deferred = 0
+    # Optimized mode favors SKUs with existing unfilled customer demand.
+    # Stable sorting preserves purchase-order chronology for equal demand.
+    if demand_by_product is not None:
+        lines = sorted(lines, key=lambda r: -min(int(r[3]), max(0, int(demand_by_product.get(r[2], 0)))))
     for line_id, po_id, pid, outstanding, *product in lines:
         need = int(outstanding)
         if need <= 0:
@@ -74,10 +78,20 @@ def load_plan(c, day):
         FROM ghost.locations l JOIN ghost.zones z USING(zone_id)
         WHERE l.active AND NOT l.secure AND z.zone_type='STORAGE' ''').fetchall()
     balances = c.execute('SELECT product_id,location_id,on_hand FROM ghost.inventory_balance').fetchall()
-    allow_rotation = os.environ.get('GHOST_RECEIVING_MODE', 'control') == 'optimized'
-    if os.environ.get('GHOST_RECEIVING_MODE', 'control') not in ('control', 'optimized'):
+    mode = os.environ.get('GHOST_RECEIVING_MODE', 'control')
+    if mode not in ('control', 'optimized'):
         raise RuntimeError('Invalid GHOST_RECEIVING_MODE')
-    placements, deferred = build_plan(lines, slots, balances, allow_rotation=allow_rotation)
+    demand = None
+    if mode == 'optimized':
+        # Only pre-existing backlog is observable before 06:00 receiving.
+        # Do not use orders generated later in the operating day.
+        opening = datetime.combine(day, time(6), tzinfo=TZ)
+        demand = dict(c.execute('''SELECT ol.product_id, sum(ol.quantity)::bigint
+            FROM ghost.order_lines ol JOIN ghost.orders o USING(order_id)
+            WHERE o.status IN ('NEW','BACKORDER') AND o.placed_at < %s
+            GROUP BY ol.product_id''', (opening,)).fetchall())
+    placements, deferred = build_plan(lines, slots, balances,
+        allow_rotation=(mode == 'optimized'), demand_by_product=demand)
     return lines, placements, deferred
 
 
