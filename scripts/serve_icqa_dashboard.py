@@ -10,7 +10,9 @@ from urllib.parse import urlsplit
 import psycopg
 from psycopg.rows import dict_row
 
-PAGE = Path(__file__).resolve().parents[1] / "web" / "icqa" / "index.html"
+ROOT = Path(__file__).resolve().parents[1]
+PAGE = ROOT / "web" / "icqa" / "index.html"
+OPERATIONS_PAGE = ROOT / "web" / "operations" / "index.html"
 
 
 def fetch_dashboard(connection_string):
@@ -27,6 +29,17 @@ def fetch_dashboard(connection_string):
             return {"summary": summary, "daily": daily, "investigations": investigations}
 
 
+def fetch_operations(connection_string):
+    with psycopg.connect(connection_string, row_factory=dict_row) as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("BEGIN READ ONLY")
+            cursor.execute("SELECT * FROM ghost.operations_dashboard_summary")
+            summary = cursor.fetchone()
+            cursor.execute("SELECT * FROM ghost.operations_dashboard_daily ORDER BY operating_date")
+            daily = cursor.fetchall()
+            return {"summary": summary, "daily": daily}
+
+
 def json_default(value):
     if isinstance(value, (date, datetime)):
         return value.isoformat()
@@ -41,6 +54,17 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/":
             content = PAGE.read_bytes()
             mime = "text/html; charset=utf-8"
+        elif path in ("/operations", "/operations/"):
+            content = OPERATIONS_PAGE.read_bytes()
+            mime = "text/html; charset=utf-8"
+        elif path == "/api/operations":
+            try:
+                content = json.dumps(fetch_operations(os.environ["DATABASE_URL"]),
+                                     default=json_default).encode()
+                mime = "application/json"
+            except (KeyError, psycopg.Error):
+                self.send_error(503, "Operations database or views unavailable")
+                return
         elif path == "/api/icqa":
             try:
                 content = json.dumps(fetch_dashboard(os.environ["DATABASE_URL"]),
