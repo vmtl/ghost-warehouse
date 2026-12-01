@@ -18,6 +18,8 @@ def select_cycle_counts(balances, operating_date, sample_size=25):
         key = (product_id, location_id)
         if key in candidates:
             raise ValueError(f"Duplicate balance for {key}")
+        if quantity != int(quantity):
+            raise ValueError(f'Fractional balance for {key}')
         if int(quantity) < 0:
             raise ValueError(f"Negative balance for {key}")
         candidates[key] = int(quantity)
@@ -32,6 +34,8 @@ def select_cycle_counts(balances, operating_date, sample_size=25):
 
 def evaluate_cycle_count(product_id, location_id, system_quantity, counted_quantity):
     """Classify an independent physical count with zero variance tolerance."""
+    if system_quantity != int(system_quantity) or counted_quantity != int(counted_quantity):
+        raise ValueError('Inventory counts must be whole units')
     expected, counted = int(system_quantity), int(counted_quantity)
     if expected < 0 or counted < 0:
         raise ValueError("Inventory counts must be nonnegative")
