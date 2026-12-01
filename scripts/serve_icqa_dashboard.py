@@ -11,6 +11,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 ROOT = Path(__file__).resolve().parents[1]
+HOME_PAGE = ROOT / "web" / "index.html"
 PAGE = ROOT / "web" / "icqa" / "index.html"
 OPERATIONS_PAGE = ROOT / "web" / "operations" / "index.html"
 RECEIVING_PAGE = ROOT / "web" / "receiving" / "index.html"
@@ -66,6 +67,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path
         if path == "/":
+            content = HOME_PAGE.read_bytes()
+            mime = "text/html; charset=utf-8"
+        elif path in ("/icqa", "/icqa/"):
             content = PAGE.read_bytes()
             mime = "text/html; charset=utf-8"
         elif path in ("/operations", "/operations/"):
