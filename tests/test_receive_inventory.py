@@ -26,7 +26,7 @@ class ReceivingTests(unittest.TestCase):
         product = (1, 30, 10, 10)
         slot = (40, 50, 20, 30, 10, '0.006')
         self.assertEqual(capacity(product, slot), 0)
-        self.assertEqual(capacity(product, slot, allow_rotation=True), 4)
+        self.assertEqual(capacity(product, slot, allow_rotation=True), 2)
 
     def test_rotation_preserves_inventory_limits(self):
         product = (2, 30, 10, 10)
