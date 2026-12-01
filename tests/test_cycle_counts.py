@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from cycle_counts import select_cycle_counts, evaluate_cycle_count
+from cycle_counts import select_cycle_counts, evaluate_cycle_count, run_cycle_count_audit
 
 
 class CycleCountTests(unittest.TestCase):
@@ -30,6 +30,22 @@ class CycleCountTests(unittest.TestCase):
         self.assertEqual(evaluate_cycle_count(1, 2, 9, 7)["variance"], -2)
         self.assertEqual(evaluate_cycle_count(1, 2, 9, 11)["variance"], 2)
         self.assertEqual(evaluate_cycle_count(1, 2, 9, 11)["status"], "INVESTIGATE")
+
+    def test_daily_plan_does_not_fabricate_observations(self):
+        results = run_cycle_count_audit([(1, 2, 7)], "2025-12-01")
+        self.assertEqual(results[0]["status"], "PLANNED")
+        self.assertIsNone(results[0]["counted_quantity"])
+
+    def test_independent_count_passes_or_fails_fast(self):
+        balances = [(1, 2, 7)]
+        self.assertEqual(run_cycle_count_audit(
+            balances, "2025-12-01", {(1, 2): 7})[0]["status"], "PASS")
+        with self.assertRaisesRegex(RuntimeError, "variance=-2"):
+            run_cycle_count_audit(balances, "2025-12-01", {(1, 2): 5})
+
+    def test_reject_unselected_observation(self):
+        with self.assertRaisesRegex(ValueError, "unselected"):
+            run_cycle_count_audit([(1, 2, 7)], "2025-12-01", {(9, 9): 2})
 
     def test_negative_count_is_rejected(self):
         with self.assertRaises(ValueError):
