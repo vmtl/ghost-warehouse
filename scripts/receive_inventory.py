@@ -6,23 +6,26 @@ import os
 from collections import defaultdict
 from datetime import date, datetime, time
 from decimal import Decimal
+from itertools import permutations
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo('America/Chicago')
 
 
-def capacity(product, slot):
+def capacity(product, slot, *, allow_rotation=False):
     """Product: (weight, length, width, height); slot: (units, weight, L,W,H,volume)."""
     if any(x is None or Decimal(x) <= 0 for x in (*product, *slot)):
         return 0
     weight, pl, pw, ph = map(Decimal, product)
     units, limit, ll, lw, lh, volume = map(Decimal, slot)
-    grid = int(ll // pl) * int(lw // pw) * int(lh // ph)
+    orientations = set(permutations((pl, pw, ph))) if allow_rotation else {(pl, pw, ph)}
+    grid = max(int(ll // a) * int(lw // b) * int(lh // c)
+               for a, b, c in orientations)
     return min(int(units), int(limit // weight), grid,
                int(volume * 1000000 // (pl * pw * ph)))
 
 
-def build_plan(lines, slots, balances):
+def build_plan(lines, slots, balances, *, allow_rotation=False):
     """Plan against a private snapshot; no mixing SKUs or use of secure slots.
     lines: (line_id, po_id, product_id, outstanding, weight,L,W,H).
     slots: (location_id, code, units, weight,L,W,H,volume,priority).
@@ -46,7 +49,7 @@ def build_plan(lines, slots, balances):
         for slot in existing + empty:
             lid = slot[0]
             current = occupied[lid].get(pid, 0)
-            room = max(0, capacity(product, slot[2:8]) - current)
+            room = max(0, capacity(product, slot[2:8], allow_rotation=allow_rotation) - current)
             take = min(need, room)
             if take:
                 placements.append((line_id, po_id, pid, lid, take))
@@ -71,7 +74,10 @@ def load_plan(c, day):
         FROM ghost.locations l JOIN ghost.zones z USING(zone_id)
         WHERE l.active AND NOT l.secure AND z.zone_type='STORAGE' ''').fetchall()
     balances = c.execute('SELECT product_id,location_id,on_hand FROM ghost.inventory_balance').fetchall()
-    placements, deferred = build_plan(lines, slots, balances)
+    allow_rotation = os.environ.get('GHOST_RECEIVING_MODE', 'control') == 'optimized'
+    if os.environ.get('GHOST_RECEIVING_MODE', 'control') not in ('control', 'optimized'):
+        raise RuntimeError('Invalid GHOST_RECEIVING_MODE')
+    placements, deferred = build_plan(lines, slots, balances, allow_rotation=allow_rotation)
     return lines, placements, deferred
 
 
