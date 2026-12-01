@@ -10,7 +10,12 @@ def assert_inventory_matches(cursor, expected):
         key = (pid, lid)
         if key in actual:
             raise RuntimeError(f'Duplicate inventory balance: product_id={pid}, location_id={lid}')
+        if qty != int(qty):
+            raise RuntimeError(f'Fractional inventory balance: product_id={pid}, location_id={lid}, quantity={qty}')
         actual[key] = int(qty)
+    for key, qty in expected.items():
+        if qty != int(qty):
+            raise RuntimeError(f'Fractional expected inventory: key={key}, quantity={qty}')
     expected = {key: int(qty) for key, qty in expected.items()}
     for pid, lid in sorted(set(expected) | set(actual)):
         want, got = expected.get((pid, lid), 0), actual.get((pid, lid), 0)
