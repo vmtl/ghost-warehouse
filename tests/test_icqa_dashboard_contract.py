@@ -28,6 +28,12 @@ class ICQADashboardContractTests(unittest.TestCase):
         self.assertNotIn("method:'POST'", self.page)
         self.assertNotIn("method:'DELETE'", self.page)
 
+    def test_discrepancies_show_shortage_and_overage_labels(self):
+        self.assertIn("'Shortage ('", self.page)
+        self.assertIn("'Overage (+'", self.page)
+        self.assertIn('varianceLabel(i.variance)', self.page)
+        self.assertIn('Discrepancy type', self.page)
+
     def test_discrepancy_resolution_does_not_inflate_accuracy(self):
         self.assertIn("WHERE counted_quantity = system_quantity", self.sql)
         self.assertNotIn("WHERE status IN ('PASS','RESOLVED')", self.sql)
