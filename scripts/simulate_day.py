@@ -12,7 +12,7 @@ import psycopg
 from generate_daily_orders import generate
 from receive_inventory import receive_due
 from inventory_quality import assert_inventory_matches
-from cycle_counts import run_cycle_count_audit
+from cycle_counts import run_cycle_count_audit, persist_planned_counts
 from replenishment import create_purchase_orders
 from pick_paths import build_network, read_locations, route
 
@@ -147,6 +147,8 @@ def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1
             [(p, l, q) for p, l, q in c.execute(
                 'SELECT product_id,location_id,on_hand FROM ghost.inventory_balance')],
             day)
+        if os.getenv('GHOST_ICQA_PERSIST', '0') == '1':
+            persist_planned_counts(c, day, icqa_plan)
         purchasing = create_purchase_orders(c, day)
         po_totals = c.execute("""SELECT count(DISTINCT po.purchase_order_id),coalesce(sum(l.quantity_ordered),0),coalesce(sum(l.quantity_ordered*l.unit_cost),0)
             FROM ghost.purchase_orders po JOIN ghost.purchase_order_lines l USING(purchase_order_id)
