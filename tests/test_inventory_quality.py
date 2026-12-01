@@ -11,8 +11,8 @@ class FakeCursor:
     def execute(self, query, params=None):
         self.query = query
         return self
-    def __iter__(self):
-        return iter(self.balances)
+    def fetchall(self):
+        return self.balances
     def fetchone(self):
         return self.movement
 
@@ -27,6 +27,14 @@ class InventoryQualityTests(unittest.TestCase):
             assert_inventory_matches(c, {(1, 2): 5})
         self.assertIn("latest movement id=91", str(error.exception))
         self.assertIn("ORDER-1", str(error.exception))
+
+    def test_negative_inventory_fails_even_when_balances_match(self):
+        with self.assertRaisesRegex(RuntimeError, "negative_stock=True"):
+            assert_inventory_matches(FakeCursor([(1, 2, -1)]), {(1, 2): -1})
+
+    def test_duplicate_balance_rows_fail(self):
+        with self.assertRaisesRegex(RuntimeError, "Duplicate inventory balance"):
+            assert_inventory_matches(FakeCursor([(1, 2, 5), (1, 2, 5)]), {(1, 2): 5})
 
     def test_missing_location_and_missing_movement(self):
         with self.assertRaisesRegex(RuntimeError, "no inventory movements found"):
