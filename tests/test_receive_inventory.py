@@ -22,6 +22,27 @@ class ReceivingTests(unittest.TestCase):
         slots = [(1,'A',40,10,20,10,10,'0.002',1)]
         self.assertEqual(build_plan([(1,1,1,2,1,10,10,10)],slots,[(1,1,5)]),([],2))
 
+    def test_rotation_opt_in(self):
+        product = (1, 30, 10, 10)
+        slot = (40, 50, 20, 30, 10, '0.006')
+        self.assertEqual(capacity(product, slot), 0)
+        self.assertEqual(capacity(product, slot, allow_rotation=True), 4)
+
+    def test_rotation_preserves_inventory_limits(self):
+        product = (2, 30, 10, 10)
+        slot = (40, 5, 20, 30, 10, '0.006')
+        self.assertEqual(capacity(product, slot, allow_rotation=True), 2)
+
+    def test_rotation_receiving_demand_and_sku_segregation(self):
+        slots = [(1, 'A', 40, 50, 20, 30, 10, '0.006', 1),
+                 (2, 'B', 40, 50, 20, 30, 10, '0.006', 2)]
+        lines = [(11, 1, 1, 3, 1, 30, 10, 10),
+                 (12, 1, 2, 3, 1, 30, 10, 10)]
+        self.assertEqual(build_plan(lines, slots, []), ([], 6))
+        placements, deferred = build_plan(lines, slots, [], allow_rotation=True)
+        self.assertEqual(placements, [(11, 1, 1, 1, 3), (12, 1, 2, 2, 3)])
+        self.assertEqual(deferred, 0)
+
     def test_empty(self):
         self.assertEqual(build_plan([],[],[]),([],0))
 
