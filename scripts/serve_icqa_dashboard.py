@@ -13,6 +13,7 @@ from psycopg.rows import dict_row
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "web" / "icqa" / "index.html"
 OPERATIONS_PAGE = ROOT / "web" / "operations" / "index.html"
+RECEIVING_PAGE = ROOT / "web" / "receiving" / "index.html"
 
 
 def fetch_dashboard(connection_string):
@@ -40,6 +41,19 @@ def fetch_operations(connection_string):
             return {"summary": summary, "daily": daily}
 
 
+def fetch_receiving(connection_string):
+    with psycopg.connect(connection_string, row_factory=dict_row) as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("BEGIN READ ONLY")
+            cursor.execute("SELECT * FROM ghost.receiving_dashboard_summary")
+            summary = cursor.fetchone()
+            cursor.execute("SELECT * FROM ghost.receiving_daily_metrics ORDER BY operating_date")
+            daily = cursor.fetchall()
+            cursor.execute("SELECT * FROM ghost.receiving_po_status ORDER BY expected_delivery_on, purchase_order_id LIMIT 250")
+            purchase_orders = cursor.fetchall()
+            return {"summary": summary, "daily": daily, "purchase_orders": purchase_orders}
+
+
 def json_default(value):
     if isinstance(value, (date, datetime)):
         return value.isoformat()
@@ -57,6 +71,17 @@ class Handler(BaseHTTPRequestHandler):
         elif path in ("/operations", "/operations/"):
             content = OPERATIONS_PAGE.read_bytes()
             mime = "text/html; charset=utf-8"
+        elif path in ("/receiving", "/receiving/"):
+            content = RECEIVING_PAGE.read_bytes()
+            mime = "text/html; charset=utf-8"
+        elif path == "/api/receiving":
+            try:
+                content = json.dumps(fetch_receiving(os.environ["DATABASE_URL"]),
+                                     default=json_default).encode()
+                mime = "application/json"
+            except (KeyError, psycopg.Error):
+                self.send_error(503, "Receiving database or views unavailable")
+                return
         elif path == "/api/operations":
             try:
                 content = json.dumps(fetch_operations(os.environ["DATABASE_URL"]),
