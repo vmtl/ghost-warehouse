@@ -12,6 +12,7 @@ import psycopg
 from generate_daily_orders import generate
 from receive_inventory import receive_due
 from inventory_quality import assert_inventory_matches
+from cycle_counts import run_cycle_count_audit
 from replenishment import create_purchase_orders
 from pick_paths import build_network, read_locations, route
 
@@ -140,6 +141,12 @@ def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1
         require(negatives==0 and closing==opening+inbound["units_received"]-units, 'Inventory reconciliation failed')
         require(backlog+len(demand)==shipped+remaining,'Order reconciliation failed')
         assert_inventory_matches(c, {(p,l):v[0] for p,locs in stock.items() for l,v in locs.items()})
+        # Daily ICQA selection is deterministic and read-only. Physical observations
+        # are not invented; selected locations remain PLANNED until counted.
+        icqa_plan = run_cycle_count_audit(
+            [(p, l, q) for p, l, q in c.execute(
+                'SELECT product_id,location_id,on_hand FROM ghost.inventory_balance')],
+            day)
         purchasing = create_purchase_orders(c, day)
         po_totals = c.execute("""SELECT count(DISTINCT po.purchase_order_id),coalesce(sum(l.quantity_ordered),0),coalesce(sum(l.quantity_ordered*l.unit_cost),0)
             FROM ghost.purchase_orders po JOIN ghost.purchase_order_lines l USING(purchase_order_id)
@@ -151,7 +158,7 @@ def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1
              VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
             (day,opening,backlog,len(demand),shipped,units,remaining,closing,inbound['units_received'],inbound['units_deferred'],
              purchasing['purchase_orders'],purchasing['units_ordered'],purchasing['purchase_value'],purchasing['deferred_suppliers']))
-    return f'{day}: {len(demand)} new orders, {shipped} shipped, {remaining} backlog, {units} units shipped, {closing} inventory remaining; {inbound["units_received"]} units received, {purchasing["purchase_orders"]} purchase orders created, {purchasing["units_ordered"]} units ordered.'
+    return f'{day}: {len(icqa_plan)} ICQA cycle counts planned; {len(demand)} new orders, {shipped} shipped, {remaining} backlog, {units} units shipped, {closing} inventory remaining; {inbound["units_received"]} units received, {purchasing["purchase_orders"]} purchase orders created, {purchasing["units_ordered"]} units ordered.'
 
 
 if __name__ == '__main__':
