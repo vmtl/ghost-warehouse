@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 import psycopg
 from generate_daily_orders import generate
 from receive_inventory import receive_due
+from inventory_quality import assert_inventory_matches
 from replenishment import create_purchase_orders
 from pick_paths import build_network, read_locations, route
 
@@ -138,8 +139,7 @@ def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1
         remaining = c.execute("SELECT count(*) FROM ghost.orders WHERE status IN ('NEW','BACKORDER')").fetchone()[0]
         require(negatives==0 and closing==opening+inbound["units_received"]-units, 'Inventory reconciliation failed')
         require(backlog+len(demand)==shipped+remaining,'Order reconciliation failed')
-        actual = {(p,l):q for p,l,q in c.execute('SELECT product_id,location_id,on_hand FROM ghost.inventory_balance')}
-        require(actual=={(p,l):v[0] for p,locs in stock.items() for l,v in locs.items()},'Location-level reconciliation failed')
+        assert_inventory_matches(c, {(p,l):v[0] for p,locs in stock.items() for l,v in locs.items()})
         purchasing = create_purchase_orders(c, day)
         po_totals = c.execute("""SELECT count(DISTINCT po.purchase_order_id),coalesce(sum(l.quantity_ordered),0),coalesce(sum(l.quantity_ordered*l.unit_cost),0)
             FROM ghost.purchase_orders po JOIN ghost.purchase_order_lines l USING(purchase_order_id)
