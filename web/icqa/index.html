@@ -3,28 +3,29 @@
 <title>Ghost Warehouse | ICQA</title>
 <style>
 :root{font-family:system-ui,sans-serif;color:#e8eef5;background:#0d1724}
-body{max-width:1100px;margin:auto;padding:2rem}h1{margin-bottom:.3rem}p{color:#adbac9}
+body{max-width:1100px;margin:auto;padding:1.25rem}html{scroll-behavior:smooth}nav{display:flex;gap:.7rem;flex-wrap:wrap;margin:1rem 0 1.5rem}nav a{color:#e8eef5;border:1px solid #425670;border-radius:8px;padding:.6rem .8rem;text-decoration:none}nav a:focus-visible,button:focus-visible{outline:3px solid #9bc6ff;outline-offset:3px}.table-scroll{overflow-x:auto}h1{margin-bottom:.3rem}p{color:#adbac9}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin:2rem 0}
 article{border:1px solid #334357;border-radius:12px;padding:1.2rem;background:#172638}
 strong{display:block;font-size:2rem;margin-top:.7rem}table{border-collapse:collapse;width:100%}
 th,td{padding:.8rem;text-align:left;border-bottom:1px solid #334357}th{color:#b4c7d9}
 small{color:#b4c7d9}button{background:#365b80;color:white;border:0;border-radius:8px;padding:.7rem 1rem;cursor:pointer}
-#status{padding:.8rem;border:1px solid #334357;border-radius:8px}
+#status{padding:.8rem;border:1px solid #334357;border-radius:8px}.help{color:#adbac9;font-size:.92rem;margin:.35rem 0 1rem}section{scroll-margin-top:1rem}
 </style></head><body>
 <h1>Ghost Warehouse · ICQA</h1><p>Inventory accuracy, cycle counts, and open investigations</p>
-<p id="status" role="status">Loading read-only ICQA metrics…</p>
+<nav aria-label="ICQA sections"><a href="#overview">Overview</a><a href="#trends">Daily trends</a><a href="#investigations-section">Investigations</a><a href="#definitions">Metric guide</a></nav><p id="status" role="status">Loading read-only ICQA metrics…</p>
 <button id="refresh">Refresh</button>
-<div class="cards">
+<section id="overview" aria-label="ICQA overview"><div class="cards">
 <article>Count accuracy<strong id="accuracy">—</strong><small>Exact matches / completed counts</small></article>
 <article>Completed counts<strong id="completed">—</strong><small>Observed counts only</small></article>
 <article>Pending counts<strong id="pending">—</strong><small>Assignments awaiting observation</small></article>
 <article>Open investigations<strong id="open">—</strong><small>Nonzero variances unresolved</small></article>
-</div>
-<h2>Daily trends</h2><table><thead><tr><th>Date</th><th>Completed</th><th>Accuracy</th><th>Shortage units</th><th>Overage units</th></tr></thead><tbody id="daily"><tr><td colspan="5">No verified data</td></tr></tbody></table>
-<h2>Open investigations</h2><table><thead><tr><th>Count ID</th><th>Product</th><th>Location</th><th>Variance</th></tr></thead><tbody id="investigations"><tr><td colspan="4">No verified data</td></tr></tbody></table>
+</div><p class="help">Accuracy is the percentage of completed counts matching system inventory exactly. A resolved discrepancy still counts as inaccurate.</p></section>
+<section id="trends"><h2>Daily trends</h2><p class="help">Shortage and overage units compare observed counts with the system balance.</p><div class="table-scroll"><table><thead><tr><th>Date</th><th>Completed</th><th>Accuracy</th><th>Shortage units</th><th>Overage units</th></tr></thead><tbody id="daily"><tr><td colspan="5">No verified data</td></tr></tbody></table></div></section>
+<section id="investigations-section"><h2>Open investigations</h2><p class="help">Each row is a counted location with a discrepancy awaiting resolution. Negative variance means shortage; positive means overage.</p><div class="table-scroll"><table><thead><tr><th>Count ID</th><th>Product</th><th>Location</th><th>Variance</th></tr></thead><tbody id="investigations"><tr><td colspan="4">No verified data</td></tr></tbody></table></div></section><section id="definitions"><h2>Metric guide</h2><p><b>Pending:</b> count assigned but not observed. <b>Completed:</b> an observed count, whether passed or discrepant. <b>Open investigation:</b> nonzero variance awaiting documented resolution. <b>No accuracy data:</b> no completed counts yet.</p></section>
 <script>
 const byId=id=>document.getElementById(id);
 const fmt=v=>v==null?'—':String(v);
+const accuracyLabel=value=>value==null?'No accuracy data':String(value)+'%';
 function rows(target,items,columns){const el=byId(target);el.replaceChildren();
 if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=columns.length;td.textContent='No records';tr.append(td);el.append(tr);return}
 for(const item of items){const tr=document.createElement('tr');for(const col of columns){const td=document.createElement('td');td.textContent=fmt(item[col]);tr.append(td)}el.append(tr)}}
@@ -35,13 +36,13 @@ const response=await fetch('/api/icqa',{cache:'no-store'});
 if(!response.ok)throw new Error('HTTP '+response.status);
 const data=await response.json(),s=data.summary;
 if(!s||!Array.isArray(data.daily)||!Array.isArray(data.investigations))throw new Error('Invalid ICQA response');
-byId('accuracy').textContent=s.inventory_count_accuracy_pct==null?'—':s.inventory_count_accuracy_pct+'%';
+byId('accuracy').textContent=accuracyLabel(s.inventory_count_accuracy_pct);
 byId('completed').textContent=fmt(s.completed_counts);
 byId('pending').textContent=fmt(s.pending_counts);
 byId('open').textContent=fmt(s.open_investigations);
-rows('daily',data.daily,['operating_date','counts_completed','count_accuracy_pct','shortage_units','overage_units']);
+rows('daily',data.daily.map(d=>({...d,count_accuracy_pct:accuracyLabel(d.count_accuracy_pct),operating_date:String(d.operating_date).slice(0,10)})),['operating_date','counts_completed','count_accuracy_pct','shortage_units','overage_units']);
 rows('investigations',data.investigations,['cycle_count_id','product_id','location_id','variance']);
-byId('status').textContent='ICQA data loaded. Accuracy remains unavailable until counts are completed.';
+byId('status').textContent=s.inventory_count_accuracy_pct==null?'ICQA data loaded. No completed physical counts; accuracy is not yet available.':'ICQA data loaded successfully.';
 }catch(err){byId('status').textContent='Live ICQA data unavailable: '+err.message+'. No metrics have been assumed.'}
 }
 byId('refresh').addEventListener('click',load);load();
