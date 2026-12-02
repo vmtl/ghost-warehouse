@@ -11,7 +11,7 @@ on:
           - control
           - optimized
       end_date:
-        description: Last replay day (use full month for the controlled experiment; one-day run requires a fresh branch to restart)
+        description: Last replay day (validated completed days are reused)
         type: choice
         required: true
         default: '2025-12-30'
@@ -30,7 +30,7 @@ jobs:
   replay:
     if: github.ref == 'refs/heads/experiment/dec2025-orientation-aware-receiving'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 350
     environment: dec2025-replay
     env:
       GHOST_RECEIVING_MODE: ${{ inputs.mode }}
@@ -47,11 +47,15 @@ jobs:
         run: python -m pip install "psycopg[binary]==3.3.9"
       - name: Run complete test suite
         run: python -m unittest discover -s tests -v
-      - name: Validate target branch and starting state
+      - name: Validate target branch and recovery checkpoint
         shell: bash
         run: |
           python - <<'PY'
           import os
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd() / 'scripts'))
+          from experiment_recovery import validate_checkpoint
           from psycopg.conninfo import conninfo_to_dict, make_conninfo
           import psycopg
           mode = os.environ["GHOST_RECEIVING_MODE"]
@@ -76,6 +80,7 @@ jobs:
               channel_binding="require", connect_timeout=15)
           print("::add-mask::" + safe_url)
           with psycopg.connect(safe_url) as conn:
+              conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
               assert conn.execute("SELECT current_user, current_database()").fetchone() == ("historical_runner", "neondb")
               def scalar(query):
                   return conn.execute(query).fetchone()[0]
@@ -83,15 +88,11 @@ jobs:
               assert scalar("SELECT count(*) FROM ghost.inventory_movements WHERE reference_type='INITIAL_RECEIPT'") == 2977
               assert scalar("SELECT coalesce(sum(quantity),0) FROM ghost.inventory_movements WHERE reference_type='INITIAL_RECEIPT'") == 19870
               assert scalar("SELECT count(*) FROM ghost.historical_scenario WHERE opening_date='2025-12-01' AND seed=20251201 AND profile='seasonal-v1'") == 1
-              assert scalar("SELECT count(*) FROM ghost.daily_operations") == 0, "Replay target is not at opening state"
-              assert scalar("SELECT count(*) FROM ghost.orders") == 0
-              assert scalar("SELECT count(*) FROM ghost.purchase_orders") == 0
-              assert scalar("SELECT count(*) FROM ghost.inbound_receipts") == 0
-              assert scalar("SELECT count(*) FROM ghost.inventory_movements") == 2977
-              assert scalar("SELECT coalesce(sum(on_hand),0) FROM ghost.inventory_balance") == 19870
+              last = validate_checkpoint(conn, os.environ["END_DATE"])
+              print("Validated checkpoint:", last or "clean opening state")
           with open(os.environ["GITHUB_ENV"], "a") as f:
               f.write("HISTORICAL_DATABASE_URL=" + safe_url + "\n")
-          print("Verified isolated", mode, "branch and historical opening state")
+          print("Verified isolated", mode, "branch and historical checkpoint")
           PY
       - name: Run deterministic historical replay
         run: python scripts/replay_history.py --start 2025-12-01 --end "$END_DATE"
