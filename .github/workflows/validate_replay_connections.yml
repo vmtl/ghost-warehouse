@@ -58,7 +58,8 @@ jobs:
                   with psycopg.connect(
                       host=cfg["host"], port=5432, dbname="neondb",
                       user="historical_runner", password=cfg["password"],
-                      sslmode="verify-full", sslrootcert="system",
+                      sslmode="verify-full", sslrootcert="/etc/ssl/certs/ca-certificates.crt",
+                      channel_binding="require",
                       connect_timeout=15, autocommit=True,
                   ) as conn:
                       stage = "read-only transaction and identity"
@@ -82,9 +83,23 @@ jobs:
                                       psycopg.sql.Identifier(table))
                               )
                   print(f"{label}: PASS (endpoint, TLS, role, database, read access)")
-              except Exception:
-                  # Never print connection strings, passwords, or raw driver errors.
-                  print(f"{label}: FAIL ({stage})")
+              except Exception as exc:
+                  # Classify errors without emitting raw driver messages or credentials.
+                  msg = str(exc).lower()
+                  reason = "unspecified"
+                  for pattern, category in (
+                      ("password authentication failed", "password rejected"),
+                      ("certificate", "TLS certificate validation"),
+                      ("channel binding", "TLS channel binding"),
+                      ("endpoint id", "Neon endpoint routing"),
+                      ("timeout", "connection timeout"),
+                      ("could not translate host", "DNS resolution"),
+                      ("permission denied", "insufficient permissions"),
+                  ):
+                      if pattern in msg:
+                          reason = category
+                          break
+                  print(f"{label}: FAIL ({stage}; {reason}; {type(exc).__name__})")
                   failures.append(label)
           if failures:
               raise SystemExit(1)
