@@ -11,10 +11,10 @@ on:
           - control
           - optimized
       end_date:
-        description: Last replay day (start with 2025-12-01)
+        description: Last replay day (use full month for the controlled experiment; one-day run requires a fresh branch to restart)
         type: choice
         required: true
-        default: '2025-12-01'
+        default: '2025-12-30'
         options:
           - '2025-12-01'
           - '2025-12-30'
@@ -30,11 +30,12 @@ jobs:
   replay:
     if: github.ref == 'refs/heads/experiment/dec2025-orientation-aware-receiving'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     environment: dec2025-replay
     env:
       GHOST_RECEIVING_MODE: ${{ inputs.mode }}
       END_DATE: ${{ inputs.end_date }}
+      GHOST_ICQA_PERSIST: '0'
       CONTROL_URL: ${{ secrets.CONTROL_REPLAY_DATABASE_URL }}
       OPTIMIZED_URL: ${{ secrets.OPTIMIZED_REPLAY_DATABASE_URL }}
     steps:
@@ -51,7 +52,7 @@ jobs:
         run: |
           python - <<'PY'
           import os
-          from urllib.parse import urlsplit
+          from psycopg.conninfo import conninfo_to_dict, make_conninfo
           import psycopg
           mode = os.environ["GHOST_RECEIVING_MODE"]
           expected = {
@@ -61,9 +62,21 @@ jobs:
           assert mode in expected
           url = os.environ["CONTROL_URL"] if mode == "control" else os.environ["OPTIMIZED_URL"]
           assert url, "Configure both isolated Neon URLs as environment secrets"
-          host = urlsplit(url).hostname
-          assert host == expected[mode] or host == expected[mode].replace(".c-9.", "-pooler.c-9."), "Wrong Neon branch endpoint"
-          with psycopg.connect(url) as conn:
+          cfg = conninfo_to_dict(url)
+          host = cfg.get("host")
+          assert host in (expected[mode], expected[mode].replace(".c-9.", "-pooler.c-9.")), "Wrong Neon branch endpoint"
+          assert cfg.get("user") == "historical_runner", "Wrong database role"
+          assert cfg.get("dbname") == "neondb", "Wrong database"
+          assert cfg.get("port", "5432") == "5432", "Wrong port"
+          assert cfg.get("password"), "Missing database password"
+          assert os.environ["END_DATE"] in ("2025-12-01", "2025-12-30")
+          safe_url = make_conninfo(host=host, port=5432, dbname="neondb",
+              user="historical_runner", password=cfg["password"],
+              sslmode="verify-full", sslrootcert="/etc/ssl/certs/ca-certificates.crt",
+              channel_binding="require", connect_timeout=15)
+          print("::add-mask::" + safe_url)
+          with psycopg.connect(safe_url) as conn:
+              assert conn.execute("SELECT current_user, current_database()").fetchone() == ("historical_runner", "neondb")
               def scalar(query):
                   return conn.execute(query).fetchone()[0]
               assert scalar("SELECT count(*) FROM ghost.pilot_imports") == 0
@@ -73,8 +86,11 @@ jobs:
               assert scalar("SELECT count(*) FROM ghost.daily_operations") == 0, "Replay target is not at opening state"
               assert scalar("SELECT count(*) FROM ghost.orders") == 0
               assert scalar("SELECT count(*) FROM ghost.purchase_orders") == 0
+              assert scalar("SELECT count(*) FROM ghost.inbound_receipts") == 0
+              assert scalar("SELECT count(*) FROM ghost.inventory_movements") == 2977
+              assert scalar("SELECT coalesce(sum(on_hand),0) FROM ghost.inventory_balance") == 19870
           with open(os.environ["GITHUB_ENV"], "a") as f:
-              f.write("HISTORICAL_DATABASE_URL=" + url + "\n")
+              f.write("HISTORICAL_DATABASE_URL=" + safe_url + "\n")
           print("Verified isolated", mode, "branch and historical opening state")
           PY
       - name: Run deterministic historical replay
