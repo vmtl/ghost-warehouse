@@ -9,12 +9,17 @@ from icqa_investigations import submit_count, resolve_investigation
 class FakeCursor:
     def __init__(self, expected=10, status="PLANNED"):
         self.expected, self.status, self.updates = expected, status, []
+        self.selected = None
     def execute(self, sql, params):
-        if sql.lstrip().startswith("UPDATE"):
+        if sql.lstrip().startswith("SELECT system_quantity, status"):
+            self.selected = (self.expected, self.status)
+        elif sql.lstrip().startswith("SELECT status"):
+            self.selected = (self.status,)
+        elif sql.lstrip().startswith("UPDATE"):
             self.updates.append((sql, params))
         return self
     def fetchone(self):
-        return (self.expected, self.status) if self.status == "PLANNED" else (self.status,)
+        return self.selected
 
 
 class InvestigationTests(unittest.TestCase):
@@ -39,8 +44,12 @@ class InvestigationTests(unittest.TestCase):
             submit_count(FakeCursor(), 1, -1, self.now)
 
     def test_cannot_overwrite_completed_count(self):
-        with self.assertRaisesRegex(ValueError, "already PASS"):
-            submit_count(FakeCursor(status="PASS"), 1, 10, self.now)
+        for status in ("PASS", "INVESTIGATE", "RESOLVED"):
+            with self.subTest(status=status):
+                cursor = FakeCursor(status=status)
+                with self.assertRaisesRegex(ValueError, f"already {status}"):
+                    submit_count(cursor, 1, 10, self.now)
+                self.assertEqual(cursor.updates, [])
 
     def test_resolution_requires_cause_and_action(self):
         with self.assertRaisesRegex(ValueError, "Root cause"):
