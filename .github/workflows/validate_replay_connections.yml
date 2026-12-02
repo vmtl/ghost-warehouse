@@ -1,0 +1,91 @@
+name: Validate replay database connections
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/experiment/dec2025-orientation-aware-receiving'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: dec2025-replay
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install PostgreSQL client
+        run: python -m pip install "psycopg[binary]==3.3.9"
+      - name: Validate all three isolated connections (read only)
+        env:
+          CONTROL_URL: ${{ secrets.CONTROL_REPLAY_DATABASE_URL }}
+          OPTIMIZED_URL: ${{ secrets.OPTIMIZED_REPLAY_DATABASE_URL }}
+          ICQA_URL: ${{ secrets.ICQA_TEST_DATABASE_URL }}
+        run: |
+          python - <<'PY'
+          import os
+          import psycopg
+          from psycopg.conninfo import conninfo_to_dict
+
+          targets = (
+              ("Control", "CONTROL_URL", "ep-soft-dew-bekl83xl", False),
+              ("Optimized", "OPTIMIZED_URL", "ep-icy-smoke-beayyzzc", False),
+              ("ICQA", "ICQA_URL", "ep-icy-king-beoea57o", True),
+          )
+          failures = []
+          for label, key, endpoint, icqa in targets:
+              stage = "secret presence"
+              try:
+                  url = os.environ.get(key, "")
+                  if not url:
+                      raise ValueError()
+                  stage = "connection string and endpoint"
+                  cfg = conninfo_to_dict(url)
+                  allowed = {
+                      endpoint + ".c-9.us-east-2.aws.neon.tech",
+                      endpoint + "-pooler.c-9.us-east-2.aws.neon.tech",
+                  }
+                  if (cfg.get("host") not in allowed or
+                      cfg.get("user") != "historical_runner" or
+                      cfg.get("dbname") != "neondb" or
+                      cfg.get("port", "5432") != "5432" or
+                      not cfg.get("password")):
+                      raise ValueError()
+                  stage = "PostgreSQL authentication"
+                  # Construct explicit connection parameters; ignore URL routing overrides.
+                  with psycopg.connect(
+                      host=cfg["host"], port=5432, dbname="neondb",
+                      user="historical_runner", password=cfg["password"],
+                      sslmode="verify-full", sslrootcert="system",
+                      connect_timeout=15, autocommit=True,
+                  ) as conn:
+                      stage = "read-only transaction and identity"
+                      with conn.transaction():
+                          conn.execute("SET TRANSACTION READ ONLY")
+                          identity = conn.execute(
+                              "SELECT current_user, session_user, current_database(), "
+                              "current_setting('transaction_read_only')"
+                          ).fetchone()
+                          if identity != ("historical_runner", "historical_runner", "neondb", "on"):
+                              raise ValueError()
+                          stage = "warehouse table read access"
+                          tables = ["daily_operations", "orders", "purchase_orders",
+                                    "inventory_movements", "pilot_imports"]
+                          if icqa:
+                              tables += ["icqa_cycle_counts", "icqa_dashboard_summary"]
+                          for table in tables:
+                              conn.execute(
+                                  psycopg.sql.SQL("SELECT * FROM {}.{} LIMIT 0").format(
+                                      psycopg.sql.Identifier("ghost"),
+                                      psycopg.sql.Identifier(table))
+                              )
+                  print(f"{label}: PASS (endpoint, TLS, role, database, read access)")
+              except Exception:
+                  # Never print connection strings, passwords, or raw driver errors.
+                  print(f"{label}: FAIL ({stage})")
+                  failures.append(label)
+          if failures:
+              raise SystemExit(1)
+          PY
