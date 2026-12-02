@@ -1,0 +1,89 @@
+name: Isolated ICQA one-day integration replay
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ghost-icqa-one-day-integration
+  cancel-in-progress: false
+
+jobs:
+  icqa-one-day:
+    if: github.ref == 'refs/heads/experiment/dec2025-orientation-aware-receiving'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: dec2025-replay
+    env:
+      HISTORICAL_DATABASE_URL: ${{ secrets.ICQA_TEST_DATABASE_URL }}
+      GHOST_ICQA_PERSIST: '1'
+      GHOST_RECEIVING_MODE: control
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install "psycopg[binary]==3.3.9"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate isolated ICQA test target and clean opening
+        run: |
+          python - <<'PY'
+          import os
+          from psycopg.conninfo import conninfo_to_dict, make_conninfo
+          import psycopg
+          url = os.environ.get('HISTORICAL_DATABASE_URL', '')
+          assert url, 'Set ICQA_TEST_DATABASE_URL in the dec2025-replay environment'
+          cfg = conninfo_to_dict(url)
+          assert cfg.get('host') in (
+              'ep-icy-king-beoea57o.c-9.us-east-2.aws.neon.tech',
+              'ep-icy-king-beoea57o-pooler.c-9.us-east-2.aws.neon.tech',
+          ), 'Wrong isolated ICQA endpoint'
+          assert cfg.get('user') == 'historical_runner', 'Wrong role'
+          assert cfg.get('dbname') == 'neondb', 'Wrong database'
+          assert cfg.get('port', '5432') == '5432', 'Wrong port'
+          assert cfg.get('password'), 'Password missing'
+          safe_url = make_conninfo(host=cfg['host'], port=5432,
+              dbname='neondb', user='historical_runner', password=cfg['password'],
+              sslmode='verify-full', sslrootcert='/etc/ssl/certs/ca-certificates.crt',
+              channel_binding='require', connect_timeout=15)
+          # Mask the reconstructed DSN before passing it to later steps.
+          print('::add-mask::' + safe_url)
+          with psycopg.connect(safe_url) as conn:
+              assert conn.execute("SELECT current_user, current_database()").fetchone() == ('historical_runner', 'neondb')
+              def scalar(q):
+                  return conn.execute(q).fetchone()[0]
+              assert scalar("SELECT to_regclass('ghost.icqa_cycle_counts')") is not None, 'Apply migration 011'
+              assert scalar("SELECT to_regclass('ghost.icqa_dashboard_summary')") is not None, 'Apply migration 012'
+              assert scalar('SELECT count(*) FROM ghost.daily_operations') == 0, 'Target already replayed'
+              assert scalar('SELECT count(*) FROM ghost.icqa_cycle_counts') == 0, 'Target has test counts; use fresh isolated branch'
+              assert scalar('SELECT count(*) FROM ghost.orders') == 0, 'Target has orders'
+              assert scalar('SELECT count(*) FROM ghost.purchase_orders') == 0, 'Target has purchase orders'
+              assert scalar('SELECT count(*) FROM ghost.pilot_imports') == 0, 'Production pilot forbidden'
+              assert scalar("SELECT count(*) FROM ghost.inventory_movements WHERE reference_type='INITIAL_RECEIPT'") == 2977
+              assert scalar("SELECT coalesce(sum(on_hand),0) FROM ghost.inventory_balance") == 19870
+              assert scalar("SELECT count(*) FROM reporting.integrity_checks WHERE violations > 0") == 0
+          with open(os.environ['GITHUB_ENV'], 'a') as out:
+              out.write('HISTORICAL_DATABASE_URL=' + safe_url + '\n')
+          PY
+      - name: Simulate one historical operating day with persisted ICQA plans
+        run: python scripts/replay_history.py --start 2025-12-01 --end 2025-12-01
+      - name: Reconcile warehouse and ICQA
+        run: |
+          python scripts/audit_history.py --end 2025-12-01
+          python - <<'PY'
+          import os
+          import psycopg
+          with psycopg.connect(os.environ['HISTORICAL_DATABASE_URL']) as conn:
+              day = conn.execute("SELECT count(*) FROM ghost.daily_operations WHERE operating_date='2025-12-01'").fetchone()[0]
+              plans = conn.execute("SELECT count(*) FROM ghost.icqa_cycle_counts WHERE operating_date='2025-12-01' AND status='PLANNED'").fetchone()[0]
+              assert day == 1, f'Expected one completed day, got {day}'
+              assert plans == 25, f'Expected 25 planned counts, got {plans}'
+              accuracy = conn.execute('SELECT inventory_count_accuracy_pct FROM ghost.icqa_dashboard_summary').fetchone()[0]
+              assert accuracy is None, 'Unobserved counts must not report accuracy'
+              assert conn.execute("SELECT count(*) FROM reporting.integrity_checks WHERE violations > 0 OR status='FAIL'").fetchone()[0] == 0
+              assert conn.execute("SELECT count(*) FROM reporting.integrity_checks WHERE check_name IN ('Latest stock vs ledger','Latest backlog vs orders') AND status='PASS'").fetchone()[0] == 2
+              print(f'One operating day committed; {plans} planned counts; accuracy unavailable until observed')
+          PY
