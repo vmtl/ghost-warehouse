@@ -54,7 +54,9 @@ def inspect(url,mode):
     with psycopg.connect(url) as c:
         c.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         c.execute("SET LOCAL TIME ZONE 'UTC'")
-        dates=checkpoint(c,"optimized",require_index=mode=="accelerated")
+        audit_start=monotonic()
+        dates=checkpoint(c,"optimized",require_index=mode=="accelerated",accelerated_audit=mode=="accelerated")
+        print("BENCHMARK_AUDIT "+json.dumps({"mode":mode,"days":len(dates),"seconds":round(monotonic()-audit_start,3)}),flush=True)
         pending=remaining(dates)
         rows=c.execute((SQL/"replay_business_fingerprints.sql").read_text()).fetchall()
         actual={entity:(int(count),digest) for entity,count,digest in rows}
