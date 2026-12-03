@@ -2,9 +2,10 @@
 
 Runs inside the caller's daily transaction. Any raised exception rolls it back.
 """
-def assert_inventory_matches(cursor, expected):
-    rows = cursor.execute(
-        'SELECT product_id, location_id, on_hand FROM ghost.inventory_balance').fetchall()
+def assert_inventory_matches(cursor, expected, *, rows=None):
+    if rows is None:
+        rows = cursor.execute(
+            'SELECT product_id, location_id, on_hand FROM ghost.inventory_balance').fetchall()
     actual = {}
     for pid, lid, qty in rows:
         key = (pid, lid)
