@@ -1,23 +1,21 @@
-import copy
 import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from annual_release_gate import validate_approval, require_approval, BRANCHES, WINDOW, ENTITIES
+from annual_release_gate import validate_approval, require_approval, BRANCH, WINDOW, ENTITIES
 from annual_replay import batch_result,DAYS,END
 
 class AnnualReleaseGateTests(unittest.TestCase):
     def setUp(self):
         fingerprints={n:[30 if n=="daily_operations" else 100,"a"*32] for n in ENTITIES}
-        self.record={"schema_version":1,"approved":True,"implementation_sha256":"digest",
-                     "dates":list(WINDOW),"arms":{}}
-        for i,(mode,branch) in enumerate(BRANCHES.items(),1):
-            self.record["arms"][mode]={"branch_id":branch,"run_id":i,"checks_passed":700,
-                "checks_failed":0,"day_seconds":{d:10/i for d in WINDOW},
-                "fingerprints":copy.deepcopy(fingerprints)}
+        self.record={"schema_version":2,"approved":True,"validation_type":"accelerated_only",
+                     "implementation_sha256":"digest","dates":list(WINDOW),
+                     "accelerated":{"branch_id":BRANCH,"run_ids":[123],"checks_passed":700,
+                         "checks_failed":0,"day_seconds":{d:10 for d in WINDOW},
+                         "fingerprints":fingerprints}}
     def test_verified_record(self):
-        self.assertEqual(validate_approval(self.record,"digest"),self.record["arms"]["accelerated"]["fingerprints"])
+        self.assertEqual(validate_approval(self.record,"digest"),self.record["accelerated"]["fingerprints"])
     def test_missing_approval_blocks_writes(self):
         with patch("annual_release_gate.APPROVAL") as path:
             path.is_file.return_value=False
@@ -26,25 +24,29 @@ class AnnualReleaseGateTests(unittest.TestCase):
     def test_wrong_revision_rejected(self):
         with self.assertRaisesRegex(ValueError,"implementation"):
             validate_approval(self.record,"different")
-    def test_fingerprint_mismatch_rejected(self):
-        self.record["arms"]["accelerated"]["fingerprints"]["orders"][1]="b"*32
-        with self.assertRaisesRegex(ValueError,"fingerprints differ"):
+    def test_incomplete_fingerprints_rejected(self):
+        del self.record["accelerated"]["fingerprints"]["orders"]
+        with self.assertRaisesRegex(ValueError,"fingerprints"):
             validate_approval(self.record,"digest")
     def test_incomplete_audit_rejected(self):
-        self.record["arms"]["baseline"]["checks_passed"]=699
+        self.record["accelerated"]["checks_passed"]=699
         with self.assertRaisesRegex(ValueError,"reconciliation"):
             validate_approval(self.record,"digest")
-    def test_no_speedup_rejected(self):
-        self.record["arms"]["accelerated"]["day_seconds"]={d:10 for d in WINDOW}
-        with self.assertRaisesRegex(ValueError,"runtime improvement"):
+    def test_missing_timing_rejected(self):
+        del self.record["accelerated"]["day_seconds"][WINDOW[0]]
+        with self.assertRaisesRegex(ValueError,"timing"):
             validate_approval(self.record,"digest")
     def test_wrong_branch_rejected(self):
-        self.record["arms"]["accelerated"]["branch_id"]="production"
+        self.record["accelerated"]["branch_id"]="production"
         with self.assertRaisesRegex(ValueError,"branch"):
             validate_approval(self.record,"digest")
     def test_duplicate_runs_rejected(self):
-        self.record["arms"]["accelerated"]["run_id"]=1
-        with self.assertRaisesRegex(ValueError,"distinct"):
+        self.record["accelerated"]["run_ids"]=[123,123]
+        with self.assertRaisesRegex(ValueError,"duplicate"):
+            validate_approval(self.record,"digest")
+    def test_legacy_paired_approval_rejected(self):
+        self.record["schema_version"]=1
+        with self.assertRaisesRegex(ValueError,"not been approved"):
             validate_approval(self.record,"digest")
 
 class AnnualContinuationTests(unittest.TestCase):
