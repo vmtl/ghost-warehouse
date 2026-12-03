@@ -1,0 +1,573 @@
+{
+  "source": "Archived ICQA integration test",
+  "through": "2025-12-01",
+  "source_branch": "icqa-integration-test-20261201",
+  "run_url": "https://github.com/vmtl/ghost-warehouse/actions/runs/46978932502",
+  "snapshot": {
+    "summary": {
+      "total_assignments": "25",
+      "completed_counts": "0",
+      "pending_counts": "25",
+      "open_investigations": "0",
+      "resolved_investigations": "0",
+      "inventory_count_accuracy_pct": null
+    },
+    "daily": [
+      {
+        "operating_date": "2025-12-01",
+        "counts_planned": "25",
+        "counts_completed": "0",
+        "counts_passed": "0",
+        "investigations_opened_unresolved": "0",
+        "investigations_resolved": "0",
+        "shortage_locations": "0",
+        "overage_locations": "0",
+        "shortage_units": "0",
+        "overage_units": "0",
+        "count_accuracy_pct": null
+      }
+    ],
+    "investigations": []
+  },
+  "assignments": [
+    {
+      "cycle_count_id": "4",
+      "operating_date": "2025-12-01",
+      "product_id": "1719",
+      "location_id": "2412",
+      "system_quantity": 4,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "5",
+      "operating_date": "2025-12-01",
+      "product_id": "646",
+      "location_id": "46",
+      "system_quantity": 1,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "6",
+      "operating_date": "2025-12-01",
+      "product_id": "145",
+      "location_id": "1445",
+      "system_quantity": 6,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "7",
+      "operating_date": "2025-12-01",
+      "product_id": "1162",
+      "location_id": "7112",
+      "system_quantity": 1,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "8",
+      "operating_date": "2025-12-01",
+      "product_id": "114",
+      "location_id": "2104",
+      "system_quantity": 5,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "9",
+      "operating_date": "2025-12-01",
+      "product_id": "1398",
+      "location_id": "6048",
+      "system_quantity": 6,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "10",
+      "operating_date": "2025-12-01",
+      "product_id": "751",
+      "location_id": "5701",
+      "system_quantity": 3,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "11",
+      "operating_date": "2025-12-01",
+      "product_id": "2448",
+      "location_id": "2544",
+      "system_quantity": 7,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "12",
+      "operating_date": "2025-12-01",
+      "product_id": "1700",
+      "location_id": "7250",
+      "system_quantity": 1,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "13",
+      "operating_date": "2025-12-01",
+      "product_id": "1741",
+      "location_id": "1891",
+      "system_quantity": 12,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "14",
+      "operating_date": "2025-12-01",
+      "product_id": "267",
+      "location_id": "5517",
+      "system_quantity": 2,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "15",
+      "operating_date": "2025-12-01",
+      "product_id": "2029",
+      "location_id": "6229",
+      "system_quantity": 7,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "16",
+      "operating_date": "2025-12-01",
+      "product_id": "2234",
+      "location_id": "1984",
+      "system_quantity": 9,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "17",
+      "operating_date": "2025-12-01",
+      "product_id": "1286",
+      "location_id": "236",
+      "system_quantity": 1,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "18",
+      "operating_date": "2025-12-01",
+      "product_id": "1077",
+      "location_id": "1727",
+      "system_quantity": 15,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "19",
+      "operating_date": "2025-12-01",
+      "product_id": "981",
+      "location_id": "5881",
+      "system_quantity": 2,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "20",
+      "operating_date": "2025-12-01",
+      "product_id": "674",
+      "location_id": "74",
+      "system_quantity": 1,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "21",
+      "operating_date": "2025-12-01",
+      "product_id": "1405",
+      "location_id": "6055",
+      "system_quantity": 6,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "22",
+      "operating_date": "2025-12-01",
+      "product_id": "2497",
+      "location_id": "2097",
+      "system_quantity": 8,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "23",
+      "operating_date": "2025-12-01",
+      "product_id": "744",
+      "location_id": "144",
+      "system_quantity": 1,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "24",
+      "operating_date": "2025-12-01",
+      "product_id": "1796",
+      "location_id": "7296",
+      "system_quantity": 1,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "25",
+      "operating_date": "2025-12-01",
+      "product_id": "803",
+      "location_id": "5753",
+      "system_quantity": 6,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "26",
+      "operating_date": "2025-12-01",
+      "product_id": "1358",
+      "location_id": "6008",
+      "system_quantity": 8,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "27",
+      "operating_date": "2025-12-01",
+      "product_id": "2445",
+      "location_id": "2538",
+      "system_quantity": 4,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    },
+    {
+      "cycle_count_id": "28",
+      "operating_date": "2025-12-01",
+      "product_id": "424",
+      "location_id": "2277",
+      "system_quantity": 7,
+      "counted_quantity": null,
+      "variance": null,
+      "status": "PLANNED",
+      "investigation_notes": null,
+      "root_cause": null,
+      "resolution": null,
+      "counted_at": null,
+      "resolved_at": null,
+      "created_at": "2026-12-02T21:52:04.803Z"
+    }
+  ],
+  "integrity": [
+    {
+      "check_name": "Backlog carry-forward",
+      "violations": "0",
+      "status": "NOT EVALUATED"
+    },
+    {
+      "check_name": "Daily backlog equation",
+      "violations": "0",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Daily inventory equation",
+      "violations": "0",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Duplicate operating dates",
+      "violations": "0",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Inventory carry-forward",
+      "violations": "0",
+      "status": "NOT EVALUATED"
+    },
+    {
+      "check_name": "Latest backlog vs orders",
+      "violations": "0",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Latest stock vs ledger",
+      "violations": "0",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Missing internal operating dates",
+      "violations": "0",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Negative location balances",
+      "violations": "0",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Over-received purchase lines",
+      "violations": "0",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Sunday operating dates",
+      "violations": "0",
+      "status": "PASS"
+    }
+  ],
+  "operations": [
+    {
+      "operating_date": "2025-12-01",
+      "opening_inventory": "19870",
+      "opening_backlog": 0,
+      "new_orders": 527,
+      "shipped_orders": 131,
+      "shipped_units": "660",
+      "closing_backlog": 396,
+      "closing_inventory": "19210",
+      "completed_at": "2026-12-02T21:52:04.803Z",
+      "units_received": "0",
+      "units_deferred_receiving": "0",
+      "purchase_orders_created": 30,
+      "units_ordered": "2062",
+      "purchase_value": "445096.96",
+      "suppliers_deferred": 0
+    }
+  ],
+  "fingerprints": [
+    {
+      "entity": "allocations",
+      "row_count": "357",
+      "fingerprint": "dddbf3f9e448fcda8678456db7264633"
+    },
+    {
+      "entity": "daily_operations",
+      "row_count": "1",
+      "fingerprint": "b20bc89174d8d0064cc21614c238b114"
+    },
+    {
+      "entity": "fulfillment_events",
+      "row_count": "524",
+      "fingerprint": "cd6970264eb7c4ed321a198eab318daf"
+    },
+    {
+      "entity": "historical_scenario",
+      "row_count": "1",
+      "fingerprint": "d27017801c3af60ac5954d37d96af57b"
+    },
+    {
+      "entity": "inbound_receipts",
+      "row_count": "0",
+      "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "entity": "inventory_balance",
+      "row_count": "2977",
+      "fingerprint": "a9ac8cface9a540b1b1788f7422c62af"
+    },
+    {
+      "entity": "inventory_movements",
+      "row_count": "3334",
+      "fingerprint": "c67ecb6b6c948d609df16b23b076b62e"
+    },
+    {
+      "entity": "order_lines",
+      "row_count": "1626",
+      "fingerprint": "d5feaecdeeb3e385260d1e3f73ca355e"
+    },
+    {
+      "entity": "orders",
+      "row_count": "527",
+      "fingerprint": "35fa0ce168059fe0d43baddaf5d3b4eb"
+    },
+    {
+      "entity": "pick_tasks",
+      "row_count": "131",
+      "fingerprint": "eec67853cbff9ba2fbff1e4720c26312"
+    },
+    {
+      "entity": "purchase_order_lines",
+      "row_count": "537",
+      "fingerprint": "753c29477d83a7a9364e00c48100f7dc"
+    },
+    {
+      "entity": "purchase_orders",
+      "row_count": "30",
+      "fingerprint": "21a085e96373a243dad5a0c7542f1e8f"
+    }
+  ],
+  "limitations": "One-day synthetic integration test; no observed physical counts; archive is not a full database backup."
+}
