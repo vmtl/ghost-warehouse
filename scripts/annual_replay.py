@@ -16,8 +16,8 @@ END=date(2026,11,30)
 SEED=20251201
 DAYS=tuple(operating_dates(START,END))
 SQL=Path(__file__).resolve().parents[1]/"sql"
-# Deliberately empty until a dedicated annual branch has been provisioned and verified.
-ANNUAL_ENDPOINTS=frozenset()
+# Dedicated accelerated annual target; never use production or the source checkpoint.
+ANNUAL_ENDPOINTS=frozenset({'ep-rapid-shadow-besrhi21'})
 
 def month_plan():
     return [(f"{y:04d}-{m:02d}", tuple(d for d in DAYS if (d.year,d.month)==(y,m)))
@@ -51,6 +51,9 @@ def checkpoint(conn, mode):
         raise ValueError("Annual scenario mismatch")
     if conn.execute("SELECT opening_date,end_date,seed,profile,receiving_mode FROM ghost.annual_replay_config").fetchall()!=[(START,END,SEED,"seasonal-v1",mode)]:
         raise ValueError("Annual strategy or configuration mismatch")
+    if mode!="optimized":raise ValueError("Only optimized receiving is approved for this target")
+    idx=conn.execute("SELECT indisvalid AND indisready FROM pg_index WHERE indexrelid=to_regclass('ghost.order_lines_order_id_line_idx')").fetchone()
+    if idx!=(True,):raise ValueError("Required order-line index is missing or invalid")
     opening=conn.execute("SELECT count(*),coalesce(sum(quantity),0) FROM ghost.inventory_movements WHERE reference_type='INITIAL_RECEIPT'").fetchone()
     if opening!=(2977,19870):raise ValueError("Opening ledger mismatch")
     dates=[r[0] for r in conn.execute("SELECT operating_date FROM ghost.daily_operations ORDER BY operating_date").fetchall()]
@@ -75,6 +78,7 @@ def checked(url,mode):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--plan",action="store_true")
+    p.add_argument("--validate-only",action="store_true")
     p.add_argument("--through",type=date.fromisoformat,default=END)
     p.add_argument("--max-days",type=int,default=7)
     p.add_argument("--budget-minutes",type=int,default=240)
@@ -84,15 +88,22 @@ def main():
         for month,days in month_plan():print(f"{month}: {len(days)} operating days ({days[0]} to {days[-1]})")
         print(f"Total: {len(DAYS)} operating days")
         return
-    if not args.mode or not 1<=args.budget_minutes<=300:p.error("Explicit strategy and valid budget required")
+    if args.mode!="optimized" or not 1<=args.budget_minutes<=300:p.error("Approved optimized strategy and valid budget required")
     url=secure_connection(os.environ["ANNUAL_DATABASE_URL"])
     os.environ["DATABASE_URL"]=url
     os.environ["GHOST_RECEIVING_MODE"]=args.mode
     os.environ["GHOST_ICQA_PERSIST"]="0"
+    os.environ["GHOST_BATCH_ORDER_LINES"]="1"
+    os.environ["GHOST_BULK_WRITES"]="0"
     # Direct session lock coordinates annual orchestrators; daily engine retains its own transaction lock.
     # Use direct connection for session lock, never a transaction pooler.
     cfg=conninfo_to_dict(url)
     if "-pooler." in cfg["host"]:raise ValueError("Annual execution requires direct endpoint")
+    if args.validate_only:
+        dates=checked(url,args.mode)
+        batch=remaining(dates,args.through,args.max_days)
+        print(f"Validated accelerated checkpoint: {len(dates)}/{len(DAYS)} days; next bounded batch: {len(batch)} days; no writes",flush=True)
+        return
     with psycopg.connect(url,autocommit=True) as guard:
         if not guard.execute("SELECT pg_try_advisory_lock(612007)").fetchone()[0]:raise RuntimeError("Another annual replay owns the lock")
         dates=checked(url,args.mode)
