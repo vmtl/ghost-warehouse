@@ -9,6 +9,7 @@ from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from annual_replay import checkpoint, DAYS, START, SEED, SQL
 from replay_history import multiplier
 from simulate_day import run
+from pick_paths import RouteDistanceCache
 
 OPENING=DAYS[:26]
 WINDOW=DAYS[26:30]
@@ -77,15 +78,24 @@ def main():
     url=urls[mode]
     os.environ.update(DATABASE_URL=url,GHOST_RECEIVING_MODE="optimized",
         GHOST_ICQA_PERSIST="0",GHOST_BATCH_ORDER_LINES="1" if mode=="accelerated" else "0",
-        GHOST_BULK_WRITES="0",GHOST_REPLENISHMENT_MODE="static")
+        GHOST_BULK_WRITES="1" if mode=="accelerated" else "0",
+        GHOST_INDEXED_RECEIVING="1" if mode=="accelerated" else "0",
+        GHOST_REUSE_DAILY_READS="1" if mode=="accelerated" else "0",
+        GHOST_REPLENISHMENT_MODE="static")
     with psycopg.connect(url,autocommit=True) as lock:
         if not lock.execute("SELECT pg_try_advisory_lock(612007)").fetchone()[0]:
             raise RuntimeError("Benchmark target already locked")
         dates,pending,_=inspect(url,mode)
+        route_cache=None
+        if mode=='accelerated':
+            setup_start=monotonic()
+            route_cache=RouteDistanceCache.from_locations()
+            print('BENCHMARK_SETUP '+json.dumps({'mode':mode,'seconds':round(monotonic()-setup_start,3)}),flush=True)
         for day in pending:
             lock.execute("SELECT 1").fetchone()
             start=monotonic()
-            message=run(day,historical_opening=START,scenario_seed=SEED,demand_multiplier=multiplier(day))
+            message=run(day,historical_opening=START,scenario_seed=SEED,demand_multiplier=multiplier(day),
+                        connection=lock if mode=='accelerated' else None,route_cache=route_cache)
             elapsed=monotonic()-start
             print(message,flush=True)
             print("BENCHMARK_DAY "+json.dumps({"mode":mode,"date":day.isoformat(),
