@@ -1,6 +1,6 @@
 """Annual replay orchestration. Planning is offline; execution requires a pinned isolated target."""
 import argparse
-import calendar
+import json
 import os
 from datetime import date, timedelta
 from pathlib import Path
@@ -9,6 +9,7 @@ import psycopg
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from replay_history import operating_dates, multiplier
 from simulate_day import run
+from pick_paths import RouteDistanceCache
 from audit_history import validate
 from collections import Counter
 
@@ -95,12 +96,26 @@ def checked(url,mode):
         conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         return checkpoint(conn,mode,accelerated_audit=True)
 
+def batch_result(before,after,through):
+    if through not in DAYS or tuple(before)!=DAYS[:len(before)] or tuple(after)!=DAYS[:len(after)]:
+        raise ValueError("Invalid annual result checkpoint")
+    if len(after)<len(before) or (after and after[-1]>through):
+        raise ValueError("Unexpected annual result boundary")
+    complete=bool(after and after[-1]==through)
+    committed=len(after)-len(before)
+    if not complete and committed==0:
+        raise RuntimeError("Annual batch made no progress; automatic continuation stopped")
+    return {"complete":complete,"committed":committed,"days":len(after),
+            "through":after[-1].isoformat() if after else None,
+            "target":through.isoformat(),"remaining":DAYS.index(through)+1-len(after)}
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--plan",action="store_true")
     p.add_argument("--validate-only",action="store_true")
     p.add_argument("--through",type=date.fromisoformat,default=END)
-    p.add_argument("--max-days",type=int,default=7)
+    p.add_argument("--max-days",type=int,default=31)
+    p.add_argument("--result-file",type=Path)
     p.add_argument("--budget-minutes",type=int,default=240)
     p.add_argument("--mode",choices=("control","optimized"))
     args=p.parse_args()
@@ -114,7 +129,10 @@ def main():
     os.environ["GHOST_RECEIVING_MODE"]=args.mode
     os.environ["GHOST_ICQA_PERSIST"]="0"
     os.environ["GHOST_BATCH_ORDER_LINES"]="1"
-    os.environ["GHOST_BULK_WRITES"]="0"
+    os.environ["GHOST_BULK_WRITES"]="1"
+    os.environ["GHOST_INDEXED_RECEIVING"]="1"
+    os.environ["GHOST_REUSE_DAILY_READS"]="1"
+    os.environ["GHOST_REPLENISHMENT_MODE"]="static"
     # Direct session lock coordinates annual orchestrators; daily engine retains its own transaction lock.
     # Use direct connection for session lock, never a transaction pooler.
     cfg=conninfo_to_dict(url)
@@ -126,19 +144,25 @@ def main():
         return
     with psycopg.connect(url,autocommit=True) as guard:
         if not guard.execute("SELECT pg_try_advisory_lock(612007)").fetchone()[0]:raise RuntimeError("Another annual replay owns the lock")
+        from annual_release_gate import require_approval
         dates=checked(url,args.mode)
+        require_approval(url,dates)
         batch=remaining(dates,args.through,args.max_days)
         started=monotonic()
+        route_cache=RouteDistanceCache.from_locations() if batch else None
         committed=0
         for day in batch:
             if monotonic()-started>=args.budget_minutes*60:break
             if not guard.execute("SELECT 1").fetchone():raise RuntimeError("Annual lock connection lost")
-            print(run(day,historical_opening=START,scenario_seed=SEED,demand_multiplier=multiplier(day)),flush=True)
+            print(run(day,historical_opening=START,scenario_seed=SEED,demand_multiplier=multiplier(day),
+                      connection=guard,route_cache=route_cache),flush=True)
             committed+=1
         after=checked(url,args.mode)
         if tuple(after)!=tuple(dates)+tuple(batch[:committed]):raise ValueError("Unexpected checkpoint changes")
         print(f"Batch committed {committed}; reconciled {len(after)}/{len(DAYS)} operating days",flush=True)
-        if not after or after[-1]<args.through:
-            print("Target pending: dispatch another batch after this job finishes",flush=True)
+        result=batch_result(dates,after,args.through)
+        if args.result_file:
+            args.result_file.write_text(json.dumps(result)+"\n",encoding="utf-8")
+        print("ANNUAL_BATCH_RESULT "+json.dumps(result),flush=True)
 
 if __name__=="__main__":main()
