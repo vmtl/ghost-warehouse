@@ -2,23 +2,42 @@ name: Annual historical replay batch
 on:
   workflow_dispatch:
     inputs:
+      validate_only:
+        description: Read-only checkpoint validation (uncheck after benchmark approval)
+        type: boolean
+        required: true
+        default: true
       mode:
-        description: Approved receiving strategy (must match database configuration)
+        description: Approved receiving strategy
         type: choice
         required: true
         options:
-          - control
           - optimized
       through:
-        description: Target operating date, YYYY-MM-DD
+        description: Final target operating date
         type: string
         required: true
         default: '2026-11-30'
       max_days:
-        description: Maximum operating days in this batch (1-31; stops at month boundary)
+        description: Maximum operating days per batch (1-31; stops at month boundary)
         type: string
         required: true
-        default: '7'
+        default: '31'
+      continue_automatically:
+        description: Automatically launch the next reconciled batch
+        type: boolean
+        required: true
+        default: true
+      expected_sha:
+        description: Internal continuation revision guard; leave blank on manual launch
+        type: string
+        required: false
+        default: ''
+      batches_left:
+        description: Safety cap on continuation batches (including this one)
+        type: string
+        required: true
+        default: '287'
 permissions:
   contents: read
 concurrency:
@@ -26,24 +45,87 @@ concurrency:
   cancel-in-progress: false
 jobs:
   replay:
-    if: github.ref == 'refs/heads/experiment/dec2025-orientation-aware-receiving'
+    if: github.ref == 'refs/heads/performance/batch-order-lines'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     environment: annual-replay
+    outputs:
+      complete: ${{ steps.batch.outputs.complete }}
+      committed: ${{ steps.batch.outputs.committed }}
+      remaining: ${{ steps.batch.outputs.remaining }}
+      next_budget: ${{ steps.guard.outputs.next_budget }}
     env:
       ANNUAL_DATABASE_URL: ${{ secrets.ANNUAL_DATABASE_URL }}
       REPLAY_MODE: ${{ inputs.mode }}
       THROUGH: ${{ inputs.through }}
       MAX_DAYS: ${{ inputs.max_days }}
+      VALIDATE_ONLY: ${{ inputs.validate_only }}
+      EXPECTED_SHA: ${{ inputs.expected_sha }}
+      BATCHES_LEFT: ${{ inputs.batches_left }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Guard continuation revision and budget
+        id: guard
+        run: |
+          python - <<'PY'
+          import os
+          expected=os.environ["EXPECTED_SHA"]
+          assert not expected or expected==os.environ["GITHUB_SHA"], "Code changed during continuation; stop and review"
+          budget=int(os.environ["BATCHES_LEFT"])
+          assert 1<=budget<=287, "Invalid continuation budget"
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write(f"next_budget={budget-1}\n")
+          PY
       - run: python -m pip install "psycopg[binary]==3.3.9"
       - name: Validate implementation
         run: python -m unittest discover -s tests -v
-      - name: Print annual calendar
-        run: python scripts/annual_replay.py --plan
       - name: Execute bounded batch and reconcile
-        run: python scripts/annual_replay.py --mode "$REPLAY_MODE" --through "$THROUGH" --max-days "$MAX_DAYS" --budget-minutes 240
+        id: batch
+        run: |
+          if [ "$VALIDATE_ONLY" = "true" ]; then
+            python scripts/annual_replay.py --validate-only --mode "$REPLAY_MODE" --through "$THROUGH" --max-days "$MAX_DAYS" --budget-minutes 240
+          else
+            python scripts/annual_replay.py --mode "$REPLAY_MODE" --through "$THROUGH" --max-days "$MAX_DAYS" --budget-minutes 240 --result-file "$RUNNER_TEMP/annual-result.json"
+            python - <<'PY'
+          import os,json
+          from pathlib import Path
+          r=json.loads((Path(os.environ["RUNNER_TEMP"])/"annual-result.json").read_text())
+          assert type(r["complete"]) is bool and type(r["committed"]) is int
+          assert r["complete"] or r["committed"]>0
+          assert r["complete"] == (r["remaining"]==0)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write(f"complete={str(r['complete']).lower()}\ncommitted={r['committed']}\nremaining={r['remaining']}\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+              f.write(f"Annual replay: {r['days']}/313 reconciled days through {r['through']}; {r['remaining']} remaining to target.\n")
+          PY
+          fi
+  continue_replay:
+    needs: replay
+    if: ${{ success() && !inputs.validate_only && inputs.continue_automatically && needs.replay.outputs.complete == 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NEXT_BUDGET: ${{ needs.replay.outputs.next_budget }}
+      THROUGH: ${{ inputs.through }}
+      MAX_DAYS: ${{ inputs.max_days }}
+    steps:
+      - name: Dispatch next batch
+        run: |
+          if [ "$NEXT_BUDGET" -lt 1 ]; then
+            echo "Continuation safety cap reached; resume manually after review."
+            exit 1
+          fi
+          gh workflow run annual_historical_replay.yml --ref performance/batch-order-lines \
+            -f validate_only=false -f mode=optimized -f through="$THROUGH" \
+            -f max_days="$MAX_DAYS" -f continue_automatically=true \
+            -f expected_sha="$GITHUB_SHA" -f batches_left="$NEXT_BUDGET"
