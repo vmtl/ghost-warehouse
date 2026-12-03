@@ -1,7 +1,7 @@
 import 'server-only';
 import { Pool } from 'pg';
 let pool: Pool | undefined;
-function getPool(){
+export function getAnalyticsPool(){
  if(pool)return pool;
  const u=new URL(process.env.ANALYTICS_DATABASE_URL??'');
  if(!['postgresql:','postgres:'].includes(u.protocol)||!['ep-billowing-wildflower-beib7nro.c-9.us-east-2.aws.neon.tech','ep-billowing-wildflower-beib7nro-pooler.c-9.us-east-2.aws.neon.tech'].includes(u.hostname)||decodeURIComponent(u.username)!=='ghost_web_app'||u.pathname!=='/neondb'||!u.password||(u.port&&u.port!=='5432'))throw new Error('Unexpected analytics target');
@@ -20,7 +20,7 @@ const queries={
 } as const;
 export type EngineeringRow=Record<string,unknown>;
 export async function readEngineering(){
- const c=await getPool().connect();
+ const c=await getAnalyticsPool().connect();
  try{await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
  const data={} as Record<keyof typeof queries,EngineeringRow[]>;
  for(const k of Object.keys(queries) as (keyof typeof queries)[])data[k]=(await c.query<EngineeringRow>(queries[k])).rows;
