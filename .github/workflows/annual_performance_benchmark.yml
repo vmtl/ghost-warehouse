@@ -1,0 +1,47 @@
+name: Four-day annual performance benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Baseline or accelerated replay
+        required: true
+        type: choice
+        options:
+          - baseline
+          - accelerated
+      validate_only:
+        description: Check both targets without simulating days
+        required: true
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: ghost-four-day-performance-${{ inputs.mode }}
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: github.ref == 'refs/heads/performance/batch-order-lines'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    environment: annual-replay
+    env:
+      ANNUAL_DATABASE_URL: ${{ secrets.ANNUAL_DATABASE_URL }}
+      ANNUAL_BASELINE_DATABASE_URL: ${{ secrets.ANNUAL_BASELINE_DATABASE_URL }}
+      MODE: ${{ inputs.mode }}
+      VALIDATE_ONLY: ${{ inputs.validate_only }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install "psycopg[binary]==3.3.9"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Run fixed four-day benchmark
+        run: |
+          if [ "$VALIDATE_ONLY" = "true" ]; then
+            python scripts/annual_performance_benchmark.py --mode "$MODE" --validate-only
+          else
+            python scripts/annual_performance_benchmark.py --mode "$MODE"
+          fi
