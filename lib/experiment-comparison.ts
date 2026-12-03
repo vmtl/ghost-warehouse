@@ -5,11 +5,11 @@ const configs={
  control:['EXPERIMENT_CONTROL_DATABASE_URL','ep-soft-dew-bekl83xl'],
  optimized:['EXPERIMENT_OPTIMIZED_DATABASE_URL','ep-icy-smoke-beayyzzc'],
 } as const;
-type Mode=keyof typeof configs;
+export type Mode=keyof typeof configs;
 type Row={operating_date:string;demand_fingerprint:string|null;[key:string]:string|number|null};
 type Audit={operating_date:string|null;check_name:string;status:string};
 const pools:Partial<Record<Mode,Pool>>={};
-function pool(mode:Mode){
+export function experimentPool(mode:Mode){
  if(pools[mode])return pools[mode]!;
  const [key,endpoint]=configs[mode],url=new URL(process.env[key]??'');
  if(!['postgresql:','postgres:'].includes(url.protocol)||![endpoint+'.c-9.us-east-2.aws.neon.tech',endpoint+'-pooler.c-9.us-east-2.aws.neon.tech'].includes(url.hostname)||decodeURIComponent(url.username)!=='ghost_web_app'||url.pathname!=='/neondb'||!url.password||(url.port&&url.port!=='5432'))throw Error('Unexpected experiment connection');
@@ -18,7 +18,7 @@ function pool(mode:Mode){
  return pools[mode]=p;
 }
 async function read(mode:Mode){
- const c=await pool(mode).connect();
+ const c=await experimentPool(mode).connect();
  try{
   await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
   const daily=(await c.query<Row>('SELECT operating_date::text AS operating_date,new_orders,shipped_orders,shipped_units,closing_backlog,closing_inventory,units_received,units_deferred_receiving,purchase_orders_created,units_ordered,purchase_value,revenue,modeled_operating_income,pick_minutes,route_ft,pick_tasks,demand_fingerprint FROM reporting.experiment_daily ORDER BY operating_date LIMIT 27')).rows;
