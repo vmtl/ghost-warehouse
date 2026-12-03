@@ -2,12 +2,12 @@ import 'server-only';
 import type {Mode} from './experiment-comparison';
 import archive from '../data/portfolio/receiving-experiment.json';
 
-type Checkpoint={operating_date:string;completed_at:string;checkpoint_gap_seconds:string|null;new_orders:string;shipped_orders:string;shipped_units:string;units_received:string;purchase_orders_created:string;checks:string;passed:string;failed:string;not_evaluated:string};
+type Checkpoint={operating_date:string;completed_at:string;checkpoint_gap_seconds:string|null;new_orders:number|string;shipped_orders:number|string;shipped_units:string;units_received:string;purchase_orders_created:number|string;checks:string;passed:string;failed:string;not_evaluated:string};
 type GlobalAudit={check_name:string;status:string};
 const dates=Array.from({length:30},(_,i)=>new Date(Date.UTC(2025,11,i+1))).filter(d=>d.getUTCDay()!==0).map(d=>d.toISOString().slice(0,10));
 async function snapshot(mode:Mode){
  const a=archive.arms[mode];
- const rows=a.checkpoints as Checkpoint[];
+ const rows:Checkpoint[]=a.checkpoints;
  const global=a.audit.filter(r=>r.operating_date===null).map(({check_name,status})=>({check_name,status})) as GlobalAudit[];
  const checkedAt=a.captured_at;
   const contiguous=rows.length<=dates.length&&rows.every((r,i)=>r.operating_date===dates[i]);
