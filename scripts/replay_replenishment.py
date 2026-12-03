@@ -74,10 +74,16 @@ def main():
     p.add_argument("--mode",choices=tuple(ENDPOINTS),required=True)
     p.add_argument("--through",type=date.fromisoformat,default=END)
     p.add_argument("--max-days",type=int,default=7)
+    p.add_argument("--validate-only",action="store_true")
     a=p.parse_args()
     if not START<=a.through<=END or a.through.weekday()==6 or not 1<=a.max_days<=7:
         p.error("Invalid operating window")
     url=secure_url(a.mode,os.environ["STATIC_REPLENISHMENT_DATABASE_URL" if a.mode=="static" else "PREDICTIVE_REPLENISHMENT_DATABASE_URL"])
+    if a.validate_only:
+        for mode,key in (("static","STATIC_REPLENISHMENT_DATABASE_URL"),("predictive","PREDICTIVE_REPLENISHMENT_DATABASE_URL")):
+            verified=secure_url(mode,os.environ[key])
+            print("Verified",mode,"checkpoint",checkpoint(verified,mode),flush=True)
+        return
     # Direct session lock serializes paired replay attempts on each database.
     direct=conninfo_to_dict(url);direct["host"]=direct["host"].replace("-pooler.c-9.",".c-9.")
     with psycopg.connect(make_conninfo(**direct),autocommit=True) as guard:
