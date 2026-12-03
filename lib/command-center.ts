@@ -1,5 +1,6 @@
 import 'server-only';
-import { Pool } from 'pg';
+import { getAnalyticsPool } from './data-engineering';
+import icqaArchive from '../data/portfolio/icqa-integration.json';
 
 const queries = {
   operations: {
@@ -21,27 +22,11 @@ export type Module = keyof typeof queries;
 export function isModule(value: string): value is Module {
   return Object.prototype.hasOwnProperty.call(queries, value);
 }
-let pool: Pool | undefined;
-function getPool() {
-  if (!pool) {
-    const uri = process.env.COMMAND_CENTER_DATABASE_URL;
-    if (!uri) throw new Error('Isolated reporting configuration missing');
-    const url = new URL(uri);
-    if (url.protocol !== 'postgresql:' && url.protocol !== 'postgres:') throw new Error('Invalid connection protocol');
-    if (!['ep-icy-king-beoea57o.c-9.us-east-2.aws.neon.tech','ep-icy-king-beoea57o-pooler.c-9.us-east-2.aws.neon.tech'].includes(url.hostname)
-      || decodeURIComponent(url.username) !== 'ghost_web_app' || url.pathname !== '/neondb') throw new Error('Unexpected reporting target');
-    // Reconstruct the connection so URI options cannot override the target.
-    pool = new Pool({host:url.hostname, port:5432, database:'neondb', user:'ghost_web_app',
-      password:decodeURIComponent(url.password), ssl:{rejectUnauthorized:true},
-      max:2, connectionTimeoutMillis:8000, idleTimeoutMillis:10000, statement_timeout:10000});
-    pool.on('error',()=>console.error('Command Center pool error'));
-  }
-  return pool;
-}
 export type MetricRow = Record<string, string | number | boolean | null | Date>;
-export type ModuleSnapshot = {summary: MetricRow; daily: MetricRow[]; investigations?: MetricRow[]; purchase_orders?: MetricRow[]};
+export type ModuleSnapshot = {source?: string; through?: string; summary: MetricRow; daily: MetricRow[]; investigations?: MetricRow[]; purchase_orders?: MetricRow[]};
 export async function readModule(module:Module):Promise<ModuleSnapshot> {
-  const client=await getPool().connect();
+  if(module==='icqa') return {...icqaArchive.snapshot, source:icqaArchive.source, through:icqaArchive.through};
+  const client=await getAnalyticsPool().connect();
   try {
     await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
     const result:Record<string,MetricRow | MetricRow[]>={};
@@ -50,8 +35,9 @@ export async function readModule(module:Module):Promise<ModuleSnapshot> {
       if(key==='summary' && rows.length!==1) throw new Error('Missing summary');
       result[key]=key==='summary'?rows[0]:rows;
     }
+    const date=(await client.query<{through:string|null}>('SELECT max(operating_date)::text AS through FROM ghost.operations_dashboard_daily')).rows[0].through;
     await client.query('COMMIT');
-    return result as ModuleSnapshot;
+    return {...(result as ModuleSnapshot), source:'Dimensional warehouse / optimized historical simulation', through:date??undefined};
   } catch(e) {await client.query('ROLLBACK').catch(()=>{});throw e;}
   finally {client.release();}
 }
