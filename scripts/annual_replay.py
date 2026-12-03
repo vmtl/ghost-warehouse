@@ -1,0 +1,113 @@
+"""Annual replay orchestration. Planning is offline; execution requires a pinned isolated target."""
+import argparse
+import calendar
+import os
+from datetime import date, timedelta
+from pathlib import Path
+from time import monotonic
+import psycopg
+from psycopg.conninfo import conninfo_to_dict, make_conninfo
+from replay_history import operating_dates, multiplier
+from simulate_day import run
+from audit_history import validate
+
+START=date(2025,12,1)
+END=date(2026,11,30)
+SEED=20251201
+DAYS=tuple(operating_dates(START,END))
+SQL=Path(__file__).resolve().parents[1]/"sql"
+# Deliberately empty until a dedicated annual branch has been provisioned and verified.
+ANNUAL_ENDPOINTS=frozenset()
+
+def month_plan():
+    return [(f"{y:04d}-{m:02d}", tuple(d for d in DAYS if (d.year,d.month)==(y,m)))
+            for y,m in [(2025,12)]+[(2026,m) for m in range(1,12)]]
+
+def remaining(dates, through, max_days):
+    if through not in DAYS or not 1<=max_days<=31:
+        raise ValueError("Invalid annual batch boundary or size")
+    if tuple(dates)!=DAYS[:len(dates)]:
+        raise ValueError("Noncontiguous annual checkpoint")
+    if dates and dates[-1]>through:
+        raise ValueError("Target precedes existing checkpoint")
+    pending=[d for d in DAYS[len(dates):] if d<=through]
+    if not pending:return []
+    first=pending[0]
+    return [d for d in pending if (d.year,d.month)==(first.year,first.month)][:max_days]
+
+def secure_connection(url):
+    cfg=conninfo_to_dict(url)
+    hosts={h+suffix for h in ANNUAL_ENDPOINTS for suffix in (".c-9.us-east-2.aws.neon.tech","-pooler.c-9.us-east-2.aws.neon.tech")}
+    if cfg.get("host") not in hosts or cfg.get("user")!="historical_runner" or cfg.get("dbname")!="neondb" or cfg.get("port","5432")!="5432" or not cfg.get("password"):
+        raise ValueError("Annual database not provisioned or connection target not approved")
+    return make_conninfo(host=cfg["host"],port=5432,user="historical_runner",dbname="neondb",password=cfg["password"],sslmode="verify-full",sslrootcert="/etc/ssl/certs/ca-certificates.crt",channel_binding="require",connect_timeout=15)
+
+def checkpoint(conn, mode):
+    if conn.execute("SELECT current_user,current_database()").fetchone()!=("historical_runner","neondb"):
+        raise ValueError("Unexpected annual database identity")
+    if conn.execute("SELECT count(*) FROM ghost.pilot_imports").fetchone()[0]:
+        raise ValueError("Production pilot detected")
+    if conn.execute("SELECT opening_date,seed,profile FROM ghost.historical_scenario").fetchall()!=[(START,SEED,"seasonal-v1")]:
+        raise ValueError("Annual scenario mismatch")
+    if conn.execute("SELECT opening_date,end_date,seed,profile,receiving_mode FROM ghost.annual_replay_config").fetchall()!=[(START,END,SEED,"seasonal-v1",mode)]:
+        raise ValueError("Annual strategy or configuration mismatch")
+    opening=conn.execute("SELECT count(*),coalesce(sum(quantity),0) FROM ghost.inventory_movements WHERE reference_type='INITIAL_RECEIPT'").fetchone()
+    if opening!=(2977,19870):raise ValueError("Opening ledger mismatch")
+    dates=[r[0] for r in conn.execute("SELECT operating_date FROM ghost.daily_operations ORDER BY operating_date").fetchall()]
+    if tuple(dates)!=DAYS[:len(dates)]:raise ValueError("Noncontiguous annual checkpoint")
+    if not dates:
+        for table in ("orders","order_lines","purchase_orders","purchase_order_lines","inbound_receipts","allocations","pick_tasks","fulfillment_events"):
+            if conn.execute(f"SELECT count(*) FROM ghost.{table}").fetchone()[0]:raise ValueError("Unexpected opening transactions")
+        if conn.execute("SELECT count(*) FROM ghost.inventory_movements").fetchone()[0]!=2977:raise ValueError("Unexpected opening ledger")
+        if conn.execute("SELECT coalesce(sum(on_hand),0) FROM ghost.inventory_balance").fetchone()[0]!=19870:raise ValueError("Unexpected opening balance")
+        return dates
+    a=conn.execute((SQL/"historical_reconciliation.sql").read_text()).fetchall()
+    f=conn.execute((SQL/"historical_financial_reconciliation.sql").read_text()).fetchall()
+    if len(a)!=13*len(dates)+10 or len(f)!=10*len(dates) or {r[0] for r in f}!=set(dates):raise ValueError("Incomplete annual audit coverage")
+    validate(a+f,set(dates))
+    return dates
+
+def checked(url,mode):
+    with psycopg.connect(url) as conn:
+        conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        return checkpoint(conn,mode)
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--plan",action="store_true")
+    p.add_argument("--through",type=date.fromisoformat,default=END)
+    p.add_argument("--max-days",type=int,default=7)
+    p.add_argument("--budget-minutes",type=int,default=240)
+    p.add_argument("--mode",choices=("control","optimized"))
+    args=p.parse_args()
+    if args.plan:
+        for month,days in month_plan():print(f"{month}: {len(days)} operating days ({days[0]} to {days[-1]})")
+        print(f"Total: {len(DAYS)} operating days")
+        return
+    if not args.mode or not 1<=args.budget_minutes<=300:p.error("Explicit strategy and valid budget required")
+    url=secure_connection(os.environ["ANNUAL_DATABASE_URL"])
+    os.environ["DATABASE_URL"]=url
+    os.environ["GHOST_RECEIVING_MODE"]=args.mode
+    os.environ["GHOST_ICQA_PERSIST"]="0"
+    # Direct session lock coordinates annual orchestrators; daily engine retains its own transaction lock.
+    # Use direct connection for session lock, never a transaction pooler.
+    cfg=conninfo_to_dict(url)
+    if "-pooler." in cfg["host"]:raise ValueError("Annual execution requires direct endpoint")
+    with psycopg.connect(url,autocommit=True) as guard:
+        if not guard.execute("SELECT pg_try_advisory_lock(612007)").fetchone()[0]:raise RuntimeError("Another annual replay owns the lock")
+        dates=checked(url,args.mode)
+        batch=remaining(dates,args.through,args.max_days)
+        started=monotonic()
+        committed=0
+        for day in batch:
+            if monotonic()-started>=args.budget_minutes*60:break
+            if not guard.execute("SELECT 1").fetchone():raise RuntimeError("Annual lock connection lost")
+            print(run(day,historical_opening=START,scenario_seed=SEED,demand_multiplier=multiplier(day)),flush=True)
+            committed+=1
+        after=checked(url,args.mode)
+        if tuple(after)!=tuple(dates)+tuple(batch[:committed]):raise ValueError("Unexpected checkpoint changes")
+        print(f"Batch committed {committed}; reconciled {len(after)}/{len(DAYS)} operating days",flush=True)
+        if not after or after[-1]<args.through:
+            print("Target pending: dispatch another batch after this job finishes",flush=True)
+
+if __name__=="__main__":main()
