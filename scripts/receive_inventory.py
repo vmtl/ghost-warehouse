@@ -3,7 +3,10 @@ CLI previews only. receive_due(cursor, day) is for the atomic daily pipeline.
 """
 import argparse
 import os
-from collections import defaultdict
+from collections import defaultdict, deque
+from bisect import insort
+from functools import lru_cache
+from heapq import heapify, heappop, heappush
 from datetime import date, datetime, time
 from decimal import Decimal
 from itertools import permutations
@@ -65,6 +68,85 @@ def build_plan(lines, slots, balances, *, allow_rotation=False, demand_by_produc
     return placements, deferred
 
 
+def build_plan_indexed(lines, slots, balances, *, allow_rotation=False, demand_by_product=None):
+    """Same placement policy, indexed by SKU and immutable slot capacity signature.
+
+    Rank is the original priority/code ordering. Existing single-SKU slots
+    always precede empty slots. Empty slots only become occupied during receipt
+    planning, so per-signature queues can discard their heads permanently.
+    """
+    occupied = defaultdict(dict)
+    for pid, lid, qty in balances:
+        if qty < 0:
+            raise RuntimeError('Negative stock before receiving')
+        if qty:
+            occupied[lid][pid] = int(qty)
+    ordered = sorted(slots, key=lambda s: (s[-1], s[1]))
+    # The database has unique location IDs. Preserve reference behavior for
+    # arbitrary callers with repeated IDs, rather than indexing ambiguously.
+    if len({s[0] for s in ordered}) != len(ordered):
+        return build_plan(lines, ordered, balances, allow_rotation=allow_rotation,
+                          demand_by_product=demand_by_product)
+    signatures = [tuple(s[2:8]) for s in ordered]
+    existing = defaultdict(list)
+    empty = defaultdict(deque)
+    for rank, slot in enumerate(ordered):
+        products = occupied.get(slot[0], {})
+        if not products:
+            empty[signatures[rank]].append(rank)
+        elif len(products) == 1:
+            existing[next(iter(products))].append(rank)
+
+    @lru_cache(maxsize=65536)
+    def limit(product, signature):
+        return capacity(product, signature, allow_rotation=allow_rotation)
+
+    if demand_by_product is not None:
+        lines = sorted(lines, key=lambda r: -min(int(r[3]), max(0, int(demand_by_product.get(r[2], 0)))))
+    placements = []
+    deferred = 0
+    for line_id, po_id, pid, outstanding, *product in lines:
+        need = int(outstanding)
+        if need <= 0:
+            raise RuntimeError('Invalid outstanding purchase quantity')
+        product = tuple(product)
+
+        def place(rank):
+            nonlocal need
+            lid = ordered[rank][0]
+            current = occupied[lid].get(pid, 0)
+            room = max(0, limit(product, signatures[rank]) - current)
+            take = min(need, room)
+            if take:
+                placements.append((line_id, po_id, pid, lid, take))
+                occupied[lid][pid] = current + take
+                need -= take
+            return take
+
+        for rank in existing[pid]:
+            place(rank)
+            if not need:
+                break
+        if need:
+            # Only capacity-compatible groups enter the heap. The minimum
+            # rank across group heads is the first compatible empty slot in
+            # the original total ordering, regardless of group insertion order.
+            candidates = [(ranks[0], group_no, signature)
+                          for group_no, (signature, ranks) in enumerate(empty.items())
+                          if ranks and limit(product, signature) > 0]
+            heapify(candidates)
+            while need and candidates:
+                rank, group_no, signature = heappop(candidates)
+                ranks = empty[signature]
+                if ranks.popleft() != rank or not place(rank):
+                    raise RuntimeError('Receiving slot index out of sync')
+                insort(existing[pid], rank)
+                if ranks:
+                    heappush(candidates, (ranks[0], group_no, signature))
+        deferred += need
+    return placements, deferred
+
+
 def load_plan(c, day):
     lines = c.execute('''SELECT b.purchase_order_line_id,b.purchase_order_id,b.product_id,
         b.quantity_outstanding,p.weight_kg,p.package_length_cm,p.package_width_cm,p.package_height_cm
@@ -90,7 +172,11 @@ def load_plan(c, day):
             FROM ghost.order_lines ol JOIN ghost.orders o USING(order_id)
             WHERE o.status IN ('NEW','BACKORDER') AND o.placed_at < %s
             GROUP BY ol.product_id''', (opening,)).fetchall())
-    placements, deferred = build_plan(lines, slots, balances,
+    indexed = os.environ.get('GHOST_INDEXED_RECEIVING', '0')
+    if indexed not in ('0', '1'):
+        raise RuntimeError('Invalid GHOST_INDEXED_RECEIVING')
+    planner = build_plan_indexed if indexed == '1' else build_plan
+    placements, deferred = planner(lines, slots, balances,
         allow_rotation=(mode == 'optimized'), demand_by_product=demand)
     return lines, placements, deferred
 
