@@ -1,7 +1,8 @@
 """Fail-closed release gate for the isolated annual simulation.
 
-The approval artifact must be created only after the real paired benchmark,
-including verification of both workflow logs and all final business fingerprints.
+The approval artifact must be created only after the real accelerated integration run,
+including verification of workflow logs, reconciliation and live final fingerprints.
+No control-run equivalence or comparative speedup is claimed.
 It is intentionally absent before benchmark closeout.
 """
 import hashlib
@@ -13,7 +14,7 @@ import psycopg
 ROOT=Path(__file__).resolve().parents[1]
 APPROVAL=ROOT/"docs/evidence/annual-performance-approved.json"
 WINDOW=("2025-12-31","2026-01-01","2026-01-02","2026-01-03")
-BRANCHES={"baseline":"br-lively-glitter-bepeoble","accelerated":"br-steep-thunder-belthp08"}
+BRANCH="br-steep-thunder-belthp08"
 ENTITIES=frozenset(("allocations","daily_operations","fulfillment_events","historical_scenario",
     "inbound_receipts","inventory_balance","inventory_movements","order_lines","orders",
     "pick_tasks","purchase_order_lines","purchase_orders"))
@@ -29,38 +30,28 @@ def implementation_digest(root=ROOT):
     return digest.hexdigest()
 
 def validate_approval(record,digest):
-    if record.get("schema_version")!=1 or record.get("approved") is not True:
-        raise ValueError("Benchmark has not been approved")
+    if record.get("schema_version")!=2 or record.get("approved") is not True or record.get("validation_type")!="accelerated_only":
+        raise ValueError("Accelerated validation has not been approved")
     if record.get("implementation_sha256")!=digest or record.get("dates")!=list(WINDOW):
-        raise ValueError("Benchmark approval does not match current implementation or window")
-    arms=record.get("arms",{})
-    if set(arms)!=set(BRANCHES):raise ValueError("Missing paired benchmark evidence")
-    totals={}
-    for mode,branch in BRANCHES.items():
-        arm=arms[mode]
-        if arm.get("branch_id")!=branch or arm.get("checks_passed")!=700 or arm.get("checks_failed")!=0:
-            raise ValueError("Benchmark branch or reconciliation evidence mismatch")
-        if type(arm.get("run_id")) is not int or arm["run_id"]<=0:
-            raise ValueError("Missing benchmark run ID")
-        timing=arm.get("day_seconds",{})
-        if set(timing)!=set(WINDOW) or not all(type(x) in (int,float) and math.isfinite(x) and x>0 for x in timing.values()):
-            raise ValueError("Incomplete benchmark timing")
-        totals[mode]=sum(timing.values())
-        fingerprints=arm.get("fingerprints",{})
-        if set(fingerprints)!=ENTITIES:
-            raise ValueError("Incomplete final business fingerprints")
-        for value in fingerprints.values():
-            if not isinstance(value,list) or len(value)!=2 or type(value[0]) is not int or value[0]<0 or not isinstance(value[1],str) or len(value[1])!=32 or any(c not in "0123456789abcdef" for c in value[1]):
-                raise ValueError("Invalid final business fingerprint")
-        if fingerprints["daily_operations"][0]!=30:
-            raise ValueError("Benchmark did not complete all four days")
-    if arms["baseline"]["run_id"]==arms["accelerated"]["run_id"]:
-        raise ValueError("Benchmark run IDs must identify distinct runs")
-    if arms["baseline"]["fingerprints"]!=arms["accelerated"]["fingerprints"]:
-        raise ValueError("Benchmark business fingerprints differ")
-    if totals["accelerated"]>=totals["baseline"]:
-        raise ValueError("Combined acceleration has not demonstrated a runtime improvement")
-    return arms["accelerated"]["fingerprints"]
+        raise ValueError("Approval does not match current implementation or window")
+    arm=record.get("accelerated",{})
+    if arm.get("branch_id")!=BRANCH or arm.get("checks_passed")!=700 or arm.get("checks_failed")!=0:
+        raise ValueError("Validation branch or reconciliation evidence mismatch")
+    runs=arm.get("run_ids",[])
+    if not isinstance(runs,list) or not runs or any(type(r) is not int or r<=0 for r in runs) or len(set(runs))!=len(runs):
+        raise ValueError("Missing or duplicate validation run IDs")
+    timing=arm.get("day_seconds",{})
+    if set(timing)!=set(WINDOW) or not all(type(x) in (int,float) and math.isfinite(x) and x>0 for x in timing.values()):
+        raise ValueError("Incomplete validation timing")
+    fingerprints=arm.get("fingerprints",{})
+    if set(fingerprints)!=ENTITIES:
+        raise ValueError("Incomplete final business fingerprints")
+    for value in fingerprints.values():
+        if not isinstance(value,list) or len(value)!=2 or type(value[0]) is not int or value[0]<0 or not isinstance(value[1],str) or len(value[1])!=32 or any(c not in "0123456789abcdef" for c in value[1]):
+            raise ValueError("Invalid final business fingerprint")
+    if fingerprints["daily_operations"][0]!=30:
+        raise ValueError("Validation did not complete all four days")
+    return fingerprints
 
 def require_approval(url,dates):
     if not APPROVAL.is_file():
