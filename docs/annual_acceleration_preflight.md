@@ -1,0 +1,8 @@
+# Annual acceleration preflight
+The dedicated accelerated annual target is annual-replay-accelerated-20261203 (br-steep-thunder-belthp08), forked from the optimized December replay at 2025-12-30. This retains 26 committed operating days and 287 remaining days in the 313-day annual calendar. No production database or original experiment was modified.
+
+Configuration: optimized receiving, static replenishment implementation on this branch, ICQA persistence disabled, indexed order-line access, GHOST_BATCH_ORDER_LINES=1, GHOST_BULK_WRITES=0. The runner pins the isolated endpoint and validates the scenario, index readiness, contiguous dates and both reconciliation SQL reports. Annual workflow defaults to read-only validation and rejects execution pending a paired benchmark. A direct historical_runner connection must be configured as ANNUAL_DATABASE_URL in the annual-replay GitHub environment, restricted to performance/batch-order-lines.
+
+Preflight evidence: 12/12 business fingerprints match source before and after migration; 348/348 operational and 260/260 financial checks passed under historical_runner; 4,836 pending orders, 17,135 lines, zero bidirectional EXCEPT ALL differences. The configuration is read-only to the runner. The reporting.experiment_audit view is not granted to historical_runner, but both actual runner reconciliation queries passed; no extra privilege was granted.
+
+Next gate: benchmark a matched seven-operating-day continuation from the same checkpoint, compare business fingerprints, timing and reconciliation before enabling full annual replay. No new operating day has been simulated. Query-level performance is not end-to-end throughput. Bulk writes remain off until separately validated.
