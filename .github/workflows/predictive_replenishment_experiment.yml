@@ -42,5 +42,6 @@ jobs:
           MODE: ${{ inputs.mode }}
           THROUGH: ${{ inputs.through }}
           MAX_DAYS: ${{ inputs.max_days }}
-          REPLENISHMENT_DATABASE_URL: ${{ inputs.mode == 'static' && secrets.STATIC_REPLENISHMENT_DATABASE_URL || secrets.PREDICTIVE_REPLENISHMENT_DATABASE_URL }}
+          STATIC_REPLENISHMENT_DATABASE_URL: ${{ secrets.STATIC_REPLENISHMENT_DATABASE_URL }}
+          PREDICTIVE_REPLENISHMENT_DATABASE_URL: ${{ secrets.PREDICTIVE_REPLENISHMENT_DATABASE_URL }}
         run: python scripts/replay_replenishment.py --mode "$MODE" --through "$THROUGH" --max-days "$MAX_DAYS"
