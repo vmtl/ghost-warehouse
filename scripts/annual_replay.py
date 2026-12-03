@@ -10,6 +10,7 @@ from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from replay_history import operating_dates, multiplier
 from simulate_day import run
 from audit_history import validate
+from collections import Counter
 
 START=date(2025,12,1)
 END=date(2026,11,30)
@@ -42,7 +43,25 @@ def secure_connection(url):
         raise ValueError("Annual database not provisioned or connection target not approved")
     return make_conninfo(host=cfg["host"],port=5432,user="historical_runner",dbname="neondb",password=cfg["password"],sslmode="verify-full",sslrootcert="/etc/ssl/certs/ca-certificates.crt",channel_binding="require",connect_timeout=15)
 
-def checkpoint(conn, mode, *, require_index=True):
+OPERATIONAL_CHECKS=frozenset(("inventory_equation","inventory_ledger","backlog_equation",
+    "inventory_continuity","backlog_continuity","calendar_continuity","order_count",
+    "shipment_count","shipment_units","receipt_units","purchase_count","purchase_units","purchase_value"))
+GLOBAL_CHECKS=frozenset(("opening_inventory_ledger","no_negative_stock","no_production_pilot",
+    "receipt_movement_match","no_over_receipt","shipped_line_allocation","latest_inventory_balance",
+    "latest_backlog_balance","no_unreported_transaction_dates","historical_days_present"))
+FINANCIAL_CHECKS=frozenset(("financial_shipped_orders","financial_shipped_units","financial_revenue",
+    "financial_cogs","financial_gross_profit","financial_labor","financial_packaging",
+    "financial_freight","financial_facility","financial_operating_income"))
+
+def validate_coverage(operational,financial,dates):
+    expected_ops=Counter((d,n) for d in dates for n in OPERATIONAL_CHECKS)
+    expected_ops.update((None,n) for n in GLOBAL_CHECKS)
+    expected_fin=Counter((d,n) for d in dates for n in FINANCIAL_CHECKS)
+    if Counter((d,n) for d,n,_ in operational)!=expected_ops or Counter((d,n) for d,n,_ in financial)!=expected_fin:
+        raise ValueError("Incomplete or duplicate annual audit coverage")
+    return validate(operational+financial,set(dates))
+
+def checkpoint(conn, mode, *, require_index=True, accelerated_audit=False):
     if conn.execute("SELECT current_user,current_database()").fetchone()!=("historical_runner","neondb"):
         raise ValueError("Unexpected annual database identity")
     if conn.execute("SELECT count(*) FROM ghost.pilot_imports").fetchone()[0]:
@@ -65,16 +84,16 @@ def checkpoint(conn, mode, *, require_index=True):
         if conn.execute("SELECT count(*) FROM ghost.inventory_movements").fetchone()[0]!=2977:raise ValueError("Unexpected opening ledger")
         if conn.execute("SELECT coalesce(sum(on_hand),0) FROM ghost.inventory_balance").fetchone()[0]!=19870:raise ValueError("Unexpected opening balance")
         return dates
-    a=conn.execute((SQL/"historical_reconciliation.sql").read_text()).fetchall()
+    audit_file="historical_reconciliation_accelerated.sql" if accelerated_audit else "historical_reconciliation.sql"
+    a=conn.execute((SQL/audit_file).read_text()).fetchall()
     f=conn.execute((SQL/"historical_financial_reconciliation.sql").read_text()).fetchall()
-    if len(a)!=13*len(dates)+10 or len(f)!=10*len(dates) or {r[0] for r in f}!=set(dates):raise ValueError("Incomplete annual audit coverage")
-    validate(a+f,set(dates))
+    validate_coverage(a,f,dates)
     return dates
 
 def checked(url,mode):
     with psycopg.connect(url) as conn:
         conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-        return checkpoint(conn,mode)
+        return checkpoint(conn,mode,accelerated_audit=True)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
