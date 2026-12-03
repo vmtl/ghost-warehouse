@@ -75,18 +75,18 @@ def build_plan_indexed(lines, slots, balances, *, allow_rotation=False, demand_b
     always precede empty slots. Empty slots only become occupied during receipt
     planning, so per-signature queues can discard their heads permanently.
     """
-    occupied = defaultdict(dict)
-    for pid, lid, qty in balances:
-        if qty < 0:
-            raise RuntimeError('Negative stock before receiving')
-        if qty:
-            occupied[lid][pid] = int(qty)
     ordered = sorted(slots, key=lambda s: (s[-1], s[1]))
     # The database has unique location IDs. Preserve reference behavior for
     # arbitrary callers with repeated IDs, rather than indexing ambiguously.
     if len({s[0] for s in ordered}) != len(ordered):
         return build_plan(lines, ordered, balances, allow_rotation=allow_rotation,
                           demand_by_product=demand_by_product)
+    occupied = defaultdict(dict)
+    for pid, lid, qty in balances:
+        if qty < 0:
+            raise RuntimeError('Negative stock before receiving')
+        if qty:
+            occupied[lid][pid] = int(qty)
     signatures = [tuple(s[2:8]) for s in ordered]
     existing = defaultdict(list)
     empty = defaultdict(deque)
@@ -181,6 +181,76 @@ def load_plan(c, day):
     return lines, placements, deferred
 
 
+RECEIPT_MOVEMENT_SQL = """INSERT INTO ghost.inventory_movements
+    (product_id,to_location_id,quantity,movement_type,occurred_at,reference_type,reference_id)
+    VALUES (%s,%s,%s,'RECEIPT',%s,'PURCHASE_RECEIPT',%s) RETURNING movement_id"""
+RECEIPT_SQL = """INSERT INTO ghost.inbound_receipts
+    (receipt_code,purchase_order_line_id,product_id,location_id,quantity_received,received_at,movement_id)
+    VALUES (%s,%s,%s,%s,%s,%s,%s)"""
+PO_STATUS_SQL = "UPDATE ghost.purchase_orders SET status=%s WHERE purchase_order_id=%s"
+RECEIVING_CHUNK = 1000
+
+
+def persist_receipts(c, day, stamp, placements, *, bulk=False):
+    """Keep movement ordering and pair every receipt with its returned ID."""
+    received = 0
+    if not bulk:
+        for line, po, pid, lid, qty in placements:
+            code = f'RCV-{day:%Y%m%d}-{line}-{lid}'
+            movement = c.execute(RECEIPT_MOVEMENT_SQL,(pid,lid,qty,stamp,code)).fetchone()[0]
+            c.execute(RECEIPT_SQL,(code,line,pid,lid,qty,stamp,movement))
+            received += qty
+        return received
+    for offset in range(0,len(placements),RECEIVING_CHUNK):
+        chunk = placements[offset:offset+RECEIVING_CHUNK]
+        rows = [(f'RCV-{day:%Y%m%d}-{line}-{lid}',line,pid,lid,qty)
+                for line,po,pid,lid,qty in chunk]
+        c.executemany(RECEIPT_MOVEMENT_SQL.replace('RETURNING movement_id','RETURNING reference_id,movement_id'),
+                      [(pid,lid,qty,stamp,code) for code,line,pid,lid,qty in rows],returning=True)
+        receipts = []
+        for i,(code,line,pid,lid,qty) in enumerate(rows):
+            result = c.fetchone()
+            if result is None or result[0] != code or c.fetchone() is not None:
+                raise RuntimeError('Unexpected receipt movement RETURNING result')
+            receipts.append((code,line,pid,lid,qty,stamp,result[1]))
+            if bool(c.nextset()) != (i+1<len(rows)):
+                raise RuntimeError('Unexpected receipt movement result set count')
+            received += qty
+        c.executemany(RECEIPT_SQL,receipts)
+        if c.rowcount != len(receipts):
+            raise RuntimeError('Receipt write count mismatch')
+    return received
+
+
+def purchase_status(outstanding, received):
+    return 'RECEIVED' if outstanding == 0 else 'PARTIALLY_RECEIVED' if received else 'OPEN'
+
+
+def update_purchase_statuses(c, lines, *, bulk=False):
+    ids = sorted({r[1] for r in lines})
+    if not bulk:
+        for po in ids:
+            outstanding, total_received = c.execute("""SELECT sum(quantity_outstanding),sum(quantity_received)
+                FROM ghost.purchase_line_balance WHERE purchase_order_id=%s""",(po,)).fetchone()
+            c.execute(PO_STATUS_SQL,(purchase_status(outstanding,total_received),po))
+        return
+    for offset in range(0,len(ids),RECEIVING_CHUNK):
+        chunk = ids[offset:offset+RECEIVING_CHUNK]
+        totals = c.execute("""SELECT purchase_order_id,sum(quantity_outstanding),sum(quantity_received)
+            FROM ghost.purchase_line_balance WHERE purchase_order_id=ANY(%s::bigint[])
+            GROUP BY purchase_order_id ORDER BY purchase_order_id""",(chunk,)).fetchall()
+        if [r[0] for r in totals] != chunk:
+            raise RuntimeError('Purchase status aggregation coverage mismatch')
+        groups = defaultdict(list)
+        for po,outstanding,received in totals:
+            groups[purchase_status(outstanding,received)].append(po)
+        for status,po_ids in groups.items():
+            c.execute("UPDATE ghost.purchase_orders SET status=%s WHERE purchase_order_id=ANY(%s::bigint[])",
+                      (status,po_ids))
+            if c.rowcount != len(po_ids):
+                raise RuntimeError('Purchase status write count mismatch')
+
+
 def receive_due(c, day):
     """Caller owns the transaction; invoke before daily demand/fulfillment."""
     if day.weekday() == 6:
@@ -190,22 +260,11 @@ def receive_due(c, day):
     opening = c.execute('SELECT coalesce(sum(on_hand),0) FROM ghost.inventory_balance').fetchone()[0]
     lines, placements, deferred = load_plan(c, day)
     stamp = datetime.combine(day,time(6),tzinfo=TZ)
-    received = 0
-    for line, po, pid, lid, qty in placements:
-        code = f'RCV-{day:%Y%m%d}-{line}-{lid}'
-        movement = c.execute('''INSERT INTO ghost.inventory_movements
-            (product_id,to_location_id,quantity,movement_type,occurred_at,reference_type,reference_id)
-            VALUES (%s,%s,%s,'RECEIPT',%s,'PURCHASE_RECEIPT',%s) RETURNING movement_id''',
-            (pid,lid,qty,stamp,code)).fetchone()[0]
-        c.execute('''INSERT INTO ghost.inbound_receipts
-            (receipt_code,purchase_order_line_id,product_id,location_id,quantity_received,received_at,movement_id)
-            VALUES (%s,%s,%s,%s,%s,%s,%s)''',(code,line,pid,lid,qty,stamp,movement))
-        received += qty
-    for po in sorted({r[1] for r in lines}):
-        outstanding, total_received = c.execute('''SELECT sum(quantity_outstanding),sum(quantity_received)
-            FROM ghost.purchase_line_balance WHERE purchase_order_id=%s''',(po,)).fetchone()
-        status = 'RECEIVED' if outstanding == 0 else 'PARTIALLY_RECEIVED' if total_received else 'OPEN'
-        c.execute('UPDATE ghost.purchase_orders SET status=%s WHERE purchase_order_id=%s',(status,po))
+    bulk_mode = os.environ.get('GHOST_BULK_WRITES','0')
+    if bulk_mode not in ('0','1'):
+        raise RuntimeError('Invalid GHOST_BULK_WRITES')
+    received = persist_receipts(c,day,stamp,placements,bulk=bulk_mode=='1')
+    update_purchase_statuses(c,lines,bulk=bulk_mode=='1')
     closing, negatives = c.execute('SELECT coalesce(sum(on_hand),0),count(*) FILTER (WHERE on_hand<0) FROM ghost.inventory_balance').fetchone()
     if closing != opening + received or negatives or received+deferred != sum(int(r[3]) for r in lines):
         raise RuntimeError('Receiving reconciliation failed')
