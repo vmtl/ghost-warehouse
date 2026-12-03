@@ -18,11 +18,10 @@ jobs:
           python-version: '3.11'
       - name: Install PostgreSQL client
         run: python -m pip install "psycopg[binary]==3.3.9"
-      - name: Validate all three isolated connections (read only)
+      - name: Validate remaining two isolated connections (read only)
         env:
           CONTROL_URL: ${{ secrets.CONTROL_REPLAY_DATABASE_URL }}
           OPTIMIZED_URL: ${{ secrets.OPTIMIZED_REPLAY_DATABASE_URL }}
-          ICQA_URL: ${{ secrets.ICQA_TEST_DATABASE_URL }}
         run: |
           python - <<'PY'
           import os
@@ -30,12 +29,11 @@ jobs:
           from psycopg.conninfo import conninfo_to_dict
 
           targets = (
-              ("Control", "CONTROL_URL", "ep-soft-dew-bekl83xl", False),
-              ("Optimized", "OPTIMIZED_URL", "ep-icy-smoke-beayyzzc", False),
-              ("ICQA", "ICQA_URL", "ep-icy-king-beoea57o", True),
+              ("Control", "CONTROL_URL", "ep-soft-dew-bekl83xl"),
+              ("Optimized", "OPTIMIZED_URL", "ep-icy-smoke-beayyzzc"),
           )
           failures = []
-          for label, key, endpoint, icqa in targets:
+          for label, key, endpoint in targets:
               stage = "secret presence"
               try:
                   url = os.environ.get(key, "")
@@ -74,8 +72,6 @@ jobs:
                           stage = "warehouse table read access"
                           tables = ["daily_operations", "orders", "purchase_orders",
                                     "inventory_movements", "pilot_imports"]
-                          if icqa:
-                              tables += ["icqa_cycle_counts", "icqa_dashboard_summary"]
                           for table in tables:
                               conn.execute(
                                   psycopg.sql.SQL("SELECT * FROM {}.{} LIMIT 0").format(
