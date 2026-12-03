@@ -42,7 +42,7 @@ def secure_connection(url):
         raise ValueError("Annual database not provisioned or connection target not approved")
     return make_conninfo(host=cfg["host"],port=5432,user="historical_runner",dbname="neondb",password=cfg["password"],sslmode="verify-full",sslrootcert="/etc/ssl/certs/ca-certificates.crt",channel_binding="require",connect_timeout=15)
 
-def checkpoint(conn, mode):
+def checkpoint(conn, mode, *, require_index=True):
     if conn.execute("SELECT current_user,current_database()").fetchone()!=("historical_runner","neondb"):
         raise ValueError("Unexpected annual database identity")
     if conn.execute("SELECT count(*) FROM ghost.pilot_imports").fetchone()[0]:
@@ -53,7 +53,8 @@ def checkpoint(conn, mode):
         raise ValueError("Annual strategy or configuration mismatch")
     if mode!="optimized":raise ValueError("Only optimized receiving is approved for this target")
     idx=conn.execute("SELECT indisvalid AND indisready FROM pg_index WHERE indexrelid=to_regclass('ghost.order_lines_order_id_line_idx')").fetchone()
-    if idx!=(True,):raise ValueError("Required order-line index is missing or invalid")
+    if require_index and idx!=(True,):raise ValueError("Required order-line index is missing or invalid")
+    if not require_index and idx is not None:raise ValueError("Baseline must have no covering index")
     opening=conn.execute("SELECT count(*),coalesce(sum(quantity),0) FROM ghost.inventory_movements WHERE reference_type='INITIAL_RECEIPT'").fetchone()
     if opening!=(2977,19870):raise ValueError("Opening ledger mismatch")
     dates=[r[0] for r in conn.execute("SELECT operating_date FROM ghost.daily_operations ORDER BY operating_date").fetchall()]
