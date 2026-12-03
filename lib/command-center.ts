@@ -36,8 +36,11 @@ export async function readModule(module:Module):Promise<ModuleSnapshot> {
       result[key]=key==='summary'?rows[0]:rows;
     }
     const date=(await client.query<{through:string|null}>('SELECT max(operating_date)::text AS through FROM ghost.operations_dashboard_daily')).rows[0].through;
+    if(!result.summary||Array.isArray(result.summary)||!Array.isArray(result.daily))throw new Error('Invalid reporting snapshot');
+    const snapshot:ModuleSnapshot={summary:result.summary,daily:result.daily};
+    if(Array.isArray(result.purchase_orders))snapshot.purchase_orders=result.purchase_orders;
     await client.query('COMMIT');
-    return {...(result as ModuleSnapshot), source:'Dimensional warehouse / optimized historical simulation', through:date??undefined};
+    return {...snapshot, source:'Dimensional warehouse / optimized historical simulation', through:date??undefined};
   } catch(e) {await client.query('ROLLBACK').catch(()=>{});throw e;}
   finally {client.release();}
 }
