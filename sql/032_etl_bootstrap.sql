@@ -1,0 +1,12 @@
+-- Bootstrap from validated existing facts; never infer success from a max date alone.
+DO $$ BEGIN
+ IF (SELECT count(*) FROM analytics.load_validation WHERE status='PASS')<>14 OR EXISTS(SELECT 1 FROM analytics.load_validation WHERE status<>'PASS') THEN RAISE EXCEPTION 'Source reconciliation failed'; END IF;
+ IF EXISTS(SELECT 1 FROM analytics.fact_daily_operations d FULL JOIN analytics.inventory_snapshot_daily s USING(date_key) WHERE d.date_key IS NULL OR s.date_key IS NULL OR d.closing_inventory IS DISTINCT FROM s.closing_units OR d.shipped_units IS DISTINCT FROM s.shipped_units OR d.received_units IS DISTINCT FROM s.received_units) THEN RAISE EXCEPTION 'Snapshot reconciliation failed'; END IF;
+ IF EXISTS(SELECT 1 FROM (SELECT * FROM analytics.inventory_location_snapshot_source EXCEPT SELECT * FROM analytics.fact_inventory_location_daily) x) OR EXISTS(SELECT 1 FROM (SELECT * FROM analytics.fact_inventory_location_daily EXCEPT SELECT * FROM analytics.inventory_location_snapshot_source) x) THEN RAISE EXCEPTION 'Location snapshot mismatch'; END IF;
+ IF EXISTS(SELECT 1 FROM (SELECT * FROM analytics.inventory_product_snapshot_source EXCEPT SELECT * FROM analytics.fact_inventory_product_daily) x) OR EXISTS(SELECT 1 FROM (SELECT * FROM analytics.fact_inventory_product_daily EXCEPT SELECT * FROM analytics.inventory_product_snapshot_source) x) THEN RAISE EXCEPTION 'Product snapshot mismatch'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM analytics.fact_daily_operations) THEN RAISE EXCEPTION 'Empty history'; END IF;
+ IF EXISTS(SELECT 1 FROM (SELECT date_key,lag(date_key) OVER(ORDER BY date_key) prev FROM analytics.fact_daily_operations) d WHERE date_key<>coalesce(prev+CASE WHEN extract(isodow FROM prev)=6 THEN 2 ELSE 1 END,date '2025-12-01') OR extract(isodow FROM date_key)=7) THEN RAISE EXCEPTION 'Invalid calendar'; END IF;
+END $$;
+INSERT INTO analytics.etl_watermark(pipeline_name,through_date) SELECT 'dimensional_daily',max(date_key) FROM analytics.fact_daily_operations ON CONFLICT DO NOTHING;
+INSERT INTO analytics.etl_execution(pipeline_name,status,finished_at,through_date,loaded_counts)
+SELECT 'dimensional_daily','SUCCESS',clock_timestamp(),through_date,jsonb_build_object('bootstrap_existing_facts',true,'operating_days',(SELECT count(*) FROM analytics.fact_daily_operations)) FROM analytics.etl_watermark w WHERE pipeline_name='dimensional_daily' AND NOT EXISTS(SELECT 1 FROM analytics.etl_execution e WHERE e.pipeline_name=w.pipeline_name);
