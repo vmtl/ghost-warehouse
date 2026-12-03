@@ -2,12 +2,16 @@ name: Annual historical replay batch
 on:
   workflow_dispatch:
     inputs:
+      validate_only:
+        description: Verify checkpoint and index without running simulation
+        type: boolean
+        required: true
+        default: true
       mode:
         description: Approved receiving strategy (must match database configuration)
         type: choice
         required: true
         options:
-          - control
           - optimized
       through:
         description: Target operating date, YYYY-MM-DD
@@ -26,7 +30,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   replay:
-    if: github.ref == 'refs/heads/experiment/dec2025-orientation-aware-receiving'
+    if: github.ref == 'refs/heads/performance/batch-order-lines'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     environment: annual-replay
@@ -35,6 +39,7 @@ jobs:
       REPLAY_MODE: ${{ inputs.mode }}
       THROUGH: ${{ inputs.through }}
       MAX_DAYS: ${{ inputs.max_days }}
+      VALIDATE_ONLY: ${{ inputs.validate_only }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,4 +51,9 @@ jobs:
       - name: Print annual calendar
         run: python scripts/annual_replay.py --plan
       - name: Execute bounded batch and reconcile
-        run: python scripts/annual_replay.py --mode "$REPLAY_MODE" --through "$THROUGH" --max-days "$MAX_DAYS" --budget-minutes 240
+        run: |
+          if [ "$VALIDATE_ONLY" != "true" ]; then
+            echo "Execution is gated until the paired performance benchmark is approved."
+            exit 1
+          fi
+          python scripts/annual_replay.py --validate-only --mode "$REPLAY_MODE" --through "$THROUGH" --max-days "$MAX_DAYS" --budget-minutes 240
