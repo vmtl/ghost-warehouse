@@ -35,9 +35,25 @@ def secure_url(mode,url):
     if not all(ENDPOINTS.values()):
         raise RuntimeError("Paired experiment databases are not both provisioned")
     endpoint=ENDPOINTS[mode]
-    cfg=conninfo_to_dict(url)
-    if cfg.get("host") not in (endpoint,endpoint.replace(".c-9.","-pooler.c-9.")) or cfg.get("user")!="historical_runner" or cfg.get("dbname")!="neondb" or cfg.get("port","5432")!="5432" or not cfg.get("password"):
-        raise ValueError("Unexpected isolated database target")
+    if not url.strip():
+        raise ValueError(f"{mode}: missing GitHub environment secret")
+    try:
+        cfg=conninfo_to_dict(url)
+    except Exception:
+        raise ValueError(f"{mode}: secret is not a PostgreSQL connection string") from None
+    problems=[]
+    if cfg.get("host") not in (endpoint,endpoint.replace(".c-9.","-pooler.c-9.")):
+        problems.append("wrong branch endpoint")
+    if cfg.get("user")!="historical_runner":
+        problems.append("wrong role (expected historical_runner)")
+    if cfg.get("dbname")!="neondb":
+        problems.append("wrong database (expected neondb)")
+    if cfg.get("port","5432")!="5432":
+        problems.append("wrong port")
+    if not cfg.get("password"):
+        problems.append("missing password")
+    if problems:
+        raise ValueError(f"{mode}: "+", ".join(problems))
     return make_conninfo(host=cfg["host"],port=5432,user="historical_runner",dbname="neondb",password=cfg["password"],sslmode="verify-full",sslrootcert="/etc/ssl/certs/ca-certificates.crt",channel_binding="require",connect_timeout=15)
 
 def audit(conn,through):
