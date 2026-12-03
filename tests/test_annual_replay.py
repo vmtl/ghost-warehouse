@@ -29,5 +29,11 @@ class AnnualReplayTests(unittest.TestCase):
         with self.assertRaises(ValueError):remaining(list(DAYS[:2]),START,7)
     def test_invalid_batch_rejected(self):
         with self.assertRaises(ValueError):remaining([],END,0)
+    def test_pinned_target_normalizes_connection(self):
+        from psycopg.conninfo import conninfo_to_dict
+        cfg=conninfo_to_dict(secure_connection("postgresql://historical_runner:fake@ep-rapid-shadow-besrhi21.c-9.us-east-2.aws.neon.tech/neondb"))
+        self.assertEqual(cfg["host"],"ep-rapid-shadow-besrhi21.c-9.us-east-2.aws.neon.tech")
+        self.assertEqual(cfg["sslmode"],"verify-full")
+        self.assertEqual(cfg["channel_binding"],"require")
     def test_unprovisioned_target_rejected(self):
         with self.assertRaises(ValueError):secure_connection("postgresql://historical_runner:fake@ep-example.c-9.us-east-2.aws.neon.tech/neondb")
