@@ -6,7 +6,7 @@ type Row={operating_date:string;demand_fingerprint:string|null;[key:string]:stri
 type Audit={operating_date:string|null;check_name:string;status:string};
 async function read(mode:Mode){
  const a=archive.arms[mode];
- return {daily:a.daily as Row[],audit:a.audit as Audit[],storage:a.storage as Row[]};
+ return {daily:a.daily as Row[],audit:a.audit as Audit[],storage:a.storage.map(r=>({...r,demand_fingerprint:null})) as Row[]};
 }
 const calendar=Array.from({length:30},(_,i)=>new Date(Date.UTC(2025,11,i+1))).filter(d=>d.getUTCDay()!==0).map(d=>d.toISOString().slice(0,10));
 function inspect(s:Awaited<ReturnType<typeof read>>){
