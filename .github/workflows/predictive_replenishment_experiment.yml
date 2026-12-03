@@ -7,6 +7,10 @@ on:
         type: choice
         required: true
         options: [static, predictive]
+      validate_only:
+        description: Validate both connections and checkpoints without simulation writes
+        type: boolean
+        default: true
       through:
         description: Last operating date (2025-12-31 through 2026-01-30)
         required: true
@@ -42,6 +46,12 @@ jobs:
           MODE: ${{ inputs.mode }}
           THROUGH: ${{ inputs.through }}
           MAX_DAYS: ${{ inputs.max_days }}
+          VALIDATE_ONLY: ${{ inputs.validate_only }}
           STATIC_REPLENISHMENT_DATABASE_URL: ${{ secrets.STATIC_REPLENISHMENT_DATABASE_URL }}
           PREDICTIVE_REPLENISHMENT_DATABASE_URL: ${{ secrets.PREDICTIVE_REPLENISHMENT_DATABASE_URL }}
-        run: python scripts/replay_replenishment.py --mode "$MODE" --through "$THROUGH" --max-days "$MAX_DAYS"
+        run: |
+          if [ "$VALIDATE_ONLY" = "true" ]; then
+            python scripts/replay_replenishment.py --mode "$MODE" --through "$THROUGH" --max-days "$MAX_DAYS" --validate-only
+          else
+            python scripts/replay_replenishment.py --mode "$MODE" --through "$THROUGH" --max-days "$MAX_DAYS"
+          fi
