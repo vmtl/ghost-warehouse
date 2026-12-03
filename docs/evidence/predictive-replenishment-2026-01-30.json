@@ -1,0 +1,1977 @@
+{
+  "version": 1,
+  "scope": "Synthetic controlled purchasing-policy experiment, not a full database backup",
+  "source_commit": "db80ab2f6de751e54c69c2ce5b9891a76ec47e24",
+  "opening_checkpoint": "2025-12-30",
+  "start": "2025-12-31",
+  "end": "2026-01-30",
+  "operating_days_per_arm": 27,
+  "methods": {
+    "extract": "sql/replenishment_closeout_extract.sql",
+    "extract_blob": "0b685b4db62734328bc46872e3bbff7799eb3106",
+    "fingerprints": "sql/replay_business_fingerprints.sql",
+    "fingerprint_blob": "b8e682dc94c2100a7af2eccc6f03a8ed7012b571",
+    "receiving": "optimized in both",
+    "policy": "static versus trailing 14 operating days with lead-time demand and statistical safety stock",
+    "currency": "USD"
+  },
+  "validation": {
+    "matched_experiment_days": 27,
+    "audit_passed_total": 2458,
+    "includes_inherited_history": true,
+    "inventory_reconciled": true
+  },
+  "final_runs": [
+    {
+      "mode": "predictive",
+      "run_id": 47131933908,
+      "job_id": 144343687134,
+      "tests": 111,
+      "checkpoint": "2026-01-30",
+      "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/47131933908"
+    },
+    {
+      "mode": "static",
+      "run_id": 47131912849,
+      "job_id": 144343616129,
+      "tests": 111,
+      "checkpoint": "2026-01-30",
+      "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/47131912849"
+    }
+  ],
+  "arms": [
+    {
+      "mode": "static",
+      "branch_id": "br-plain-rice-be1hjnxn",
+      "scenario": [
+        {
+          "opening_date": "2025-12-01",
+          "seed": "20251201",
+          "profile": "seasonal-v1"
+        }
+      ],
+      "audit": [
+        {
+          "operating_date": "2025-12-01",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-02",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-03",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-04",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-05",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-06",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-08",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-09",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-10",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-11",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-12",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-13",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-15",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-16",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-17",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-18",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-19",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-20",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-22",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-23",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-24",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-25",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-26",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-27",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-29",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-30",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-31",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-01",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-02",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-03",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-05",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-06",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-07",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-08",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-09",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-10",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-12",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-13",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-14",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-15",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-16",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-17",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-19",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-20",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-21",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-22",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-23",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-24",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-26",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-27",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-28",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-29",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-30",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": null,
+          "status": "PASS",
+          "checks": "10"
+        }
+      ],
+      "daily": [
+        {
+          "operating_date": "2025-12-30",
+          "demand_fingerprint": "059bd3c9dd71dc20b969b18d0b5dca45",
+          "new_orders": 420,
+          "shipped_orders": 226,
+          "shipped_units": "1118",
+          "closing_backlog": 4836,
+          "closing_inventory": "14174",
+          "units_received": "1156",
+          "units_deferred_receiving": "12337",
+          "purchase_orders_created": 30,
+          "units_ordered": "2561",
+          "purchase_value": "431309.58",
+          "revenue": "268263.01",
+          "modeled_operating_income": "68939.20",
+          "zero_stock_active_skus": "837",
+          "inventory_value": "2139158.69",
+          "modeled_daily_carrying_cost": "1172.14",
+          "backlog_units": "34918",
+          "backlog_value": "9693541.60",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2025-12-31",
+          "demand_fingerprint": "48a1621568fa54ac2627c9cadfd90630",
+          "new_orders": 350,
+          "shipped_orders": 213,
+          "shipped_units": "1027",
+          "closing_backlog": 4973,
+          "closing_inventory": "14290",
+          "units_received": "1143",
+          "units_deferred_receiving": "13160",
+          "purchase_orders_created": 30,
+          "units_ordered": "2186",
+          "purchase_value": "368768.89",
+          "revenue": "245023.81",
+          "modeled_operating_income": "59483.44",
+          "zero_stock_active_skus": "846",
+          "inventory_value": "2154788.31",
+          "modeled_daily_carrying_cost": "1180.71",
+          "backlog_units": "36061",
+          "backlog_value": "10007696.35",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-01",
+          "demand_fingerprint": "8554e6223074f403341afeacfe311da9",
+          "new_orders": 52,
+          "shipped_orders": 154,
+          "shipped_units": "820",
+          "closing_backlog": 4871,
+          "closing_inventory": "14568",
+          "units_received": "1098",
+          "units_deferred_receiving": "13682",
+          "purchase_orders_created": 14,
+          "units_ordered": "233",
+          "purchase_value": "43336.99",
+          "revenue": "209935.70",
+          "modeled_operating_income": "49740.59",
+          "zero_stock_active_skus": "832",
+          "inventory_value": "2196546.76",
+          "modeled_daily_carrying_cost": "1203.59",
+          "backlog_units": "35596",
+          "backlog_value": "9891081.94",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-02",
+          "demand_fingerprint": "0a434946e4a7c5f6c8739236cb156dae",
+          "new_orders": 353,
+          "shipped_orders": 132,
+          "shipped_units": "659",
+          "closing_backlog": 5092,
+          "closing_inventory": "14985",
+          "units_received": "1076",
+          "units_deferred_receiving": "14448",
+          "purchase_orders_created": 30,
+          "units_ordered": "2337",
+          "purchase_value": "399632.60",
+          "revenue": "155771.60",
+          "modeled_operating_income": "30409.87",
+          "zero_stock_active_skus": "855",
+          "inventory_value": "2252616.75",
+          "modeled_daily_carrying_cost": "1234.31",
+          "backlog_units": "37035",
+          "backlog_value": "10300605.34",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-03",
+          "demand_fingerprint": "7350c1aa46ecdc71fbff810074f9f81e",
+          "new_orders": 152,
+          "shipped_orders": 111,
+          "shipped_units": "531",
+          "closing_backlog": 5133,
+          "closing_inventory": "15409",
+          "units_received": "955",
+          "units_deferred_receiving": "15471",
+          "purchase_orders_created": 25,
+          "units_ordered": "874",
+          "purchase_value": "154907.35",
+          "revenue": "130479.62",
+          "modeled_operating_income": "22915.52",
+          "zero_stock_active_skus": "854",
+          "inventory_value": "2307018.16",
+          "modeled_daily_carrying_cost": "1264.12",
+          "backlog_units": "37451",
+          "backlog_value": "10420444.00",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-05",
+          "demand_fingerprint": "a43efe2659d4599c4d7d6cbb3fdc4a5a",
+          "new_orders": 154,
+          "shipped_orders": 103,
+          "shipped_units": "595",
+          "closing_backlog": 5184,
+          "closing_inventory": "16201",
+          "units_received": "1387",
+          "units_deferred_receiving": "17821",
+          "purchase_orders_created": 28,
+          "units_ordered": "916",
+          "purchase_value": "154030.28",
+          "revenue": "148483.46",
+          "modeled_operating_income": "29067.93",
+          "zero_stock_active_skus": "866",
+          "inventory_value": "2419675.09",
+          "modeled_daily_carrying_cost": "1325.85",
+          "backlog_units": "37793",
+          "backlog_value": "10512594.86",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-06",
+          "demand_fingerprint": "43b9d242dca218b89620e3c4b6174c61",
+          "new_orders": 200,
+          "shipped_orders": 103,
+          "shipped_units": "529",
+          "closing_backlog": 5281,
+          "closing_inventory": "16662",
+          "units_received": "990",
+          "units_deferred_receiving": "19061",
+          "purchase_orders_created": 30,
+          "units_ordered": "1157",
+          "purchase_value": "202321.67",
+          "revenue": "125209.52",
+          "modeled_operating_income": "20484.61",
+          "zero_stock_active_skus": "873",
+          "inventory_value": "2490206.83",
+          "modeled_daily_carrying_cost": "1364.50",
+          "backlog_units": "38447",
+          "backlog_value": "10697050.18",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-07",
+          "demand_fingerprint": "ea4327dcc02f84febafe439acb68e99e",
+          "new_orders": 221,
+          "shipped_orders": 98,
+          "shipped_units": "477",
+          "closing_backlog": 5404,
+          "closing_inventory": "16966",
+          "units_received": "781",
+          "units_deferred_receiving": "19742",
+          "purchase_orders_created": 28,
+          "units_ordered": "1261",
+          "purchase_value": "215711.72",
+          "revenue": "122876.22",
+          "modeled_operating_income": "19922.12",
+          "zero_stock_active_skus": "878",
+          "inventory_value": "2533981.91",
+          "modeled_daily_carrying_cost": "1388.48",
+          "backlog_units": "39320",
+          "backlog_value": "10926317.15",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-08",
+          "demand_fingerprint": "9e66d0b74b4bd93e88778b36f9ed4397",
+          "new_orders": 238,
+          "shipped_orders": 103,
+          "shipped_units": "475",
+          "closing_backlog": 5539,
+          "closing_inventory": "17194",
+          "units_received": "703",
+          "units_deferred_receiving": "20545",
+          "purchase_orders_created": 29,
+          "units_ordered": "1443",
+          "purchase_value": "255313.95",
+          "revenue": "114282.17",
+          "modeled_operating_income": "17314.39",
+          "zero_stock_active_skus": "872",
+          "inventory_value": "2564176.67",
+          "modeled_daily_carrying_cost": "1405.03",
+          "backlog_units": "40285",
+          "backlog_value": "11193029.01",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-09",
+          "demand_fingerprint": "0bc066c35c195d88832e2c16ab2501e0",
+          "new_orders": 324,
+          "shipped_orders": 114,
+          "shipped_units": "555",
+          "closing_backlog": 5749,
+          "closing_inventory": "17434",
+          "units_received": "795",
+          "units_deferred_receiving": "21515",
+          "purchase_orders_created": 30,
+          "units_ordered": "1835",
+          "purchase_value": "306823.64",
+          "revenue": "134205.78",
+          "modeled_operating_income": "23717.26",
+          "zero_stock_active_skus": "885",
+          "inventory_value": "2594724.35",
+          "modeled_daily_carrying_cost": "1421.77",
+          "backlog_units": "41646",
+          "backlog_value": "11552565.91",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-10",
+          "demand_fingerprint": "6ca99b89ce5ca29686a28ce3c963690c",
+          "new_orders": 234,
+          "shipped_orders": 120,
+          "shipped_units": "523",
+          "closing_backlog": 5863,
+          "closing_inventory": "17588",
+          "units_received": "677",
+          "units_deferred_receiving": "22144",
+          "purchase_orders_created": 30,
+          "units_ordered": "1528",
+          "purchase_value": "261283.98",
+          "revenue": "124913.30",
+          "modeled_operating_income": "19876.80",
+          "zero_stock_active_skus": "898",
+          "inventory_value": "2609593.47",
+          "modeled_daily_carrying_cost": "1429.91",
+          "backlog_units": "42538",
+          "backlog_value": "11795146.04",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-12",
+          "demand_fingerprint": "c43f9ea2e4f56793edfaca8de3f25e55",
+          "new_orders": 300,
+          "shipped_orders": 84,
+          "shipped_units": "419",
+          "closing_backlog": 6079,
+          "closing_inventory": "18183",
+          "units_received": "1014",
+          "units_deferred_receiving": "24748",
+          "purchase_orders_created": 30,
+          "units_ordered": "1911",
+          "purchase_value": "334106.18",
+          "revenue": "95028.42",
+          "modeled_operating_income": "10756.61",
+          "zero_stock_active_skus": "909",
+          "inventory_value": "2703499.60",
+          "modeled_daily_carrying_cost": "1481.37",
+          "backlog_units": "44007",
+          "backlog_value": "12198363.37",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-13",
+          "demand_fingerprint": "7b63cd2e52c3114e8526238cdc55b023",
+          "new_orders": 137,
+          "shipped_orders": 76,
+          "shipped_units": "368",
+          "closing_backlog": 6140,
+          "closing_inventory": "18331",
+          "units_received": "516",
+          "units_deferred_receiving": "25436",
+          "purchase_orders_created": 26,
+          "units_ordered": "700",
+          "purchase_value": "128615.92",
+          "revenue": "88178.08",
+          "modeled_operating_income": "8926.39",
+          "zero_stock_active_skus": "915",
+          "inventory_value": "2719751.41",
+          "modeled_daily_carrying_cost": "1490.27",
+          "backlog_units": "44451",
+          "backlog_value": "12330828.06",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-14",
+          "demand_fingerprint": "3735c0ab48c41902173fcc9356c94936",
+          "new_orders": 218,
+          "shipped_orders": 81,
+          "shipped_units": "373",
+          "closing_backlog": 6277,
+          "closing_inventory": "18386",
+          "units_received": "428",
+          "units_deferred_receiving": "26202",
+          "purchase_orders_created": 30,
+          "units_ordered": "1504",
+          "purchase_value": "252997.94",
+          "revenue": "86741.31",
+          "modeled_operating_income": "7938.54",
+          "zero_stock_active_skus": "927",
+          "inventory_value": "2730825.39",
+          "modeled_daily_carrying_cost": "1496.34",
+          "backlog_units": "45455",
+          "backlog_value": "12600433.51",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-15",
+          "demand_fingerprint": "3abe80974a00edb433c37f730e3f7099",
+          "new_orders": 204,
+          "shipped_orders": 78,
+          "shipped_units": "372",
+          "closing_backlog": 6403,
+          "closing_inventory": "18538",
+          "units_received": "524",
+          "units_deferred_receiving": "27213",
+          "purchase_orders_created": 29,
+          "units_ordered": "1147",
+          "purchase_value": "198744.38",
+          "revenue": "91012.17",
+          "modeled_operating_income": "9449.20",
+          "zero_stock_active_skus": "931",
+          "inventory_value": "2750834.54",
+          "modeled_daily_carrying_cost": "1507.31",
+          "backlog_units": "46306",
+          "backlog_value": "12833427.38",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-16",
+          "demand_fingerprint": "b8187bee667db6aa563533c9f45833ea",
+          "new_orders": 222,
+          "shipped_orders": 74,
+          "shipped_units": "317",
+          "closing_backlog": 6551,
+          "closing_inventory": "18720",
+          "units_received": "499",
+          "units_deferred_receiving": "28014",
+          "purchase_orders_created": 28,
+          "units_ordered": "1297",
+          "purchase_value": "217283.79",
+          "revenue": "71580.91",
+          "modeled_operating_income": "2697.59",
+          "zero_stock_active_skus": "946",
+          "inventory_value": "2776668.28",
+          "modeled_daily_carrying_cost": "1521.46",
+          "backlog_units": "47329",
+          "backlog_value": "13100966.12",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-17",
+          "demand_fingerprint": "87c90989fc585288f3f5e6bcb68fd474",
+          "new_orders": 145,
+          "shipped_orders": 58,
+          "shipped_units": "257",
+          "closing_backlog": 6638,
+          "closing_inventory": "18853",
+          "units_received": "390",
+          "units_deferred_receiving": "28580",
+          "purchase_orders_created": 25,
+          "units_ordered": "814",
+          "purchase_value": "130815.75",
+          "revenue": "59554.42",
+          "modeled_operating_income": "-727.85",
+          "zero_stock_active_skus": "949",
+          "inventory_value": "2799840.61",
+          "modeled_daily_carrying_cost": "1534.16",
+          "backlog_units": "47886",
+          "backlog_value": "13243819.65",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-19",
+          "demand_fingerprint": "3a865d31c7fd5bc073f304736dba6468",
+          "new_orders": 359,
+          "shipped_orders": 72,
+          "shipped_units": "281",
+          "closing_backlog": 6925,
+          "closing_inventory": "19071",
+          "units_received": "499",
+          "units_deferred_receiving": "31003",
+          "purchase_orders_created": 30,
+          "units_ordered": "2020",
+          "purchase_value": "345179.36",
+          "revenue": "60784.85",
+          "modeled_operating_income": "-565.20",
+          "zero_stock_active_skus": "959",
+          "inventory_value": "2839885.90",
+          "modeled_daily_carrying_cost": "1556.10",
+          "backlog_units": "49648",
+          "backlog_value": "13711829.82",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-20",
+          "demand_fingerprint": "3b38f67dfd32d690ce4dc3026705b5db",
+          "new_orders": 245,
+          "shipped_orders": 92,
+          "shipped_units": "373",
+          "closing_backlog": 7078,
+          "closing_inventory": "19030",
+          "units_received": "332",
+          "units_deferred_receiving": "31620",
+          "purchase_orders_created": 30,
+          "units_ordered": "1563",
+          "purchase_value": "262574.11",
+          "revenue": "89079.84",
+          "modeled_operating_income": "8709.36",
+          "zero_stock_active_skus": "972",
+          "inventory_value": "2828828.12",
+          "modeled_daily_carrying_cost": "1550.04",
+          "backlog_units": "50776",
+          "backlog_value": "14013981.10",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-21",
+          "demand_fingerprint": "d3c7580b3fd0da0789720932da272276",
+          "new_orders": 240,
+          "shipped_orders": 74,
+          "shipped_units": "277",
+          "closing_backlog": 7244,
+          "closing_inventory": "19195",
+          "units_received": "442",
+          "units_deferred_receiving": "32414",
+          "purchase_orders_created": 30,
+          "units_ordered": "1351",
+          "purchase_value": "236149.82",
+          "revenue": "63635.38",
+          "modeled_operating_income": "-46.51",
+          "zero_stock_active_skus": "976",
+          "inventory_value": "2845156.25",
+          "modeled_daily_carrying_cost": "1558.99",
+          "backlog_units": "51933",
+          "backlog_value": "14327184.94",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-22",
+          "demand_fingerprint": "4dbccc518cbfc2f9f8a20d608e218a4e",
+          "new_orders": 137,
+          "shipped_orders": 55,
+          "shipped_units": "233",
+          "closing_backlog": 7326,
+          "closing_inventory": "19322",
+          "units_received": "360",
+          "units_deferred_receiving": "33287",
+          "purchase_orders_created": 27,
+          "units_ordered": "780",
+          "purchase_value": "142423.70",
+          "revenue": "52752.95",
+          "modeled_operating_income": "-3370.46",
+          "zero_stock_active_skus": "983",
+          "inventory_value": "2866107.36",
+          "modeled_daily_carrying_cost": "1570.47",
+          "backlog_units": "52523",
+          "backlog_value": "14499474.23",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-23",
+          "demand_fingerprint": "63c67ec624c95e8a9fbc8c50996adcb9",
+          "new_orders": 348,
+          "shipped_orders": 61,
+          "shipped_units": "247",
+          "closing_backlog": 7613,
+          "closing_inventory": "19454",
+          "units_received": "379",
+          "units_deferred_receiving": "34096",
+          "purchase_orders_created": 30,
+          "units_ordered": "2183",
+          "purchase_value": "371273.43",
+          "revenue": "56601.49",
+          "modeled_operating_income": "-2454.55",
+          "zero_stock_active_skus": "990",
+          "inventory_value": "2884973.75",
+          "modeled_daily_carrying_cost": "1580.81",
+          "backlog_units": "54329",
+          "backlog_value": "14986300.58",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-24",
+          "demand_fingerprint": "09bf558d5dd031e679b050f618e51b9b",
+          "new_orders": 145,
+          "shipped_orders": 46,
+          "shipped_units": "192",
+          "closing_backlog": 7712,
+          "closing_inventory": "19602",
+          "units_received": "340",
+          "units_deferred_receiving": "34837",
+          "purchase_orders_created": 27,
+          "units_ordered": "820",
+          "purchase_value": "143186.43",
+          "revenue": "43105.63",
+          "modeled_operating_income": "-6316.66",
+          "zero_stock_active_skus": "998",
+          "inventory_value": "2907681.36",
+          "modeled_daily_carrying_cost": "1593.25",
+          "backlog_units": "55037",
+          "backlog_value": "15180145.66",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-26",
+          "demand_fingerprint": "a441efb481cf5f3d8ce878eaa088a2c8",
+          "new_orders": 249,
+          "shipped_orders": 41,
+          "shipped_units": "124",
+          "closing_backlog": 7920,
+          "closing_inventory": "19803",
+          "units_received": "325",
+          "units_deferred_receiving": "36965",
+          "purchase_orders_created": 30,
+          "units_ordered": "1497",
+          "purchase_value": "256684.06",
+          "revenue": "25741.81",
+          "modeled_operating_income": "-12425.21",
+          "zero_stock_active_skus": "1005",
+          "inventory_value": "2936100.74",
+          "modeled_daily_carrying_cost": "1608.82",
+          "backlog_units": "56332",
+          "backlog_value": "15535282.56",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-27",
+          "demand_fingerprint": "c8c261fc7596593b953c4c951a847c98",
+          "new_orders": 162,
+          "shipped_orders": 47,
+          "shipped_units": "174",
+          "closing_backlog": 8035,
+          "closing_inventory": "19797",
+          "units_received": "168",
+          "units_deferred_receiving": "38034",
+          "purchase_orders_created": 28,
+          "units_ordered": "1012",
+          "purchase_value": "176310.80",
+          "revenue": "42966.00",
+          "modeled_operating_income": "-6661.52",
+          "zero_stock_active_skus": "1011",
+          "inventory_value": "2933636.14",
+          "modeled_daily_carrying_cost": "1607.47",
+          "backlog_units": "57107",
+          "backlog_value": "15749073.08",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-28",
+          "demand_fingerprint": "2375a9935910f76c65b627266edee9d4",
+          "new_orders": 334,
+          "shipped_orders": 60,
+          "shipped_units": "246",
+          "closing_backlog": 8309,
+          "closing_inventory": "19810",
+          "units_received": "259",
+          "units_deferred_receiving": "38939",
+          "purchase_orders_created": 30,
+          "units_ordered": "2086",
+          "purchase_value": "369092.36",
+          "revenue": "57612.29",
+          "modeled_operating_income": "-1622.47",
+          "zero_stock_active_skus": "1021",
+          "inventory_value": "2936791.88",
+          "modeled_daily_carrying_cost": "1609.20",
+          "backlog_units": "58958",
+          "backlog_value": "16249394.79",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-29",
+          "demand_fingerprint": "f9a9826b19836689e8b4d0083e99dc2b",
+          "new_orders": 299,
+          "shipped_orders": 70,
+          "shipped_units": "263",
+          "closing_backlog": 8538,
+          "closing_inventory": "19891",
+          "units_received": "344",
+          "units_deferred_receiving": "39633",
+          "purchase_orders_created": 30,
+          "units_ordered": "1782",
+          "purchase_value": "306379.90",
+          "revenue": "55598.93",
+          "modeled_operating_income": "-2910.57",
+          "zero_stock_active_skus": "1039",
+          "inventory_value": "2950996.32",
+          "modeled_daily_carrying_cost": "1616.98",
+          "backlog_units": "60436",
+          "backlog_value": "16655780.62",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-30",
+          "demand_fingerprint": "8f5e02785e45c1fac951223a9b7802ba",
+          "new_orders": 156,
+          "shipped_orders": 51,
+          "shipped_units": "189",
+          "closing_backlog": 8643,
+          "closing_inventory": "20132",
+          "units_received": "430",
+          "units_deferred_receiving": "40425",
+          "purchase_orders_created": 27,
+          "units_ordered": "822",
+          "purchase_value": "134725.87",
+          "revenue": "41656.91",
+          "modeled_operating_income": "-6882.77",
+          "zero_stock_active_skus": "1048",
+          "inventory_value": "2985652.32",
+          "modeled_daily_carrying_cost": "1635.97",
+          "backlog_units": "61156",
+          "backlog_value": "16840554.59",
+          "inventory_reconciled": true
+        }
+      ],
+      "final_fingerprints": [
+        {
+          "entity": "allocations",
+          "row_count": "27825",
+          "fingerprint": "c792a5273900cc74a7a4821d246e1c94"
+        },
+        {
+          "entity": "daily_operations",
+          "row_count": "53",
+          "fingerprint": "57e9b8ee99a73b499fcef69ad51d37c2"
+        },
+        {
+          "entity": "fulfillment_events",
+          "row_count": "32208",
+          "fingerprint": "0aa0e84dcce5a7a7edde36473cf0b37f"
+        },
+        {
+          "entity": "historical_scenario",
+          "row_count": "1",
+          "fingerprint": "d27017801c3af60ac5954d37d96af57b"
+        },
+        {
+          "entity": "inbound_receipts",
+          "row_count": "25941",
+          "fingerprint": "289dcc732211e37977487ab87ec36933"
+        },
+        {
+          "entity": "inventory_balance",
+          "row_count": "24689",
+          "fingerprint": "dafba588d4c394b2fbcec7ad2931cc22"
+        },
+        {
+          "entity": "inventory_movements",
+          "row_count": "56743",
+          "fingerprint": "5a670b4b6e0491f779a5c47e17353a00"
+        },
+        {
+          "entity": "order_lines",
+          "row_count": "50204",
+          "fingerprint": "c4bb6be5830236bb31b42333441f9d64"
+        },
+        {
+          "entity": "orders",
+          "row_count": "16695",
+          "fingerprint": "e4a7d579b82d98a787acbaeb6855de0e"
+        },
+        {
+          "entity": "pick_tasks",
+          "row_count": "8052",
+          "fingerprint": "0a8c28b0d0d51d9e4223f68e87ac9703"
+        },
+        {
+          "entity": "purchase_order_lines",
+          "row_count": "21814",
+          "fingerprint": "98896f64d9252ae09c2bc9fb6fd817bb"
+        },
+        {
+          "entity": "purchase_orders",
+          "row_count": "1538",
+          "fingerprint": "7e717886884e26baf83e5898c290dad0"
+        }
+      ]
+    },
+    {
+      "mode": "predictive",
+      "branch_id": "br-weathered-art-bege4p92",
+      "scenario": [
+        {
+          "opening_date": "2025-12-01",
+          "seed": "20251201",
+          "profile": "seasonal-v1"
+        }
+      ],
+      "audit": [
+        {
+          "operating_date": "2025-12-01",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-02",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-03",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-04",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-05",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-06",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-08",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-09",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-10",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-11",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-12",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-13",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-15",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-16",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-17",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-18",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-19",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-20",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-22",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-23",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-24",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-25",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-26",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-27",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-29",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-30",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2025-12-31",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-01",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-02",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-03",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-05",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-06",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-07",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-08",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-09",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-10",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-12",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-13",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-14",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-15",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-16",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-17",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-19",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-20",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-21",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-22",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-23",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-24",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-26",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-27",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-28",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-29",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": "2026-01-30",
+          "status": "PASS",
+          "checks": "23"
+        },
+        {
+          "operating_date": null,
+          "status": "PASS",
+          "checks": "10"
+        }
+      ],
+      "daily": [
+        {
+          "operating_date": "2025-12-30",
+          "demand_fingerprint": "059bd3c9dd71dc20b969b18d0b5dca45",
+          "new_orders": 420,
+          "shipped_orders": 226,
+          "shipped_units": "1118",
+          "closing_backlog": 4836,
+          "closing_inventory": "14174",
+          "units_received": "1156",
+          "units_deferred_receiving": "12337",
+          "purchase_orders_created": 30,
+          "units_ordered": "2561",
+          "purchase_value": "431309.58",
+          "revenue": "268263.01",
+          "modeled_operating_income": "68939.20",
+          "zero_stock_active_skus": "837",
+          "inventory_value": "2139158.69",
+          "modeled_daily_carrying_cost": "1172.14",
+          "backlog_units": "34918",
+          "backlog_value": "9693541.60",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2025-12-31",
+          "demand_fingerprint": "48a1621568fa54ac2627c9cadfd90630",
+          "new_orders": 350,
+          "shipped_orders": 213,
+          "shipped_units": "1027",
+          "closing_backlog": 4973,
+          "closing_inventory": "14290",
+          "units_received": "1143",
+          "units_deferred_receiving": "13160",
+          "purchase_orders_created": 30,
+          "units_ordered": "32593",
+          "purchase_value": "5881943.39",
+          "revenue": "245023.81",
+          "modeled_operating_income": "59483.44",
+          "zero_stock_active_skus": "846",
+          "inventory_value": "2154788.31",
+          "modeled_daily_carrying_cost": "1180.71",
+          "backlog_units": "36061",
+          "backlog_value": "10007696.35",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-01",
+          "demand_fingerprint": "8554e6223074f403341afeacfe311da9",
+          "new_orders": 52,
+          "shipped_orders": 154,
+          "shipped_units": "820",
+          "closing_backlog": 4871,
+          "closing_inventory": "14568",
+          "units_received": "1098",
+          "units_deferred_receiving": "13682",
+          "purchase_orders_created": 13,
+          "units_ordered": "244",
+          "purchase_value": "46637.48",
+          "revenue": "209935.70",
+          "modeled_operating_income": "49740.59",
+          "zero_stock_active_skus": "832",
+          "inventory_value": "2196546.76",
+          "modeled_daily_carrying_cost": "1203.59",
+          "backlog_units": "35596",
+          "backlog_value": "9891081.94",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-02",
+          "demand_fingerprint": "0a434946e4a7c5f6c8739236cb156dae",
+          "new_orders": 353,
+          "shipped_orders": 132,
+          "shipped_units": "659",
+          "closing_backlog": 5092,
+          "closing_inventory": "14985",
+          "units_received": "1076",
+          "units_deferred_receiving": "14448",
+          "purchase_orders_created": 30,
+          "units_ordered": "2406",
+          "purchase_value": "413284.31",
+          "revenue": "155771.60",
+          "modeled_operating_income": "30409.87",
+          "zero_stock_active_skus": "855",
+          "inventory_value": "2252616.75",
+          "modeled_daily_carrying_cost": "1234.31",
+          "backlog_units": "37035",
+          "backlog_value": "10300605.34",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-03",
+          "demand_fingerprint": "7350c1aa46ecdc71fbff810074f9f81e",
+          "new_orders": 152,
+          "shipped_orders": 111,
+          "shipped_units": "531",
+          "closing_backlog": 5133,
+          "closing_inventory": "15409",
+          "units_received": "955",
+          "units_deferred_receiving": "15471",
+          "purchase_orders_created": 23,
+          "units_ordered": "666",
+          "purchase_value": "116934.88",
+          "revenue": "130479.62",
+          "modeled_operating_income": "22915.52",
+          "zero_stock_active_skus": "854",
+          "inventory_value": "2307018.16",
+          "modeled_daily_carrying_cost": "1264.12",
+          "backlog_units": "37451",
+          "backlog_value": "10420444.00",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-05",
+          "demand_fingerprint": "a43efe2659d4599c4d7d6cbb3fdc4a5a",
+          "new_orders": 154,
+          "shipped_orders": 72,
+          "shipped_units": "401",
+          "closing_backlog": 5215,
+          "closing_inventory": "16409",
+          "units_received": "1401",
+          "units_deferred_receiving": "19472",
+          "purchase_orders_created": 30,
+          "units_ordered": "1582",
+          "purchase_value": "263094.10",
+          "revenue": "96337.00",
+          "modeled_operating_income": "11004.80",
+          "zero_stock_active_skus": "863",
+          "inventory_value": "2455784.86",
+          "modeled_daily_carrying_cost": "1345.64",
+          "backlog_units": "37987",
+          "backlog_value": "10564741.32",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-06",
+          "demand_fingerprint": "43b9d242dca218b89620e3c4b6174c61",
+          "new_orders": 200,
+          "shipped_orders": 51,
+          "shipped_units": "193",
+          "closing_backlog": 5364,
+          "closing_inventory": "16905",
+          "units_received": "689",
+          "units_deferred_receiving": "20781",
+          "purchase_orders_created": 30,
+          "units_ordered": "1170",
+          "purchase_value": "203535.80",
+          "revenue": "45155.07",
+          "modeled_operating_income": "-5745.49",
+          "zero_stock_active_skus": "876",
+          "inventory_value": "2532674.38",
+          "modeled_daily_carrying_cost": "1387.77",
+          "backlog_units": "38977",
+          "backlog_value": "10829251.09",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-07",
+          "demand_fingerprint": "ea4327dcc02f84febafe439acb68e99e",
+          "new_orders": 221,
+          "shipped_orders": 59,
+          "shipped_units": "256",
+          "closing_backlog": 5526,
+          "closing_inventory": "17497",
+          "units_received": "848",
+          "units_deferred_receiving": "24516",
+          "purchase_orders_created": 28,
+          "units_ordered": "1020",
+          "purchase_value": "177248.17",
+          "revenue": "58470.11",
+          "modeled_operating_income": "-1611.84",
+          "zero_stock_active_skus": "886",
+          "inventory_value": "2626395.19",
+          "modeled_daily_carrying_cost": "1439.12",
+          "backlog_units": "40071",
+          "backlog_value": "11122924.17",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-08",
+          "demand_fingerprint": "9e66d0b74b4bd93e88778b36f9ed4397",
+          "new_orders": 238,
+          "shipped_orders": 66,
+          "shipped_units": "250",
+          "closing_backlog": 5698,
+          "closing_inventory": "17777",
+          "units_received": "530",
+          "units_deferred_receiving": "25496",
+          "purchase_orders_created": 30,
+          "units_ordered": "1079",
+          "purchase_value": "186831.27",
+          "revenue": "59592.07",
+          "modeled_operating_income": "-1004.44",
+          "zero_stock_active_skus": "892",
+          "inventory_value": "2675464.50",
+          "modeled_daily_carrying_cost": "1466.01",
+          "backlog_units": "41261",
+          "backlog_value": "11444326.13",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-09",
+          "demand_fingerprint": "0bc066c35c195d88832e2c16ab2501e0",
+          "new_orders": 324,
+          "shipped_orders": 79,
+          "shipped_units": "328",
+          "closing_backlog": 5943,
+          "closing_inventory": "18139",
+          "units_received": "690",
+          "units_deferred_receiving": "26810",
+          "purchase_orders_created": 29,
+          "units_ordered": "1265",
+          "purchase_value": "209286.73",
+          "revenue": "75500.36",
+          "modeled_operating_income": "4111.60",
+          "zero_stock_active_skus": "902",
+          "inventory_value": "2734315.26",
+          "modeled_daily_carrying_cost": "1498.25",
+          "backlog_units": "42849",
+          "backlog_value": "11862568.45",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-10",
+          "demand_fingerprint": "6ca99b89ce5ca29686a28ce3c963690c",
+          "new_orders": 234,
+          "shipped_orders": 67,
+          "shipped_units": "235",
+          "closing_backlog": 6110,
+          "closing_inventory": "18599",
+          "units_received": "695",
+          "units_deferred_receiving": "31784",
+          "purchase_orders_created": 28,
+          "units_ordered": "967",
+          "purchase_value": "160813.94",
+          "revenue": "57613.11",
+          "modeled_operating_income": "-1771.44",
+          "zero_stock_active_skus": "917",
+          "inventory_value": "2809003.70",
+          "modeled_daily_carrying_cost": "1539.18",
+          "backlog_units": "44029",
+          "backlog_value": "12172448.77",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-12",
+          "demand_fingerprint": "c43f9ea2e4f56793edfaca8de3f25e55",
+          "new_orders": 300,
+          "shipped_orders": 59,
+          "shipped_units": "241",
+          "closing_backlog": 6351,
+          "closing_inventory": "18713",
+          "units_received": "355",
+          "units_deferred_receiving": "34763",
+          "purchase_orders_created": 30,
+          "units_ordered": "2266",
+          "purchase_value": "393503.71",
+          "revenue": "59684.08",
+          "modeled_operating_income": "-889.81",
+          "zero_stock_active_skus": "931",
+          "inventory_value": "2827748.53",
+          "modeled_daily_carrying_cost": "1549.45",
+          "backlog_units": "45676",
+          "backlog_value": "12611010.44",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-13",
+          "demand_fingerprint": "7b63cd2e52c3114e8526238cdc55b023",
+          "new_orders": 137,
+          "shipped_orders": 57,
+          "shipped_units": "274",
+          "closing_backlog": 6431,
+          "closing_inventory": "18773",
+          "units_received": "334",
+          "units_deferred_receiving": "41168",
+          "purchase_orders_created": 23,
+          "units_ordered": "564",
+          "purchase_value": "105671.75",
+          "revenue": "67914.18",
+          "modeled_operating_income": "2195.30",
+          "zero_stock_active_skus": "938",
+          "inventory_value": "2844695.43",
+          "modeled_daily_carrying_cost": "1558.74",
+          "backlog_units": "46214",
+          "backlog_value": "12763739.03",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-14",
+          "demand_fingerprint": "3735c0ab48c41902173fcc9356c94936",
+          "new_orders": 218,
+          "shipped_orders": 68,
+          "shipped_units": "290",
+          "closing_backlog": 6581,
+          "closing_inventory": "18737",
+          "units_received": "254",
+          "units_deferred_receiving": "41962",
+          "purchase_orders_created": 29,
+          "units_ordered": "1117",
+          "purchase_value": "191989.81",
+          "revenue": "67151.75",
+          "modeled_operating_income": "1457.10",
+          "zero_stock_active_skus": "950",
+          "inventory_value": "2841966.80",
+          "modeled_daily_carrying_cost": "1557.24",
+          "backlog_units": "47301",
+          "backlog_value": "13052934.04",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-15",
+          "demand_fingerprint": "3abe80974a00edb433c37f730e3f7099",
+          "new_orders": 204,
+          "shipped_orders": 73,
+          "shipped_units": "344",
+          "closing_backlog": 6712,
+          "closing_inventory": "18693",
+          "units_received": "300",
+          "units_deferred_receiving": "43321",
+          "purchase_orders_created": 26,
+          "units_ordered": "733",
+          "purchase_value": "124860.59",
+          "revenue": "87713.02",
+          "modeled_operating_income": "8679.61",
+          "zero_stock_active_skus": "954",
+          "inventory_value": "2842440.36",
+          "modeled_daily_carrying_cost": "1557.50",
+          "backlog_units": "48180",
+          "backlog_value": "13289227.06",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-16",
+          "demand_fingerprint": "b8187bee667db6aa563533c9f45833ea",
+          "new_orders": 222,
+          "shipped_orders": 77,
+          "shipped_units": "309",
+          "closing_backlog": 6857,
+          "closing_inventory": "18793",
+          "units_received": "409",
+          "units_deferred_receiving": "51356",
+          "purchase_orders_created": 22,
+          "units_ordered": "723",
+          "purchase_value": "121287.53",
+          "revenue": "70794.57",
+          "modeled_operating_income": "2029.21",
+          "zero_stock_active_skus": "968",
+          "inventory_value": "2863238.44",
+          "modeled_daily_carrying_cost": "1568.90",
+          "backlog_units": "49211",
+          "backlog_value": "13557552.14",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-17",
+          "demand_fingerprint": "87c90989fc585288f3f5e6bcb68fd474",
+          "new_orders": 145,
+          "shipped_orders": 61,
+          "shipped_units": "275",
+          "closing_backlog": 6941,
+          "closing_inventory": "18832",
+          "units_received": "314",
+          "units_deferred_receiving": "51898",
+          "purchase_orders_created": 21,
+          "units_ordered": "583",
+          "purchase_value": "94725.54",
+          "revenue": "66009.17",
+          "modeled_operating_income": "1203.55",
+          "zero_stock_active_skus": "977",
+          "inventory_value": "2873508.70",
+          "modeled_daily_carrying_cost": "1574.53",
+          "backlog_units": "49750",
+          "backlog_value": "13693950.92",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-19",
+          "demand_fingerprint": "3a865d31c7fd5bc073f304736dba6468",
+          "new_orders": 359,
+          "shipped_orders": 85,
+          "shipped_units": "363",
+          "closing_backlog": 7215,
+          "closing_inventory": "18776",
+          "units_received": "307",
+          "units_deferred_receiving": "62601",
+          "purchase_orders_created": 30,
+          "units_ordered": "2129",
+          "purchase_value": "360103.33",
+          "revenue": "78809.45",
+          "modeled_operating_income": "5083.72",
+          "zero_stock_active_skus": "988",
+          "inventory_value": "2868180.01",
+          "modeled_daily_carrying_cost": "1571.61",
+          "backlog_units": "51430",
+          "backlog_value": "14143936.49",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-20",
+          "demand_fingerprint": "3b38f67dfd32d690ce4dc3026705b5db",
+          "new_orders": 245,
+          "shipped_orders": 97,
+          "shipped_units": "411",
+          "closing_backlog": 7363,
+          "closing_inventory": "18673",
+          "units_received": "308",
+          "units_deferred_receiving": "62788",
+          "purchase_orders_created": 29,
+          "units_ordered": "1246",
+          "purchase_value": "210252.39",
+          "revenue": "112389.17",
+          "modeled_operating_income": "17679.05",
+          "zero_stock_active_skus": "1003",
+          "inventory_value": "2857083.37",
+          "modeled_daily_carrying_cost": "1565.53",
+          "backlog_units": "52520",
+          "backlog_value": "14422778.44",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-21",
+          "demand_fingerprint": "d3c7580b3fd0da0789720932da272276",
+          "new_orders": 240,
+          "shipped_orders": 69,
+          "shipped_units": "315",
+          "closing_backlog": 7534,
+          "closing_inventory": "18709",
+          "units_received": "351",
+          "units_deferred_receiving": "63709",
+          "purchase_orders_created": 27,
+          "units_ordered": "1130",
+          "purchase_value": "187059.36",
+          "revenue": "76418.93",
+          "modeled_operating_income": "4075.30",
+          "zero_stock_active_skus": "1005",
+          "inventory_value": "2878273.54",
+          "modeled_daily_carrying_cost": "1577.14",
+          "backlog_units": "53639",
+          "backlog_value": "14723198.73",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-22",
+          "demand_fingerprint": "4dbccc518cbfc2f9f8a20d608e218a4e",
+          "new_orders": 137,
+          "shipped_orders": 48,
+          "shipped_units": "193",
+          "closing_backlog": 7623,
+          "closing_inventory": "18804",
+          "units_received": "288",
+          "units_deferred_receiving": "64682",
+          "purchase_orders_created": 22,
+          "units_ordered": "544",
+          "purchase_value": "98384.98",
+          "revenue": "43943.52",
+          "modeled_operating_income": "-6207.39",
+          "zero_stock_active_skus": "1007",
+          "inventory_value": "2894107.57",
+          "modeled_daily_carrying_cost": "1585.81",
+          "backlog_units": "54269",
+          "backlog_value": "14904297.45",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-23",
+          "demand_fingerprint": "63c67ec624c95e8a9fbc8c50996adcb9",
+          "new_orders": 348,
+          "shipped_orders": 60,
+          "shipped_units": "239",
+          "closing_backlog": 7911,
+          "closing_inventory": "18737",
+          "units_received": "172",
+          "units_deferred_receiving": "65629",
+          "purchase_orders_created": 30,
+          "units_ordered": "1746",
+          "purchase_value": "310613.53",
+          "revenue": "53350.90",
+          "modeled_operating_income": "-3681.37",
+          "zero_stock_active_skus": "1017",
+          "inventory_value": "2884333.52",
+          "modeled_daily_carrying_cost": "1580.46",
+          "backlog_units": "56083",
+          "backlog_value": "15394374.39",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-24",
+          "demand_fingerprint": "09bf558d5dd031e679b050f618e51b9b",
+          "new_orders": 145,
+          "shipped_orders": 58,
+          "shipped_units": "251",
+          "closing_backlog": 7998,
+          "closing_inventory": "18727",
+          "units_received": "241",
+          "units_deferred_receiving": "66519",
+          "purchase_orders_created": 21,
+          "units_ordered": "574",
+          "purchase_value": "101179.21",
+          "revenue": "60141.02",
+          "modeled_operating_income": "-924.99",
+          "zero_stock_active_skus": "1020",
+          "inventory_value": "2890264.45",
+          "modeled_daily_carrying_cost": "1583.71",
+          "backlog_units": "56732",
+          "backlog_value": "15571184.08",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-26",
+          "demand_fingerprint": "a441efb481cf5f3d8ce878eaa088a2c8",
+          "new_orders": 249,
+          "shipped_orders": 61,
+          "shipped_units": "222",
+          "closing_backlog": 8186,
+          "closing_inventory": "18747",
+          "units_received": "242",
+          "units_deferred_receiving": "68315",
+          "purchase_orders_created": 29,
+          "units_ordered": "1748",
+          "purchase_value": "297461.03",
+          "revenue": "52982.75",
+          "modeled_operating_income": "-3588.35",
+          "zero_stock_active_skus": "1027",
+          "inventory_value": "2895616.15",
+          "modeled_daily_carrying_cost": "1586.64",
+          "backlog_units": "57929",
+          "backlog_value": "15899080.04",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-27",
+          "demand_fingerprint": "c8c261fc7596593b953c4c951a847c98",
+          "new_orders": 162,
+          "shipped_orders": 59,
+          "shipped_units": "238",
+          "closing_backlog": 8289,
+          "closing_inventory": "18723",
+          "units_received": "214",
+          "units_deferred_receiving": "68962",
+          "purchase_orders_created": 29,
+          "units_ordered": "890",
+          "purchase_value": "159323.90",
+          "revenue": "66518.23",
+          "modeled_operating_income": "1351.61",
+          "zero_stock_active_skus": "1037",
+          "inventory_value": "2896485.34",
+          "modeled_daily_carrying_cost": "1587.12",
+          "backlog_units": "58640",
+          "backlog_value": "16089318.33",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-28",
+          "demand_fingerprint": "2375a9935910f76c65b627266edee9d4",
+          "new_orders": 334,
+          "shipped_orders": 68,
+          "shipped_units": "295",
+          "closing_backlog": 8555,
+          "closing_inventory": "18632",
+          "units_received": "204",
+          "units_deferred_receiving": "69754",
+          "purchase_orders_created": 29,
+          "units_ordered": "1607",
+          "purchase_value": "275560.88",
+          "revenue": "72449.13",
+          "modeled_operating_income": "3284.42",
+          "zero_stock_active_skus": "1051",
+          "inventory_value": "2880339.93",
+          "modeled_daily_carrying_cost": "1578.27",
+          "backlog_units": "60442",
+          "backlog_value": "16574803.20",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-29",
+          "demand_fingerprint": "f9a9826b19836689e8b4d0083e99dc2b",
+          "new_orders": 299,
+          "shipped_orders": 87,
+          "shipped_units": "392",
+          "closing_backlog": 8767,
+          "closing_inventory": "18500",
+          "units_received": "260",
+          "units_deferred_receiving": "70334",
+          "purchase_orders_created": 30,
+          "units_ordered": "1568",
+          "purchase_value": "273597.88",
+          "revenue": "94084.35",
+          "modeled_operating_income": "9797.74",
+          "zero_stock_active_skus": "1058",
+          "inventory_value": "2865336.08",
+          "modeled_daily_carrying_cost": "1570.05",
+          "backlog_units": "61791",
+          "backlog_value": "16942703.61",
+          "inventory_reconciled": true
+        },
+        {
+          "operating_date": "2026-01-30",
+          "demand_fingerprint": "8f5e02785e45c1fac951223a9b7802ba",
+          "new_orders": 156,
+          "shipped_orders": 66,
+          "shipped_units": "271",
+          "closing_backlog": 8857,
+          "closing_inventory": "18589",
+          "units_received": "360",
+          "units_deferred_receiving": "71302",
+          "purchase_orders_created": 21,
+          "units_ordered": "626",
+          "purchase_value": "100359.58",
+          "revenue": "68808.19",
+          "modeled_operating_income": "2075.95",
+          "zero_stock_active_skus": "1061",
+          "inventory_value": "2887345.10",
+          "modeled_daily_carrying_cost": "1582.11",
+          "backlog_units": "62429",
+          "backlog_value": "17100326.30",
+          "inventory_reconciled": true
+        }
+      ],
+      "final_fingerprints": [
+        {
+          "entity": "allocations",
+          "row_count": "26599",
+          "fingerprint": "6b326fa0d0a159f34eb0e77b207acd4d"
+        },
+        {
+          "entity": "daily_operations",
+          "row_count": "53",
+          "fingerprint": "0333c1495224e9453ae8b9b379f39bc0"
+        },
+        {
+          "entity": "fulfillment_events",
+          "row_count": "31352",
+          "fingerprint": "d968e7a2478e211449f6d894668152eb"
+        },
+        {
+          "entity": "historical_scenario",
+          "row_count": "1",
+          "fingerprint": "d27017801c3af60ac5954d37d96af57b"
+        },
+        {
+          "entity": "inbound_receipts",
+          "row_count": "25092",
+          "fingerprint": "1c35b5c031593d9154d0c52c1ca978fe"
+        },
+        {
+          "entity": "inventory_balance",
+          "row_count": "23598",
+          "fingerprint": "984a08310ad4f26da5edca960bf98769"
+        },
+        {
+          "entity": "inventory_movements",
+          "row_count": "54668",
+          "fingerprint": "19897406292d589b884ee7b2802c293b"
+        },
+        {
+          "entity": "order_lines",
+          "row_count": "50204",
+          "fingerprint": "c4bb6be5830236bb31b42333441f9d64"
+        },
+        {
+          "entity": "orders",
+          "row_count": "16695",
+          "fingerprint": "876fcacdb15ab6c9f3fecf0b5aa4dea3"
+        },
+        {
+          "entity": "pick_tasks",
+          "row_count": "7838",
+          "fingerprint": "afe7403cec9663ce181dac32d9fc8126"
+        },
+        {
+          "entity": "purchase_order_lines",
+          "row_count": "24108",
+          "fingerprint": "b472dcb758ef1ad10c2570026426711f"
+        },
+        {
+          "entity": "purchase_orders",
+          "row_count": "1496",
+          "fingerprint": "3fb2c8fb23772a71d2d170e22c79a9ba"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "One synthetic scenario and one finite evaluation window; no real-world causal generalization.",
+    "Policy changes both reorder threshold and order-up-to quantity.",
+    "Procurement commitments are not cash expenditure, deferred units are cumulative repeatable daily counts, modeled income is not actual accounting profit.",
+    "Late improvement is not proof of stabilization or supplier lead-time causation.",
+    "Daily aggregates and fingerprints are not a restorable database backup."
+  ]
+}
