@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - experiment/dec2025-orientation-aware-receiving
+      - performance/batch-order-lines
     paths:
       - 'scripts/**'
       - 'tests/**'
