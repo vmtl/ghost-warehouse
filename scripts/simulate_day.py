@@ -45,6 +45,47 @@ def load_pending_lines(cursor, pending):
     return grouped
 
 
+def insert_demand(cursor, demand, bulk=False):
+    """Preserve generated order/line sequence; pipeline writes without intermediate reads."""
+    order_sql = "INSERT INTO ghost.orders(order_number,customer_id,placed_at,status,channel,currency,simulated) VALUES (%s,%s,%s,'NEW',%s,'USD',true) RETURNING order_id"
+    line_sql = 'INSERT INTO ghost.order_lines(order_id,product_id,quantity,unit_price,source_line_code) VALUES (%s,%s,%s,%s,%s)'
+    if not bulk:
+        for number, customer, channel, placed, lines in demand:
+            oid = cursor.execute(order_sql, (number,customer,placed,channel)).fetchone()[0]
+            for i,(pid,qty,price) in enumerate(lines,1):
+                cursor.execute(line_sql,(oid,pid,qty,price,f'{number}-{i:02d}'))
+        return
+    if not demand:
+        return
+    # psycopg executemany uses pipeline mode when supported. RETURNING result sets
+    # are in input order, not inferred from sequence arithmetic.
+    cursor.executemany(order_sql.replace('RETURNING order_id','RETURNING order_number,order_id'),
+                       [(n,c,p,ch) for n,c,ch,p,_ in demand], returning=True)
+    ids = {}
+    for i,(number,*_) in enumerate(demand):
+        row = cursor.fetchone()
+        require(row is not None and row[0] == number and cursor.fetchone() is None,
+                'Unexpected bulk order RETURNING result')
+        ids[number] = row[1]
+        require(bool(cursor.nextset()) == (i+1 < len(demand)), 'Unexpected bulk result set count')
+    require(len(ids)==len(demand), 'Duplicate demand order number')
+    lines = [(ids[n],pid,qty,price,f'{n}-{i:02d}')
+             for n,_,_,_,items in demand for i,(pid,qty,price) in enumerate(items,1)]
+    if lines:
+        cursor.executemany(line_sql,lines)
+
+
+def insert_fulfillment_events(cursor, number, oid, begin, picked, packed, ship, eid, bulk=False):
+    sql = 'INSERT INTO ghost.fulfillment_events VALUES (%s,%s,%s,%s,%s)'
+    rows = [(f'{number}-{kind}',oid,kind,at,worker)
+            for kind,at,worker in [('ALLOCATED',begin,eid),('PICKED',picked,eid),('PACKED',packed,None),('SHIPPED',ship,None)]]
+    if bulk:
+        cursor.executemany(sql,rows)
+    else:
+        for row in rows:
+            cursor.execute(sql,row)
+
+
 def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1.0):
     if historical_opening is not None and (historical_opening.weekday() == 6 or day < historical_opening):
         raise ValueError('Invalid historical operating date')
@@ -86,10 +127,9 @@ def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1
         customers = c.execute("SELECT customer_id,channel FROM ghost.customers WHERE status='ACTIVE' ORDER BY customer_id").fetchall()
         products = c.execute('SELECT product_id,retail_price FROM ghost.products WHERE active ORDER BY product_id').fetchall()
         demand = generate(day, customers, products, TZ, scenario_seed=scenario_seed, demand_multiplier=demand_multiplier)
-        for number, customer, channel, placed, lines in demand:
-            oid = c.execute("INSERT INTO ghost.orders(order_number,customer_id,placed_at,status,channel,currency,simulated) VALUES (%s,%s,%s,'NEW',%s,'USD',true) RETURNING order_id", (number,customer,placed,channel)).fetchone()[0]
-            for i,(pid,qty,price) in enumerate(lines,1):
-                c.execute('INSERT INTO ghost.order_lines(order_id,product_id,quantity,unit_price,source_line_code) VALUES (%s,%s,%s,%s,%s)', (oid,pid,qty,price,f'{number}-{i:02d}'))
+        bulk_mode = os.getenv('GHOST_BULK_WRITES','0')
+        require(bulk_mode in ('0','1'), 'Invalid bulk write mode')
+        insert_demand(c,demand,bulk=bulk_mode=='1')
         graph, coords, _ = build_network(read_locations())
         workers = {}
         for eid, ss, se in c.execute("SELECT employee_id,shift_start,shift_end FROM ghost.employees WHERE department='Picking' AND status='ACTIVE' ORDER BY employee_id"):
@@ -143,8 +183,7 @@ def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1
             packed = picked + timedelta(minutes=5)
             ship = packed + timedelta(minutes=7)
             c.execute('INSERT INTO ghost.pick_tasks VALUES (%s,%s,%s,%s,%s,%s,%s)',(f'{number}-PICK',oid,eid,'COMPLETED',round(distance,2),round(pick_minutes,2),'NEAREST_NEIGHBOR_CONCEPTUAL'))
-            for kind,at,worker in [('ALLOCATED',begin,eid),('PICKED',picked,eid),('PACKED',packed,None),('SHIPPED',ship,None)]:
-                c.execute('INSERT INTO ghost.fulfillment_events VALUES (%s,%s,%s,%s,%s)',(f'{number}-{kind}',oid,kind,at,worker))
+            insert_fulfillment_events(c,number,oid,begin,picked,packed,ship,eid,bulk=bulk_mode=='1')
             for i,(line,pid,lid,q,_) in enumerate(allocations,1):
                 c.execute('INSERT INTO ghost.allocations VALUES (%s,%s,%s,%s)',(line,lid,q,'FULFILLED'))
                 c.execute("INSERT INTO ghost.inventory_movements(product_id,from_location_id,quantity,movement_type,occurred_at,reference_type,reference_id) VALUES (%s,%s,%s,'SHIP',%s,'DAILY_SHIPMENT',%s)",(pid,lid,q,ship,f'{number}-{i:03d}'))
