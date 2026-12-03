@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "approved": true,
+  "validation_type": "accelerated_only",
+  "implementation_sha256": "c29605ed8032dedce42088b0ebc4a7eaa0a9b2bdaa5c5f2ef3851c0d08ce437d",
+  "dates": [
+    "2025-12-31",
+    "2026-01-01",
+    "2026-01-02",
+    "2026-01-03"
+  ],
+  "accelerated": {
+    "branch_id": "br-steep-thunder-belthp08",
+    "run_ids": [
+      47186061906
+    ],
+    "checks_passed": 700,
+    "checks_failed": 0,
+    "day_seconds": {
+      "2025-12-31": 21.54,
+      "2026-01-01": 14.99,
+      "2026-01-02": 14.78,
+      "2026-01-03": 12.623
+    },
+    "fingerprints": {
+      "allocations": [
+        22041,
+        "c319e455955670c443ff912cfcb9065b"
+      ],
+      "daily_operations": [
+        30,
+        "ff4e75e72fbe26622d286f8019e78b62"
+      ],
+      "fulfillment_events": [
+        25164,
+        "982e5690279fb2144b006870da7b2dc0"
+      ],
+      "historical_scenario": [
+        1,
+        "d27017801c3af60ac5954d37d96af57b"
+      ],
+      "inbound_receipts": [
+        19099,
+        "7df40eaca37c42b4b5141bda12dae2a9"
+      ],
+      "inventory_balance": [
+        19636,
+        "dee656eb621bd5475f3210f1588722e8"
+      ],
+      "inventory_movements": [
+        44117,
+        "3eac3e6b8355adcb85040a0a6b4b2e20"
+      ],
+      "order_lines": [
+        34460,
+        "1a4abe425139bd8c83237f2521cfd4ee"
+      ],
+      "orders": [
+        11424,
+        "87160e7d8273e820ed84231a6df7d872"
+      ],
+      "pick_tasks": [
+        6291,
+        "95cba4bca551ef0a5a96965c44122828"
+      ],
+      "purchase_order_lines": [
+        14469,
+        "53f4a059fc4b05c7f99f988fea55d8b0"
+      ],
+      "purchase_orders": [
+        876,
+        "21d6156423eb25ff2496b6d6d339b292"
+      ]
+    }
+  },
+  "evidence": {
+    "source_commit": "6b9b1b110d959f93ad3201bdcf6d905e32732097",
+    "job_id": 144538239734,
+    "live_fingerprints_verified": 12,
+    "original_operational_audit": 400,
+    "accelerated_operational_audit": 400,
+    "operational_audit_differences": 0,
+    "financial_audit": 300,
+    "automated_tests_passed": 163,
+    "baseline_not_run": true,
+    "limitations": "Single-arm integration validation; no controlled end-to-end speedup or independent replay equivalence measurement."
+  }
+}
