@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "scope": "Read-only SQL component benchmark; NOT an end-to-end replay benchmark",
+  "checkpoint": "2025-12-30",
+  "source_ref": "performance/batch-order-lines",
+  "ci": {
+    "run_id": 47006790806,
+    "commit": "b2ab4ef8c6a0410e4b09c8fc18f96c93466b1bc3",
+    "job_id": 143913961211,
+    "tests_passed": 112
+  },
+  "workload": {
+    "pending_orders": 4836,
+    "pending_lines": 17135,
+    "single_order_id": 12350,
+    "covering_index_bytes": 1581056
+  },
+  "methods": {
+    "fingerprint_blob": "b8e682dc94c2100a7af2eccc6f03a8ed7012b571",
+    "index_sql_blob": "b303fa3ee252c17c391e3737faf11784932ae71e",
+    "index_sql": "-- Tested in annual-performance-lab only. Apply to future annual branch after review.\nCREATE INDEX order_lines_order_id_line_idx ON ghost.order_lines (order_id,order_line_id) INCLUDE (product_id,quantity);\n",
+    "explain": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)",
+    "single": "SELECT order_line_id,product_id,quantity FROM ghost.order_lines WHERE order_id=12350 ORDER BY order_line_id",
+    "batch": "SELECT l.order_id,l.order_line_id,l.product_id,l.quantity FROM ghost.order_lines l WHERE l.order_id=ANY(ARRAY(SELECT order_id FROM ghost.orders WHERE status IN ('NEW','BACKORDER'))) ORDER BY l.order_id,l.order_line_id",
+    "repeated": "SELECT o.order_id,l.order_line_id,l.product_id,l.quantity FROM ghost.orders o CROSS JOIN LATERAL (SELECT order_line_id,product_id,quantity FROM ghost.order_lines WHERE order_id=o.order_id ORDER BY order_line_id OFFSET 0) l WHERE o.status IN ('NEW','BACKORDER') ORDER BY o.order_id,l.order_line_id",
+    "sampling": "Six single and batch executions, first excluded from reported median; three repeated executions, all included. Separate database branches, server execution time only."
+  },
+  "samples_ms": {
+    "original": {
+      "single": [
+        1.162,
+        1.099,
+        1.106,
+        1.122,
+        1.198,
+        1.197
+      ],
+      "batch": [
+        379.053,
+        404.23,
+        367.311,
+        364.784,
+        381.015,
+        376.907
+      ],
+      "repeated": [
+        5376.001,
+        5389.736,
+        5399.579
+      ]
+    },
+    "indexed": {
+      "single": [
+        0.051,
+        0.031,
+        0.032,
+        0.032,
+        0.034,
+        0.034
+      ],
+      "batch": [
+        6.132,
+        3.551,
+        3.556,
+        3.589,
+        3.811,
+        3.854
+      ],
+      "repeated": [
+        13.35,
+        13.147,
+        13.265
+      ]
+    }
+  },
+  "reported_medians_ms": {
+    "original": {
+      "single": 1.122,
+      "batch": 376.907,
+      "repeated": 5389.736
+    },
+    "indexed": {
+      "single": 0.032,
+      "batch": 3.589,
+      "repeated": 13.265
+    }
+  },
+  "plan_summary": {
+    "original": "Sequential scan; 4,836 repeated loops",
+    "indexed": "Index-only scan, zero heap fetches in measured plans"
+  },
+  "equivalence": {
+    "baseline_rows": 17135,
+    "accelerated_rows": 17135,
+    "except_all_bidirectional_differences": 0,
+    "ordered_digest": "c1f02d2e05b139c2b32a77f874190bd8"
+  },
+  "snapshots": [
+    {
+      "mode": "original",
+      "id": "br-spring-math-becmk9hk",
+      "fingerprints": [
+        {
+          "entity": "allocations",
+          "row_count": "19714",
+          "fingerprint": "d0b8111dc1fedafd261b94fef2160076"
+        },
+        {
+          "entity": "daily_operations",
+          "row_count": "26",
+          "fingerprint": "c5bf4f7b263c194d11c7213fe2cd7e0a"
+        },
+        {
+          "entity": "fulfillment_events",
+          "row_count": "22724",
+          "fingerprint": "f25a1f2d77bc01fad50f64238e7bb98a"
+        },
+        {
+          "entity": "historical_scenario",
+          "row_count": "1",
+          "fingerprint": "d27017801c3af60ac5954d37d96af57b"
+        },
+        {
+          "entity": "inbound_receipts",
+          "row_count": "16270",
+          "fingerprint": "192ed8e55d01e510aaef42396581b831"
+        },
+        {
+          "entity": "inventory_balance",
+          "row_count": "17237",
+          "fingerprint": "42ce38bb3d3c1d0afa1e697951a0ce7f"
+        },
+        {
+          "entity": "inventory_movements",
+          "row_count": "38961",
+          "fingerprint": "bcb48d0388d24d6d2e68ded97d29b96d"
+        },
+        {
+          "entity": "order_lines",
+          "row_count": "31671",
+          "fingerprint": "dd55bef9b1647d2520ddd4b529872210"
+        },
+        {
+          "entity": "orders",
+          "row_count": "10517",
+          "fingerprint": "d631e2e89ffb2ccd7393c5dc4a8def45"
+        },
+        {
+          "entity": "pick_tasks",
+          "row_count": "5681",
+          "fingerprint": "89b08c39cd13132a5174ca27856cba12"
+        },
+        {
+          "entity": "purchase_order_lines",
+          "row_count": "13220",
+          "fingerprint": "a5830c3edc4d5da4284cfc3b7711a87e"
+        },
+        {
+          "entity": "purchase_orders",
+          "row_count": "777",
+          "fingerprint": "5693076a8804e047dd832fa531136c95"
+        }
+      ],
+      "checkpoint": [
+        {
+          "days": "26",
+          "through": "2025-12-30"
+        }
+      ],
+      "audit": [
+        {
+          "status": "PASS",
+          "checks": "608"
+        }
+      ],
+      "indexes": [
+        {
+          "indexname": "order_lines_pkey",
+          "indexdef": "CREATE UNIQUE INDEX order_lines_pkey ON ghost.order_lines USING btree (order_line_id)"
+        },
+        {
+          "indexname": "order_lines_source_line_code_key",
+          "indexdef": "CREATE UNIQUE INDEX order_lines_source_line_code_key ON ghost.order_lines USING btree (source_line_code)"
+        }
+      ]
+    },
+    {
+      "mode": "indexed",
+      "id": "br-summer-glitter-be8qld1s",
+      "fingerprints": [
+        {
+          "entity": "allocations",
+          "row_count": "19714",
+          "fingerprint": "d0b8111dc1fedafd261b94fef2160076"
+        },
+        {
+          "entity": "daily_operations",
+          "row_count": "26",
+          "fingerprint": "c5bf4f7b263c194d11c7213fe2cd7e0a"
+        },
+        {
+          "entity": "fulfillment_events",
+          "row_count": "22724",
+          "fingerprint": "f25a1f2d77bc01fad50f64238e7bb98a"
+        },
+        {
+          "entity": "historical_scenario",
+          "row_count": "1",
+          "fingerprint": "d27017801c3af60ac5954d37d96af57b"
+        },
+        {
+          "entity": "inbound_receipts",
+          "row_count": "16270",
+          "fingerprint": "192ed8e55d01e510aaef42396581b831"
+        },
+        {
+          "entity": "inventory_balance",
+          "row_count": "17237",
+          "fingerprint": "42ce38bb3d3c1d0afa1e697951a0ce7f"
+        },
+        {
+          "entity": "inventory_movements",
+          "row_count": "38961",
+          "fingerprint": "bcb48d0388d24d6d2e68ded97d29b96d"
+        },
+        {
+          "entity": "order_lines",
+          "row_count": "31671",
+          "fingerprint": "dd55bef9b1647d2520ddd4b529872210"
+        },
+        {
+          "entity": "orders",
+          "row_count": "10517",
+          "fingerprint": "d631e2e89ffb2ccd7393c5dc4a8def45"
+        },
+        {
+          "entity": "pick_tasks",
+          "row_count": "5681",
+          "fingerprint": "89b08c39cd13132a5174ca27856cba12"
+        },
+        {
+          "entity": "purchase_order_lines",
+          "row_count": "13220",
+          "fingerprint": "a5830c3edc4d5da4284cfc3b7711a87e"
+        },
+        {
+          "entity": "purchase_orders",
+          "row_count": "777",
+          "fingerprint": "5693076a8804e047dd832fa531136c95"
+        }
+      ],
+      "checkpoint": [
+        {
+          "days": "26",
+          "through": "2025-12-30"
+        }
+      ],
+      "audit": [
+        {
+          "status": "PASS",
+          "checks": "608"
+        }
+      ],
+      "indexes": [
+        {
+          "indexname": "order_lines_order_id_line_idx",
+          "indexdef": "CREATE INDEX order_lines_order_id_line_idx ON ghost.order_lines USING btree (order_id, order_line_id) INCLUDE (product_id, quantity)"
+        },
+        {
+          "indexname": "order_lines_pkey",
+          "indexdef": "CREATE UNIQUE INDEX order_lines_pkey ON ghost.order_lines USING btree (order_line_id)"
+        },
+        {
+          "indexname": "order_lines_source_line_code_key",
+          "indexdef": "CREATE UNIQUE INDEX order_lines_source_line_code_key ON ghost.order_lines USING btree (source_line_code)"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Server-side repeated lookup emulation excludes application round trips, Python processing, writes and commit time.",
+    "Separate compute environments and cache effects may affect measured times; not a generalized speedup guarantee.",
+    "Batch query uses SQL-generated array rather than the application's bound array; planner may differ.",
+    "Only one synthetic 26-day checkpoint; no full multi-day accelerated replay or live bulk-write equivalence test.",
+    "No production optimization or annual simulation approved by this benchmark. The index can be recreated from migration 024."
+  ]
+}
