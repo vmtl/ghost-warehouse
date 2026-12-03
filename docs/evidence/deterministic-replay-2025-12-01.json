@@ -1,0 +1,222 @@
+{
+  "archive_version": 1,
+  "verified_on": "2026-12-02 America/Chicago",
+  "scope": "Synthetic one-operating-day normalized business-record reproducibility; not a database backup",
+  "scenario": [
+    {
+      "opening_date": "2025-12-01",
+      "seed": "20251201",
+      "profile": "seasonal-v1"
+    }
+  ],
+  "method": {
+    "sql_path": "sql/replay_business_fingerprints.sql",
+    "sql_blob_sha": "b8e682dc94c2100a7af2eccc6f03a8ed7012b571",
+    "source_ref": "experiment/predictive-replenishment",
+    "timezone": "UTC",
+    "algorithm": "Normalized business-row multiset MD5, retaining duplicate rows, excluding unstable surrogate IDs and completion timestamps as defined in SQL"
+  },
+  "result": {
+    "entities_matched": 12,
+    "entities_compared": 12,
+    "records_per_branch": 10045,
+    "mismatches": 0
+  },
+  "ci": {
+    "run_id": 46999401854,
+    "job_id": 143887578802,
+    "conclusion": "success",
+    "tests": 94,
+    "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/46999401854"
+  },
+  "branches": [
+    {
+      "id": "br-late-cloud-bez6t15u",
+      "fingerprints": [
+        {
+          "entity": "allocations",
+          "row_count": "357",
+          "fingerprint": "dddbf3f9e448fcda8678456db7264633"
+        },
+        {
+          "entity": "daily_operations",
+          "row_count": "1",
+          "fingerprint": "b20bc89174d8d0064cc21614c238b114"
+        },
+        {
+          "entity": "fulfillment_events",
+          "row_count": "524",
+          "fingerprint": "cd6970264eb7c4ed321a198eab318daf"
+        },
+        {
+          "entity": "historical_scenario",
+          "row_count": "1",
+          "fingerprint": "d27017801c3af60ac5954d37d96af57b"
+        },
+        {
+          "entity": "inbound_receipts",
+          "row_count": "0",
+          "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        {
+          "entity": "inventory_balance",
+          "row_count": "2977",
+          "fingerprint": "a9ac8cface9a540b1b1788f7422c62af"
+        },
+        {
+          "entity": "inventory_movements",
+          "row_count": "3334",
+          "fingerprint": "c67ecb6b6c948d609df16b23b076b62e"
+        },
+        {
+          "entity": "order_lines",
+          "row_count": "1626",
+          "fingerprint": "d5feaecdeeb3e385260d1e3f73ca355e"
+        },
+        {
+          "entity": "orders",
+          "row_count": "527",
+          "fingerprint": "35fa0ce168059fe0d43baddaf5d3b4eb"
+        },
+        {
+          "entity": "pick_tasks",
+          "row_count": "131",
+          "fingerprint": "eec67853cbff9ba2fbff1e4720c26312"
+        },
+        {
+          "entity": "purchase_order_lines",
+          "row_count": "537",
+          "fingerprint": "753c29477d83a7a9364e00c48100f7dc"
+        },
+        {
+          "entity": "purchase_orders",
+          "row_count": "30",
+          "fingerprint": "21a085e96373a243dad5a0c7542f1e8f"
+        }
+      ],
+      "daily": [
+        {
+          "operating_date": "2025-12-01",
+          "opening_inventory": "19870",
+          "opening_backlog": 0,
+          "new_orders": 527,
+          "shipped_orders": 131,
+          "shipped_units": "660",
+          "closing_backlog": 396,
+          "closing_inventory": "19210",
+          "completed_at": "2026-12-01T14:21:15.778Z",
+          "units_received": "0",
+          "units_deferred_receiving": "0",
+          "purchase_orders_created": 30,
+          "units_ordered": "2062",
+          "purchase_value": "445096.96",
+          "suppliers_deferred": 0
+        }
+      ],
+      "scenario": [
+        {
+          "opening_date": "2025-12-01",
+          "seed": "20251201",
+          "profile": "seasonal-v1"
+        }
+      ]
+    },
+    {
+      "id": "br-billowing-firefly-be7grun1",
+      "fingerprints": [
+        {
+          "entity": "allocations",
+          "row_count": "357",
+          "fingerprint": "dddbf3f9e448fcda8678456db7264633"
+        },
+        {
+          "entity": "daily_operations",
+          "row_count": "1",
+          "fingerprint": "b20bc89174d8d0064cc21614c238b114"
+        },
+        {
+          "entity": "fulfillment_events",
+          "row_count": "524",
+          "fingerprint": "cd6970264eb7c4ed321a198eab318daf"
+        },
+        {
+          "entity": "historical_scenario",
+          "row_count": "1",
+          "fingerprint": "d27017801c3af60ac5954d37d96af57b"
+        },
+        {
+          "entity": "inbound_receipts",
+          "row_count": "0",
+          "fingerprint": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        {
+          "entity": "inventory_balance",
+          "row_count": "2977",
+          "fingerprint": "a9ac8cface9a540b1b1788f7422c62af"
+        },
+        {
+          "entity": "inventory_movements",
+          "row_count": "3334",
+          "fingerprint": "c67ecb6b6c948d609df16b23b076b62e"
+        },
+        {
+          "entity": "order_lines",
+          "row_count": "1626",
+          "fingerprint": "d5feaecdeeb3e385260d1e3f73ca355e"
+        },
+        {
+          "entity": "orders",
+          "row_count": "527",
+          "fingerprint": "35fa0ce168059fe0d43baddaf5d3b4eb"
+        },
+        {
+          "entity": "pick_tasks",
+          "row_count": "131",
+          "fingerprint": "eec67853cbff9ba2fbff1e4720c26312"
+        },
+        {
+          "entity": "purchase_order_lines",
+          "row_count": "537",
+          "fingerprint": "753c29477d83a7a9364e00c48100f7dc"
+        },
+        {
+          "entity": "purchase_orders",
+          "row_count": "30",
+          "fingerprint": "21a085e96373a243dad5a0c7542f1e8f"
+        }
+      ],
+      "daily": [
+        {
+          "operating_date": "2025-12-01",
+          "opening_inventory": "19870",
+          "opening_backlog": 0,
+          "new_orders": 527,
+          "shipped_orders": 131,
+          "shipped_units": "660",
+          "closing_backlog": 396,
+          "closing_inventory": "19210",
+          "completed_at": "2026-12-02T21:52:04.803Z",
+          "units_received": "0",
+          "units_deferred_receiving": "0",
+          "purchase_orders_created": 30,
+          "units_ordered": "2062",
+          "purchase_value": "445096.96",
+          "suppliers_deferred": 0
+        }
+      ],
+      "scenario": [
+        {
+          "opening_date": "2025-12-01",
+          "seed": "20251201",
+          "profile": "seasonal-v1"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Inbound receipt count was zero in both runs; receipt behavior was not exercised.",
+    "ICQA data is outside the normalized comparison scope.",
+    "This archive preserves validation evidence, not full row contents or a restorable database.",
+    "Matching MD5 fingerprints provide reproducibility evidence, not cryptographic proof of equality."
+  ]
+}
