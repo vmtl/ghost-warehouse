@@ -86,6 +86,81 @@ def insert_fulfillment_events(cursor, number, oid, begin, picked, packed, ship, 
             cursor.execute(sql,row)
 
 
+class FulfillmentWrites:
+    """Stage independent fulfillment writes inside the caller's atomic day.
+
+    Allocation decisions still use the same mutable in-memory stock in order.
+    The caller must flush before any database-backed closing reconciliation.
+    No commits, retries, or transaction boundaries are introduced here.
+    """
+    ALLOCATION_SQL = 'INSERT INTO ghost.allocations VALUES (%s,%s,%s,%s)'
+    MOVEMENT_SQL = ("INSERT INTO ghost.inventory_movements(product_id,from_location_id,quantity,"
+                    "movement_type,occurred_at,reference_type,reference_id) "
+                    "VALUES (%s,%s,%s,'SHIP',%s,'DAILY_SHIPMENT',%s)")
+    STATUS_SQL = "UPDATE ghost.orders SET status=%s,pending_reason=%s WHERE order_id=%s"
+    BATCH_STATUS_SQL = ("UPDATE ghost.orders SET status=%s,pending_reason=%s "
+                        "WHERE order_id=ANY(%s::bigint[])")
+    CHUNK_SIZE = 1000
+
+    def __init__(self, cursor, bulk=False):
+        self.cursor = cursor
+        self.bulk = bulk
+        self.allocations = []
+        self.movements = []
+        self.statuses = defaultdict(list)
+        self.seen_orders = set()
+
+    def shipment(self, number, ship, allocations, stock):
+        units = 0
+        for i,(line,pid,lid,q,_) in enumerate(allocations,1):
+            a = (line,lid,q,'FULFILLED')
+            m = (pid,lid,q,ship,f'{number}-{i:03d}')
+            require(q > 0 and stock[pid][lid][0] >= q, 'Invalid shipment stock')
+            if self.bulk:
+                self.allocations.append(a)
+                self.movements.append(m)
+                if len(self.allocations) >= self.CHUNK_SIZE:
+                    self.flush_inventory()
+            else:
+                self.cursor.execute(self.ALLOCATION_SQL,a)
+                self.cursor.execute(self.MOVEMENT_SQL,m)
+            stock[pid][lid][0] -= q
+            units += q
+        return units
+
+    def status(self, oid, status, reason=None):
+        require((status,reason) in (
+            ('SHIPPED',None),('BACKORDER','INSUFFICIENT_STOCK'),
+            ('BACKORDER','PICKER_OR_CUTOFF')), 'Unexpected fulfillment status')
+        require(oid not in self.seen_orders, 'Duplicate fulfillment status')
+        self.seen_orders.add(oid)
+        if self.bulk:
+            self.statuses[status,reason].append(oid)
+        else:
+            self.cursor.execute(self.STATUS_SQL,(status,reason,oid))
+            require(self.cursor.rowcount == 1, 'Missing fulfillment order')
+
+    def flush_inventory(self):
+        if not self.allocations:
+            return
+        require(len(self.allocations)==len(self.movements), 'Unpaired shipment rows')
+        self.cursor.executemany(self.ALLOCATION_SQL,self.allocations)
+        require(self.cursor.rowcount==len(self.allocations), 'Allocation write count mismatch')
+        self.cursor.executemany(self.MOVEMENT_SQL,self.movements)
+        require(self.cursor.rowcount==len(self.movements), 'Movement write count mismatch')
+        self.allocations.clear()
+        self.movements.clear()
+
+    def flush(self):
+        self.flush_inventory()
+        for (status,reason),ids in self.statuses.items():
+            for offset in range(0,len(ids),self.CHUNK_SIZE):
+                chunk=ids[offset:offset+self.CHUNK_SIZE]
+                self.cursor.execute(self.BATCH_STATUS_SQL,(status,reason,chunk))
+                require(self.cursor.rowcount==len(chunk), 'Status write count mismatch')
+        self.statuses.clear()
+
+
 def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1.0):
     if historical_opening is not None and (historical_opening.weekday() == 6 or day < historical_opening):
         raise ValueError('Invalid historical operating date')
@@ -143,6 +218,7 @@ def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1
         batch_mode = os.getenv('GHOST_BATCH_ORDER_LINES', '0')
         require(batch_mode in ('0', '1'), 'Invalid batch order-line mode')
         grouped_lines = load_pending_lines(c, pending) if batch_mode == '1' else None
+        writes = FulfillmentWrites(c,bulk=bulk_mode=='1')
         for oid, number, placed in pending:
             lines = grouped_lines.get(oid, []) if grouped_lines is not None else c.execute('SELECT order_line_id,product_id,quantity FROM ghost.order_lines WHERE order_id=%s ORDER BY order_line_id',(oid,)).fetchall()
             require(lines, 'Order has no lines')
@@ -163,7 +239,7 @@ def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1
                     complete = False
                     break
             if not complete:
-                c.execute("UPDATE ghost.orders SET status='BACKORDER', pending_reason='INSUFFICIENT_STOCK' WHERE order_id=%s",(oid,))
+                writes.status(oid,'BACKORDER','INSUFFICIENT_STOCK')
                 continue
             trip = route(graph,coords,[a[4] for a in allocations],optimize=True)
             distance = float(trip['distance_ft'])
@@ -176,7 +252,7 @@ def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1
                 if picked <= end and picked + timedelta(minutes=12) <= close:
                     options.append((begin,eid,picked))
             if not options:
-                c.execute("UPDATE ghost.orders SET status='BACKORDER', pending_reason='PICKER_OR_CUTOFF' WHERE order_id=%s",(oid,))
+                writes.status(oid,'BACKORDER','PICKER_OR_CUTOFF')
                 continue
             begin,eid,picked = min(options)
             workers[eid][0] = picked
@@ -184,13 +260,10 @@ def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1
             ship = packed + timedelta(minutes=7)
             c.execute('INSERT INTO ghost.pick_tasks VALUES (%s,%s,%s,%s,%s,%s,%s)',(f'{number}-PICK',oid,eid,'COMPLETED',round(distance,2),round(pick_minutes,2),'NEAREST_NEIGHBOR_CONCEPTUAL'))
             insert_fulfillment_events(c,number,oid,begin,picked,packed,ship,eid,bulk=bulk_mode=='1')
-            for i,(line,pid,lid,q,_) in enumerate(allocations,1):
-                c.execute('INSERT INTO ghost.allocations VALUES (%s,%s,%s,%s)',(line,lid,q,'FULFILLED'))
-                c.execute("INSERT INTO ghost.inventory_movements(product_id,from_location_id,quantity,movement_type,occurred_at,reference_type,reference_id) VALUES (%s,%s,%s,'SHIP',%s,'DAILY_SHIPMENT',%s)",(pid,lid,q,ship,f'{number}-{i:03d}'))
-                stock[pid][lid][0] -= q
-                units += q
-            c.execute("UPDATE ghost.orders SET status='SHIPPED', pending_reason=NULL WHERE order_id=%s",(oid,))
+            units += writes.shipment(number,ship,allocations,stock)
+            writes.status(oid,'SHIPPED')
             shipped += 1
+        writes.flush()
         closing, negatives = c.execute('SELECT coalesce(sum(on_hand),0),count(*) FILTER (WHERE on_hand<0) FROM ghost.inventory_balance').fetchone()
         remaining = c.execute("SELECT count(*) FROM ghost.orders WHERE status IN ('NEW','BACKORDER')").fetchone()[0]
         require(negatives==0 and closing==opening+inbound["units_received"]-units, 'Inventory reconciliation failed')
