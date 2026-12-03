@@ -28,7 +28,7 @@ WITH checkpoint AS (
  JOIN ghost.products p ON p.product_id=h.product_key AND p.active
  JOIN ghost.product_suppliers ps ON ps.product_id=p.product_id AND ps.preferred
  JOIN ghost.suppliers s ON s.supplier_id=ps.supplier_id AND s.status='ACTIVE' AND s.lead_time_days>0
- JOIN ghost.reorder_targets r USING(product_id)
+ JOIN ghost.reorder_targets r ON r.product_id=p.product_id
  JOIN stats t ON t.product_key=p.product_id AND t.observations=14
  LEFT JOIN inbound i ON i.product_id=p.product_id LEFT JOIN backlog b ON b.product_id=p.product_id
 ), timed AS (
