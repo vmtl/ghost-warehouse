@@ -127,6 +127,62 @@ def route(graph, coords, location_codes, optimize=False):
             "polyline_xy_ft": [list(p) for p in visited]}
 
 
+class RouteDistanceCache:
+    """Per-replay immutable graph; cache exact Dijkstra distances by origin.
+
+    Simulation only consumes total distance, not the rendered polyline.
+    Original nearest-neighbor tie breaking by location code is unchanged.
+    """
+    def __init__(self, graph, coords):
+        self.graph = graph
+        self.coords = coords
+        self.distances = {}
+
+    def from_origin(self, start):
+        if start not in self.distances:
+            queue = [(0,start)]
+            best = {start:0}
+            while queue:
+                distance,node = heapq.heappop(queue)
+                if distance != best[node]:
+                    continue
+                for nxt,weight in self.graph[node].items():
+                    candidate = distance + weight
+                    if candidate < best.get(nxt,float("inf")):
+                        best[nxt] = candidate
+                        heapq.heappush(queue,(candidate,nxt))
+            self.distances[start] = best
+        return self.distances[start]
+
+    def distance(self, start, finish):
+        distances = self.from_origin(start)
+        if finish not in distances:
+            raise ValueError("Disconnected route: %r to %r" % (start,finish))
+        return distances[finish]
+
+    def tour(self, location_codes):
+        missing = [code for code in location_codes if code not in self.coords]
+        if missing:
+            raise KeyError("Unknown location(s): " + ", ".join(missing))
+        remaining = list(dict.fromkeys(location_codes))
+        current = PACK
+        total = 0
+        sequence = []
+        while remaining:
+            code = min(remaining,key=lambda c:(self.distance(current,self.coords[c]),c))
+            total += self.distance(current,self.coords[code])
+            current = self.coords[code]
+            sequence.append(code)
+            remaining.remove(code)
+        total += self.distance(current,PACK)
+        return {"distance_ft":round(total,2),"pick_sequence":sequence}
+
+    @classmethod
+    def from_locations(cls):
+        graph,coords,_ = build_network(read_locations())
+        return cls(graph,coords)
+
+
 def main():
     locations = read_locations()
     assert len(locations) == 8000
