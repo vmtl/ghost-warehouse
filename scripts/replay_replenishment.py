@@ -1,4 +1,4 @@
-"""Guarded paired replenishment replay, intentionally disabled until both labs exist."""
+"""Guarded paired replenishment replay for the two verified isolated labs."""
 import argparse
 import os
 from datetime import date
@@ -15,7 +15,7 @@ START=date(2025,12,31)
 END=date(2026,1,30)
 SEED=20251201
 ROOT=Path(__file__).resolve().parents[1]
-ENDPOINTS={"static":"ep-hidden-mud-bejjvvzs.c-9.us-east-2.aws.neon.tech","predictive":None}
+ENDPOINTS={"static":"ep-hidden-mud-bejjvvzs.c-9.us-east-2.aws.neon.tech","predictive":"ep-aged-wave-beb2s68z.c-9.us-east-2.aws.neon.tech"}
 OPENING_DIGESTS={
  "allocations":"d0b8111dc1fedafd261b94fef2160076",
  "daily_operations":"c5bf4f7b263c194d11c7213fe2cd7e0a",
@@ -77,7 +77,7 @@ def main():
     a=p.parse_args()
     if not START<=a.through<=END or a.through.weekday()==6 or not 1<=a.max_days<=7:
         p.error("Invalid operating window")
-    url=secure_url(a.mode,os.environ["REPLENISHMENT_DATABASE_URL"])
+    url=secure_url(a.mode,os.environ["STATIC_REPLENISHMENT_DATABASE_URL" if a.mode=="static" else "PREDICTIVE_REPLENISHMENT_DATABASE_URL"])
     # Direct session lock serializes paired replay attempts on each database.
     direct=conninfo_to_dict(url);direct["host"]=direct["host"].replace("-pooler.c-9.",".c-9.")
     with psycopg.connect(make_conninfo(**direct),autocommit=True) as guard:
