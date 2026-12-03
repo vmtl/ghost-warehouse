@@ -32,6 +32,19 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
+def load_pending_lines(cursor, pending):
+    """Fetch immutable order lines once, preserving original line ordering."""
+    if not pending:
+        return {}
+    ids = [row[0] for row in pending]
+    grouped = defaultdict(list)
+    for oid, line, product, quantity in cursor.execute(
+        'SELECT order_id,order_line_id,product_id,quantity FROM ghost.order_lines '
+        'WHERE order_id=ANY(%s::bigint[]) ORDER BY order_id,order_line_id', (ids,)):
+        grouped[oid].append((line, product, quantity))
+    return grouped
+
+
 def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1.0):
     if historical_opening is not None and (historical_opening.weekday() == 6 or day < historical_opening):
         raise ValueError('Invalid historical operating date')
@@ -87,8 +100,11 @@ def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1
         require(workers, 'No active pickers with valid same-day shifts')
         shipped = units = 0
         pending = c.execute("SELECT order_id,order_number,placed_at FROM ghost.orders WHERE status IN ('NEW','BACKORDER') AND placed_at < %s ORDER BY placed_at,order_id", (close,)).fetchall()
+        batch_mode = os.getenv('GHOST_BATCH_ORDER_LINES', '0')
+        require(batch_mode in ('0', '1'), 'Invalid batch order-line mode')
+        grouped_lines = load_pending_lines(c, pending) if batch_mode == '1' else None
         for oid, number, placed in pending:
-            lines = c.execute('SELECT order_line_id,product_id,quantity FROM ghost.order_lines WHERE order_id=%s ORDER BY order_line_id',(oid,)).fetchall()
+            lines = grouped_lines.get(oid, []) if grouped_lines is not None else c.execute('SELECT order_line_id,product_id,quantity FROM ghost.order_lines WHERE order_id=%s ORDER BY order_line_id',(oid,)).fetchall()
             require(lines, 'Order has no lines')
             allocations = []
             reserved = defaultdict(int)
