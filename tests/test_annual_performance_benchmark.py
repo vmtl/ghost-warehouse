@@ -17,13 +17,15 @@ class AnnualPerformanceBenchmarkTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 remaining(dates)
     def test_mode_isolation(self):
-        url="postgresql://historical_runner:fake@ep-morning-band-beew1bwq.c-9.us-east-2.aws.neon.tech/neondb"
-        self.assertIn("verify-full",connection("baseline",url))
+        url="postgresql://historical_runner:fake@ep-rapid-shadow-besrhi21.c-9.us-east-2.aws.neon.tech/neondb"
+        self.assertIn("verify-full",connection("accelerated",url))
         with self.assertRaises(ValueError):
-            connection("accelerated",url)
+            connection("baseline",url)
+        with self.assertRaises(ValueError):
+            connection("accelerated",url.replace("ep-rapid-shadow-besrhi21","ep-morning-band-beew1bwq"))
     def test_pooled_endpoint_rejected(self):
         with self.assertRaises(ValueError):
-            connection("baseline","postgresql://historical_runner:fake@ep-morning-band-beew1bwq-pooler.c-9.us-east-2.aws.neon.tech/neondb")
+            connection("accelerated","postgresql://historical_runner:fake@ep-rapid-shadow-besrhi21-pooler.c-9.us-east-2.aws.neon.tech/neondb")
     def test_opening_fingerprint_coverage(self):
         self.assertEqual(len(FINGERPRINTS),12)
         self.assertTrue(all(n>0 and len(h)==32 for n,h in FINGERPRINTS.values()))
