@@ -6,9 +6,11 @@ Packing/shipping durations and receiving labor are not resource constrained.
 import argparse
 import os
 from collections import defaultdict
+from contextlib import contextmanager
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 import psycopg
+from psycopg.pq import TransactionStatus
 from generate_daily_orders import generate
 from receive_inventory import receive_due
 from inventory_quality import assert_inventory_matches
@@ -161,10 +163,25 @@ class FulfillmentWrites:
         self.statuses.clear()
 
 
-def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1.0):
+@contextmanager
+def daily_cursor(connection=None):
+    """Retain one atomic commit per day, even on a reused direct session."""
+    if connection is None:
+        with psycopg.connect(os.environ['DATABASE_URL']) as conn, conn.cursor() as cursor:
+            yield cursor
+        return
+    require(connection.autocommit and connection.info.transaction_status == TransactionStatus.IDLE,
+            'Reused daily connection must be idle and autocommit enabled')
+    with connection.transaction():
+        with connection.cursor() as cursor:
+            yield cursor
+
+
+def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1.0,
+        connection=None, route_cache=None):
     if historical_opening is not None and (historical_opening.weekday() == 6 or day < historical_opening):
         raise ValueError('Invalid historical operating date')
-    with psycopg.connect(os.environ['DATABASE_URL']) as conn, conn.cursor() as c:
+    with daily_cursor(connection) as c:
         c.execute('SELECT pg_advisory_xact_lock(612006)')
         c.execute('LOCK TABLE ghost.inventory_movements, ghost.orders, ghost.purchase_orders, ghost.purchase_order_lines, ghost.inbound_receipts IN SHARE ROW EXCLUSIVE MODE')
         if c.execute('SELECT 1 FROM ghost.daily_operations WHERE operating_date=%s', (day,)).fetchone():
@@ -205,7 +222,8 @@ def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1
         bulk_mode = os.getenv('GHOST_BULK_WRITES','0')
         require(bulk_mode in ('0','1'), 'Invalid bulk write mode')
         insert_demand(c,demand,bulk=bulk_mode=='1')
-        graph, coords, _ = build_network(read_locations())
+        if route_cache is None:
+            graph, coords, _ = build_network(read_locations())
         workers = {}
         for eid, ss, se in c.execute("SELECT employee_id,shift_start,shift_end FROM ghost.employees WHERE department='Picking' AND status='ACTIVE' ORDER BY employee_id"):
             a = max(start, datetime.combine(day,ss,tzinfo=TZ))
@@ -241,7 +259,8 @@ def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1
             if not complete:
                 writes.status(oid,'BACKORDER','INSUFFICIENT_STOCK')
                 continue
-            trip = route(graph,coords,[a[4] for a in allocations],optimize=True)
+            codes = [a[4] for a in allocations]
+            trip = route_cache.tour(codes) if route_cache is not None else route(graph,coords,codes,optimize=True)
             distance = float(trip['distance_ft'])
             pick_minutes = max(1,len(allocations)*1.5) + distance/240
             duration = timedelta(minutes=pick_minutes)
@@ -268,11 +287,14 @@ def run(day, *, historical_opening=None, scenario_seed=None, demand_multiplier=1
         remaining = c.execute("SELECT count(*) FROM ghost.orders WHERE status IN ('NEW','BACKORDER')").fetchone()[0]
         require(negatives==0 and closing==opening+inbound["units_received"]-units, 'Inventory reconciliation failed')
         require(backlog+len(demand)==shipped+remaining,'Order reconciliation failed')
-        assert_inventory_matches(c, {(p,l):v[0] for p,locs in stock.items() for l,v in locs.items()})
+        reuse_reads = os.getenv('GHOST_REUSE_DAILY_READS','0')
+        require(reuse_reads in ('0','1'), 'Invalid daily read reuse mode')
+        closing_rows = c.execute('SELECT product_id,location_id,on_hand FROM ghost.inventory_balance').fetchall() if reuse_reads=='1' else None
+        assert_inventory_matches(c, {(p,l):v[0] for p,locs in stock.items() for l,v in locs.items()},rows=closing_rows)
         # Daily ICQA selection is deterministic and read-only. Physical observations
         # are not invented; selected locations remain PLANNED until counted.
         icqa_plan = run_cycle_count_audit(
-            [(p, l, q) for p, l, q in c.execute(
+            closing_rows if closing_rows is not None else [(p, l, q) for p, l, q in c.execute(
                 'SELECT product_id,location_id,on_hand FROM ghost.inventory_balance')],
             day)
         if os.getenv('GHOST_ICQA_PERSIST', '0') == '1':
