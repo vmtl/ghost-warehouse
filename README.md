@@ -1,146 +1,149 @@
 # Ghost Warehouse | Operations Intelligence
 
-An end-to-end data engineering and analytics portfolio simulating an automotive performance-parts distribution warehouse.
+**An end-to-end data engineering and warehouse analytics portfolio project.**
 
-**[Live application](https://ghost-warehouse.vercel.app) · [Case studies](https://ghost-warehouse.vercel.app/case-studies) · [Implementation branch](https://github.com/vmtl/ghost-warehouse/tree/phase-5-operational-intelligence)**
+Ghost Warehouse models a fictional automotive performance-parts distribution operation, from customer demand and purchase orders to inventory, fulfillment, financial reporting and analytical decision support. It demonstrates how operational transactions can become reliable business intelligence through Python, PostgreSQL, SQL, validation and a deployed Next.js application.
 
-## Project at a glance
+[Explore the application](https://ghost-warehouse.vercel.app/) · [Operations dashboard](https://ghost-warehouse.vercel.app/) · [Existing case studies](https://ghost-warehouse.vercel.app/case-studies) · [Repository evidence](#selected-project-results)
 
-Ghost Warehouse connects deterministic synthetic data generation, relational operational modeling, SQL reporting and decision-support analytics to a deployed web application. The conceptual facility spans 80,000 square feet, 2,500 SKUs and 8,000 storage locations.
+> Independent portfolio simulation. All business data and financial outcomes are synthetic. No affiliation with BMW; no proprietary employer data, verified vehicle fitments, actual company revenue or realized savings are represented.
 
-All data and modeled financial outcomes are synthetic; this is not an employer dataset or a claim of realized savings. The project is independent of BMW and vehicle fitments are unverified.
+## Project scope
 
-## Architecture and stack
+| Entity | Simulated scale |
+| --- | ---: |
+| Product SKUs | 2,500 |
+| Warehouse locations | 8,000 |
+| Employees | 75 |
+| Suppliers | 30 |
+| Customers | 60 |
+
+The warehouse models demand generation, receiving, storage placement, inventory allocation, picking, shipping, backorders and replenishment. Facility geometry and product packaging assumptions are illustrative, not engineering certifications.
+
+## Selected project results
+
+### 1. Receiving and storage optimization
+
+A controlled December 2025 simulation compared fixed-orientation, chronological receiving with orientation-aware placement and demand-prioritized receiving. Both arms received the same 10,517 customer orders over 26 operating days.
+
+| KPI | Control | Optimized | Change |
+| --- | ---: | ---: | ---: |
+| Shipped orders | 4,983 | 5,681 | +14.01% |
+| Shipped units | 23,605 | 28,197 | +19.45% |
+| Received units | 17,406 | 22,501 | +29.27% |
+| Closing order backlog | 5,534 | 4,836 | −12.61% |
+| Cumulative receiving deferrals | 140,536 | 93,244 | −33.65% |
+
+Both arms passed 608 reconciliation checks. The optimized strategy also produced 704 additional empty locations. The interventions were combined, so their separate causal effects were not isolated. Deferrals are cumulative daily observations, not unique units.
+
+[Archived experiment data](https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/data/portfolio/receiving-experiment.json) · [Experiment implementation](https://github.com/vmtl/ghost-warehouse/tree/5cbe69be215c144978daa1e562d897afb446ac68)
+
+### 2. Dimensional warehouse and data quality
+
+The isolated dimensional warehouse development checkpoint included approximately 313,579 records across 16 model tables, six core dimensions and seven core fact tables. It implements historical inventory snapshots, SCD Type 1 and Type 2 handling, ETL watermarks, lineage and 26 data quality rules.
+
+Initial loads and no-change incremental refreshes were verified; new-date incremental ETL, automated production refresh and full-year materialization remain unverified or incomplete. This is a separately developed analytical model, not a claim that every public dashboard uses it.
+
+[Dimensional schema](https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql) · [ETL SQL](https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/026_dimensional_load.sql) · [Validation SQL](https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/027_dimensional_validation.sql)
+
+### 3. Predictive replenishment: an evidence-based decision
+
+A 27-operating-day experiment compared static procurement with demand-driven replenishment using recent demand history, supplier lead times and statistical safety stock.
+
+| KPI | Static | Predictive |
+| --- | ---: | ---: |
+| New customer orders | 6,178 | 6,178 |
+| Shipped orders | 2,371 | 2,157 |
+| Procurement value | $6.37M | $11.07M |
+| Modeled operating income | $297,426 | $211,153 |
+| Closing backlog | 8,643 | 8,857 |
+
+The predictive strategy performed worse overall, despite some late-period improvement. Static replenishment remained the approved policy. The experiment demonstrates model evaluation, cost-benefit analysis and the decision not to deploy an underperforming policy.
+
+[Archived experiment results](docs/evidence/predictive-replenishment-2026-01-30.json) · [Experiment implementation](https://github.com/vmtl/ghost-warehouse/tree/db80ab2f6de751e54c69c2ce5b9891a76ec47e24)
+
+### 4. Pipeline reliability and performance engineering
+
+The deterministic replay experiment matched twelve normalized business fingerprints. A separate accelerated historical replay integration passed 700 reconciliation checks with zero failures and 163 automated tests; it used batch database operations, indexing and reduced round trips. The accelerated-only integration did not run a contemporaneous baseline and therefore does not establish an end-to-end speedup.
+
+[Deterministic replay evidence](docs/evidence/deterministic-replay-2025-12-01.json) · [Accelerated integration evidence](https://github.com/vmtl/ghost-warehouse/blob/1220fc86e5aeeedde4b06929180768be730f3b3c/docs/evidence/annual-performance-approved.json) · [Workflow runs](https://github.com/vmtl/ghost-warehouse/actions)
+
+### 5. Inventory control and financial analytics
+
+Inventory auditing separates system quantities from independently observed physical counts. An isolated ICQA integration produced 25 planned cycle count assignments; no physical inventory accuracy improvement is claimed. The optimized December simulation produced $7.03M in modeled revenue, $2.42M gross profit and approximately 34.44% gross margin. These are synthetic results, not realized company performance.
+
+[ICQA integration evidence](docs/evidence/icqa-integration-2025-12-01.json) · [Financial model](docs/financial-model.md)
+
+## Architecture
 
 ```mermaid
-flowchart LR
- A[Python generators and CSVs] --> B[PostgreSQL / Neon]
- B --> C[SQL reporting and analytical views]
- C --> D[Next.js / TypeScript / React]
- D --> E[Vercel dashboard]
- C --> F[Case study evidence]
+flowchart TD
+    A[Deterministic Python simulation] --> B[Neon PostgreSQL operational schema]
+    B --> C[Inventory movement ledger and transaction records]
+    C --> D[SQL reporting views and reconciliation]
+    D --> E[Next.js / TypeScript dashboards]
+    E --> F[Vercel application]
+    C -. isolated analytical development .-> G[Dimensional facts and dimensions]
+    G --> H[ETL validation and analytical snapshots]
+    I[GitHub Actions] --> A
+    I --> D
+    D --> J[Archived experiment evidence]
 ```
 
-- Python: deterministic generation, loading and validation.
-- PostgreSQL / Neon: operational schema, inventory movement ledger, reporting views and isolated analytical rehearsals.
-- Next.js 16, React 19, TypeScript and node-postgres: application and database access.
-- GitHub and Vercel: version control and deployment.
+| Layer | Technology and responsibilities |
+| --- | --- |
+| Simulation and orchestration | Python, deterministic demand, GitHub Actions |
+| Database | PostgreSQL / Neon, relational constraints, inventory ledger, transactional operations |
+| Analytical modeling | SQL views, reconciliation, dimensional modeling in a separate development branch |
+| Application | Next.js, TypeScript, React, node-postgres |
+| Deployment and validation | Vercel, GitHub, Python unittest, CI |
 
-The application includes inventory, fulfillment, procurement, workforce, financial intelligence, predictive and prescriptive analytics, storage optimization, data quality and engineering views.
+The inventory movement ledger is the authoritative quantity source. Historical operating days use independent transactions and replay coordination to support recovery from interrupted runs.
 
-## Selected case studies
+## Explore the implementation
 
-| Case study | Synthetic results | Technical evidence |
-| --- | --- | --- |
-| [Capacity optimization](https://ghost-warehouse.vercel.app/case-studies/capacity) | 8,000 locations audited; 6,960 corrected; 310 newly identified violations. Separate relocation experiment reduced violations from 1,055 to 89 (91.56%). | [Simulation SQL](https://github.com/vmtl/ghost-warehouse/blob/phase-5-operational-intelligence/sql/case_study_simulation.sql) |
-| [Pipeline migration and governance](https://ghost-warehouse.vercel.app/case-studies/governance) | 19 additive schema changes reviewed; five aggregate reconciliation checks passed; release gate moved from HOLD to PASS. | [Reconciliation SQL](https://github.com/vmtl/ghost-warehouse/blob/phase-5-operational-intelligence/sql/pipeline_migration_reconciliation.sql) |
-| [Loss prevention](https://ghost-warehouse.vercel.app/case-studies/loss-prevention) | $205,000 calibrated annual exposure; base scenario projects $46,672.57 first-year net benefit and 188.45% ROI. | [Simulation SQL](https://github.com/vmtl/ghost-warehouse/blob/phase-5-operational-intelligence/sql/case_study_simulation.sql) |
+The default branch contains the existing application, SQL reporting and archived evidence. More recent analytical and replay implementations are maintained in isolated branches; their evidence is linked above rather than presented as already integrated into production.
 
-The capacity audit and relocation are separate experiments with matching aggregate baselines, not established row-level identity. Governance is a controlled rehearsal, not live pipeline telemetry. The $205,000 exposure is deliberately calibrated, not independently discovered; financial benefits depend on assumed intervention rates and costs.
+| Area | Source |
+| --- | --- |
+| Web application | [app/](app/) · [lib/](lib/) |
+| Operational and reporting SQL | [sql/](sql/) |
+| Python automation | [scripts/](scripts/) |
+| Automated tests | [tests/](tests/) |
+| CI and workflow definitions | [.github/workflows/](.github/workflows/) |
+| Historical evidence | [docs/evidence/](docs/evidence/) |
+| Dimensional model | [Development checkpoint](https://github.com/vmtl/ghost-warehouse/tree/8f3513eb8aa8416b70b1d52693265b75866a720c) |
+| Replay performance | [Development checkpoint](https://github.com/vmtl/ghost-warehouse/tree/1220fc86e5aeeedde4b06929180768be730f3b3c) |
 
-## Reproducibility and repository guide
+The existing application includes inventory, fulfillment, procurement, workforce, financial intelligence, storage optimization, predictive and prescriptive analytics, data quality and engineering views. Its earlier case studies include [capacity optimization](https://ghost-warehouse.vercel.app/case-studies/capacity), [pipeline governance](https://ghost-warehouse.vercel.app/case-studies/governance) and [loss prevention](https://ghost-warehouse.vercel.app/case-studies/loss-prevention). These are separate synthetic rehearsals; calibrated exposure and hypothetical savings are not realized results.
 
-Use the implementation branch for the deployed analytical code. The numbered SQL files 001–013 describe the evolving schema and reporting layers; additional SQL files contain specialized analyses and dependencies. The case-study simulation was reproduced on an isolated Neon branch. Do not run experimental SQL against a production database.
+## Run and review locally
 
-- [SQL models and experiments](https://github.com/vmtl/ghost-warehouse/tree/phase-5-operational-intelligence/sql)
-- [Python scripts](https://github.com/vmtl/ghost-warehouse/tree/phase-5-operational-intelligence/scripts)
-- [Tests](https://github.com/vmtl/ghost-warehouse/tree/phase-5-operational-intelligence/tests)
-- [Documentation](https://github.com/vmtl/ghost-warehouse/tree/phase-5-operational-intelligence/docs)
-
-For the web application, use Node.js 22–24, install dependencies with `npm install`, configure the database connection for an initialized non-production database, then run `npm run dev`. Use `npm run typecheck` and `npm run build` for application checks. Never commit connection credentials. The historical setup notes below cover the initial foundation only, not a complete fresh deployment of every current analytical dependency.
-
-## Historical implementation notes
-
-The following phase notes preserve the original development milestones and commands. Statements about work not yet implemented or executed reflect the status at those historical milestones, not the current deployed application.
-
-A **fictional** hybrid wholesale/retail BMW M performance parts warehouse simulation for data engineering, analytics, and BI case studies.
-
-> Independent portfolio simulation. Not affiliated with, sponsored by, or endorsed by BMW. All starter SKU identifiers, product descriptions, prices, costs, and inventory assumptions are synthetic. Vehicle fitments are not verified.
-
-## Phase 1 — foundation
-
-- `docs/layout.md`: 80,000 sq ft conceptual warehouse with nine operating zones.
-- `data/sample_products.csv`: 20 illustrative synthetic SKUs, not the target 2,500.
-- `sql/001_schema.sql`: PostgreSQL 15+ operational schema, constraints, indexes, and inventory balance view.
-- `sql/002_seed.sql`: reference data for facilities, zones, categories, fictional brands, and BMW M chassis codes.
-
-## Local PostgreSQL setup
+Use Node.js 22 and an initialized non-production PostgreSQL database. Configure the database connection as an environment variable; never commit credentials.
 
 ```bash
-createdb ghost_warehouse
-psql -d ghost_warehouse -v ON_ERROR_STOP=1 -f sql/001_schema.sql
-psql -d ghost_warehouse -v ON_ERROR_STOP=1 -f sql/002_seed.sql
+npm install
+npm run typecheck
+npm run build
+npm run dev
 ```
 
-These SQL scripts have been committed but have **not yet been executed against a live PostgreSQL server**.
-
-## Modeling notes
-
-- Inventory on hand is calculated from a movement ledger, not from order counts.
-- Application validation or stored procedures are still needed to enforce nonnegative inventory, valid movement endpoints, and order-state transitions.
-- The product CSV is reference data only; the product importer and full catalog generator have not been implemented.
-- No real BMW part numbers or verified product-to-vehicle compatibility claims are included.
-- Wholesale contract pricing, employees, shipments, procurement, and analytics star schema are future work.
-
-## Next steps
-
-1. Build deterministic Python generators for the 2,500-SKU catalog and 8,000 storage locations.
-2. Add inventory seeding and transactional simulation.
-3. Add PostgreSQL integration tests and GitHub Actions validation.
-4. Build inventory accuracy, fulfillment, and demand forecasting case studies.
-
-## Phase 2 — 2,500-SKU synthetic catalog
-
-- `data/products.csv`: 2,500 fictional product records with component category, product type, manufacturer, indicative synthetic costs/prices and **unverified** BMW chassis association.
-- `scripts/generate_products.py`: deterministic Python generator (50 component families × 10 chassis codes × 5 fictional manufacturers).
-- `sql/003_catalog_classification.sql`: adds product type and fitment status fields.
-- `scripts/load_products.py`: PostgreSQL importer; requires `pip install psycopg[binary]` and `DATABASE_URL`.
-
-Run in this order after initial setup:
+Python tests can be run from the repository root:
 
 ```bash
-psql -d ghost_warehouse -v ON_ERROR_STOP=1 -f sql/003_catalog_classification.sql
-python scripts/generate_products.py
-DATABASE_URL=postgresql:///ghost_warehouse python scripts/load_products.py
-```
-
-**Safety/accuracy:** These are hypothetical catalog offerings, not verified BMW-compatible products or real market prices. `OEM-style Replacement` describes a fictional replacement tier, **not** a genuine BMW OEM part. Brake fitments in particular require rotor, caliper, hub, wheel clearance, and vehicle-specific engineering checks. The generator has not been run against a production database.
-
-## Phase 3 — 8,000 warehouse storage locations
-
-- `data/locations.csv`: 8,000 deterministic location records (1,400 pallet rack, 4,000 small drawer, 1,600 shelving, 600 floor bays, 400 secure cabinets).
-- `scripts/generate_locations.py`: regenerates location master data.
-- `scripts/load_locations.py`: idempotent PostgreSQL location loader.
-- `sql/004_storage_locations.sql`: adds physical slot attributes and constraints.
-- `tests/test_locations.py`: count, uniqueness, capacity and committed-CSV consistency tests.
-- `docs/layout.md`: facility plan, location dimensions, handling and storage rules.
-
-```bash
-python scripts/generate_locations.py
 python -m unittest discover -s tests
-psql -d ghost_warehouse -v ON_ERROR_STOP=1 -f sql/004_storage_locations.sql
-DATABASE_URL=postgresql:///ghost_warehouse python scripts/load_locations.py
 ```
 
-**Status:** Location master data has been committed, but no PostgreSQL deployment or physical product-to-location slotting has been executed. Storage capacities and weights are hypothetical, not real rack certifications.
+Some tests and reporting routes require a correctly initialized database. A complete clean-room setup covering all analytical dependencies has not yet been verified. The [historical foundation instructions](https://github.com/vmtl/ghost-warehouse/blob/8d0f2c2c0cb3e9a03a10a37654b6891fe2d2d288/README.md) preserve original schema, seeding and loader commands; they are not a complete deployment guide. Run experiments only in isolated non-production databases.
 
-## Phase 4 — synthetic opening inventory
+## Current scope and limitations
 
-- `scripts/stock_warehouse.py`: deterministic product package estimates, location compatibility checks and initial allocation.
-- `data/product_packaging.csv`: 2,500 synthetic packaged dimension estimates.
-- `data/initial_inventory.csv`: 2,500 opening receipt rows, reorder targets and extended cost.
-- `sql/005_inventory_packaging.sql`: product package fields and reorder target table.
-- `scripts/load_initial_inventory.py`: database importer for opening inventory, once PostgreSQL is configured.
+- Synthetic simulation results demonstrate methods and engineering capabilities, not real-world warehouse outcomes.
+- Forecasting is exploratory; intermittent demand, limited test dates and uncalibrated risk categories constrain interpretation.
+- Physical counts are not fabricated; inventory accuracy requires observed counts.
+- The dimensional warehouse and accelerated replay remain separately developed; full-year analytical materialization and production incremental refresh are not claimed.
+- Public application availability, data freshness and release alignment should be verified before employer distribution.
 
-**Snapshot:** 2,500 occupied addresses, 5,500 unoccupied addresses, 19,870 units, $2,958,702.02 in synthetic cost value. Slot occupancy is 31.25%, not volumetric utilization. Secure cabinet inventory is not yet allocated. These records are an illustrative opening stock position, not a simulated 24-month history.
+## Professional context
 
-To regenerate locally: `python scripts/stock_warehouse.py`.
-
-To import after prior schema/seed/product/location steps:
-
-```bash
-psql -d ghost_warehouse -v ON_ERROR_STOP=1 -f sql/005_inventory_packaging.sql
-DATABASE_URL=postgresql:///ghost_warehouse python scripts/load_initial_inventory.py
-```
-
-**Limitations:** Product package dimensions and weights are estimates. The location model uses simple unit counts; pallet positions represent one handling unit and do not yet track cases or units per pallet. Current checks validate per-record dimensional fit and unit-count limits, but not full real-world cube/stacking, actual rack load certification, or multi-SKU slotting. All opening inventory is synthetic. Database loader has not been executed against a PostgreSQL server.
+This project extends practical experience in warehouse operations, SQL, Python, automated reporting and business intelligence into an independently developed data platform. It is intended for data engineering, analytics, operations intelligence and supply chain analytics review.
