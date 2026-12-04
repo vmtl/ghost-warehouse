@@ -175,3 +175,7 @@ The static `/receiving-intelligence` route compares the two matched December rec
 ## Financial Intelligence
 
 The static `/financial-intelligence` route compares modeled shipment revenue, operating income, margins and procurement commitments in both matched experiments. Predictive-study inventory valuation, backlog value and modeled carrying cost are preserved; missing December measures remain null. Monetary calculations use integer cents. A browser-only per-shipment cost sensitivity lab changes hypothetical modeled income without writing data. Cost residual is not COGS; detailed expenses are not reconstructed. The live financial route remains separate.
+
+## Predictive Research Center
+
+The static `/predictive-research` route exposes 27 matched forward policy-evaluation days, full and final-six-day comparisons, 17 selectable operational and financial metrics, CSV export, source-linked forecasting methods and a hypothetical browser-only reorder-policy lab. No numerical model-score ranking is claimed. The 2,458 archived audit checks include inherited history; 1,242 checks relate to the 27 experiment dates across both arms. The static policy remained preferred over the full evaluation. No database access or purchasing changes.
