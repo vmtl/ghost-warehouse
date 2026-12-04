@@ -29,12 +29,12 @@ function BacklogChart({a,b,labels}:{a:Day[];b:Day[];labels:[string,string]}) {
   const y=(n:number)=>196-n/max*166;
   const line=(rows:Day[])=>rows.map((d,i)=>x(i)+','+y(d.backlog)).join(' ');
   return <figure className="gw-chart"><figcaption>Closing order backlog by operating day</figcaption><div className="legend"><span><i style={{background:'#a3b4cb'}}/>{labels[0]}</span><span><i style={{background:'#5ee0c1'}}/>{labels[1]}</span></div>
-    <svg viewBox="0 0 710 232" role="img" aria-label={'Closing backlog: '+labels[0]+' '+fmt.format(a[a.length-1].backlog)+'; '+labels[1]+' '+fmt.format(b[b.length-1].backlog)+' orders at period end.'} className="chart">
+    <div className="archive-chart-scroll" role="region" aria-label="Scrollable backlog chart" tabIndex={0}><svg viewBox="0 0 710 232" role="img" aria-label={'Closing backlog: '+labels[0]+' '+fmt.format(a[a.length-1].backlog)+'; '+labels[1]+' '+fmt.format(b[b.length-1].backlog)+' orders at period end.'} className="chart">
       {[0,.25,.5,.75,1].map(v=><g key={v}><line x1="52" x2="684" y1={y(max*v)} y2={y(max*v)} stroke="#334155" strokeDasharray="4 5"/><text x="45" y={y(max*v)+3} textAnchor="end">{fmt.format(max*v)}</text></g>)}
       <polyline points={line(a)} fill="none" stroke="#a3b4cb" strokeWidth="3" strokeLinejoin="round"/>
       <polyline points={line(b)} fill="none" stroke="#5ee0c1" strokeWidth="3" strokeLinejoin="round"/>
       {a.map((d,i)=>(i===0||i===a.length-1||i%7===0)&&<text key={d.date} x={x(i)} y="218" textAnchor="middle">{d.date.slice(5)}</text>)}
-    </svg><p className="muted">Synthetic daily records. See the source archive for the complete observations.</p></figure>;
+    </svg></div><p className="muted">Synthetic daily records. See the source archive for the complete observations.</p></figure>;
 }
 const skills=[
   {title:'SQL & relational modeling',text:'Operational schema, constraints, inventory ledger, aggregation, reporting views and reconciliation.',url:repo+'/tree/main/sql'},
@@ -92,6 +92,7 @@ export default function Portfolio(){
       .gw-portfolio .gw-flow small{display:block;color:#a8b9cc}
       .gw-portfolio .gw-source{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px}
       .gw-portfolio .gw-kicker{color:#a7b9d0;font-size:12px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase}
+      @media(max-width:520px){.gw-portfolio .gw-actions a{width:100%;text-align:center;min-height:44px}.gw-portfolio .gw-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:360px){.gw-portfolio .gw-metrics{grid-template-columns:minmax(0,1fr)}}
       .gw-portfolio .gw-footer{border-top:1px solid #334155;padding-top:18px}
     `}</style>
     <div className="gw-top"><strong>GHOST WAREHOUSE</strong><span className="gw-pill">Archived evidence · No live database required</span></div>

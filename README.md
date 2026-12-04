@@ -183,3 +183,7 @@ The static `/predictive-research` route exposes 27 matched forward policy-evalua
 ## Research Evidence Library
 
 The static `/research-library` route curates eight evidence records across operations research, inventory control, data science, engineering validation, data engineering and business intelligence. Each separates scope, findings, method, validation, decision and limitations and links pinned original artifacts or specific workflow runs. Search and category filters are browser-only. Historical audit totals overlap and must not be summed across studies.
+
+## Responsive layout acceptance
+
+The archive workspaces share module navigation with a current-page indicator. Narrow screens use contained horizontal chart/table scrolling, adaptive KPI grids and touch-sized controls. The web validation workflow starts the built Next.js application locally and runs Chromium at 1440, 768, 390 and 320 px widths across all 11 static routes. It checks document overflow, navigation, selected interactions and CSV export, and uploads viewport screenshots. Live database routes are deliberately excluded.
