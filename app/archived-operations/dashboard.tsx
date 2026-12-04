@@ -21,7 +21,7 @@ const low=Math.min(0,...a.map(d=>d[metric]),...b.map(d=>d[metric])),high=Math.ma
 const x=(i:number)=>90+650*i/Math.max(1,a.length-1),y=(v:number)=>205-170*(v-low)/(high-low);
 return <figure className={styles.figure}><figcaption>{label(metric,true)} by operating day</figcaption><div className={styles.legend}>{[left,right].map((t,i)=><span key={t}><i style={{background:colors[i]}}/>{t}</span>)}</div><svg viewBox="0 0 770 244" role="img" aria-label={'Daily '+label(metric,true)+' comparison for '+left+' and '+right}>
 {[0,.25,.5,.75,1].map(f=>{const v=low+(high-low)*f;return <g key={f}><line x1="90" x2="740" y1={y(v)} y2={y(v)} stroke="#34445a" strokeDasharray="4 5"/><text x="83" y={y(v)+4} textAnchor="end">{display(v,metric)}</text></g>})}
-{[a,b].map((rows,j)=><g key={j}><polyline points={rows.map((d,i)=>x(i)+','+y(d[metric])).join(' ')} fill="none" stroke={colors[j]} strokeWidth="3"/>{rows.map((d,i)=><circle key={d.date} cx={x(i)} cy={y(d[metric])} r="3" fill={colors[j]}><title>{d.date}: {display(d[metric],metric)}</title></circle>)}</g>)}
+{[a,b].map((rows,j)=><g key={j}><polyline points={rows.map((d,i)=>x(i)+','+y(d[metric])).join(' ')} fill="none" stroke={colors[j]} strokeWidth="3"/>{rows.map((d,i)=><circle key={d.date} cx={x(i)} cy={y(d[metric])} r="3" fill={colors[j]}><title>{d.date+': '+display(d[metric],metric)}</title></circle>)}</g>)}
 {a.map((d,i)=>(i===0||i===a.length-1||i%Math.max(1,Math.ceil(a.length/5))===0)&&<text key={d.date} x={x(i)} y="230" textAnchor="middle">{d.date.slice(5)}</text>)}</svg></figure>;
 }
 export default function ArchiveDashboard(){
