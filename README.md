@@ -179,3 +179,7 @@ The static `/financial-intelligence` route compares modeled shipment revenue, op
 ## Predictive Research Center
 
 The static `/predictive-research` route exposes 27 matched forward policy-evaluation days, full and final-six-day comparisons, 17 selectable operational and financial metrics, CSV export, source-linked forecasting methods and a hypothetical browser-only reorder-policy lab. No numerical model-score ranking is claimed. The 2,458 archived audit checks include inherited history; 1,242 checks relate to the 27 experiment dates across both arms. The static policy remained preferred over the full evaluation. No database access or purchasing changes.
+
+## Research Evidence Library
+
+The static `/research-library` route curates eight evidence records across operations research, inventory control, data science, engineering validation, data engineering and business intelligence. Each separates scope, findings, method, validation, decision and limitations and links pinned original artifacts or specific workflow runs. Search and category filters are browser-only. Historical audit totals overlap and must not be summed across studies.

@@ -7,5 +7,5 @@ export const modules=[
 {key:'predictive',label:'Predictive research',group:'Engineering & research',href:'/predictive-research',status:'Archived',description:'Forecast methods, matched policy outcomes, decision record and hypothetical policy lab.'},
 {key:'engineering',label:'Data Engineering Explorer',group:'Engineering & research',href:'/data-engineering',status:'Archived',description:'Schema, SQL, Python, ETL, lineage and quality registry.'},
 {key:'pipelines',label:'Pipeline Control Center',group:'Engineering & research',href:'/pipeline-control',status:'Archived',description:'Reconciliation, replay validation and performance measurements.'},
-{key:'research',label:'Research case studies',group:'Engineering & research',href:'/portfolio#case-studies',status:'Archived',description:'Controlled experiments, business outcomes and limitations.'},
+{key:'research',label:'Research Evidence Library',group:'Engineering & research',href:'/research-library',status:'Archived',description:'Source-pinned artifacts, research findings, validation and decision records.'},
 ] as const;
