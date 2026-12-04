@@ -1,7 +1,7 @@
 export const modules=[
 {key:'overview',label:'Command Center',group:'Workspace',href:'/command-center',status:'Archived',description:'Matched experiment overview and release navigation.'},
 {key:'operations',label:'Operations Intelligence',group:'Operations',href:'/archived-operations',status:'Archived',description:'Date filters, daily trends, comparisons and CSV exports.'},
-{key:'receiving',label:'Receiving & storage',group:'Operations',href:'/archived-operations',status:'Archived study',description:'Controlled receiving and storage optimization experiment.'},
+{key:'receiving',label:'Receiving & storage',group:'Operations',href:'/receiving-intelligence',status:'Archived',description:'Inbound flows, storage constraints, matched policy comparison and daily drill-down.'},
 {key:'inventory',label:'Inventory & ICQA',group:'Operations',href:'/inventory-intelligence',status:'Archived',description:'Cycle count work queue, variance lab, ledger integrity and inventory history.'},
 {key:'finance',label:'Financial intelligence',group:'Operations',href:'/archived-operations',status:'Archived metrics',description:'Modeled shipment revenue, operating income and procurement commitments.'},
 {key:'predictive',label:'Predictive research',group:'Engineering & research',href:'https://github.com/vmtl/ghost-warehouse/blob/main/docs/evidence/predictive-replenishment-2026-01-30.json',status:'Evidence only',description:'Matched replenishment experiment and negative findings.'},

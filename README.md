@@ -167,3 +167,7 @@ The static `/pipeline-control` route includes two 26-day receiving checkpoint hi
 ## ICQA & Inventory Intelligence
 
 The static `/inventory-intelligence` workspace preserves 25 planned cycle-count assignments and null physical observations, supports search and CSV export, and exposes archived ledger integrity and matched daily inventory/storage snapshots. A clearly separated browser-only hypothetical variance lab illustrates count classification without persisting observations. Test with `node --experimental-strip-types --test tests/inventory_intelligence.test.mjs`.
+
+## Receiving & Storage Intelligence
+
+The static `/receiving-intelligence` route compares the two matched December receiving policies, including 19 selectable flow and snapshot metrics, date filters, daily inspection, storage occupancy and CSV exports. All 26 daily demand fingerprints and 608 archived audit results per arm were checked when constructing the snapshot. Closing stock and storage measures use the last selected date; repeated deferrals are daily observations, not distinct units. No live database is accessed.
