@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {selectDays,aggregate,comparison,throughput,csvRows,metrics} from '../app/archived-operations/model.ts';
+const s=JSON.parse(readFileSync(new URL('../app/portfolio/experiment-snapshot.json',import.meta.url),'utf8'));
+const {control:a,optimized:b}=s.receiving;
+const {static:c,predictive:d}=s.replenishment;
+test('matched sorted days and finite numeric fields',()=>{for(const [x,y,n] of [[a,b,26],[c,d,27]]){assert.equal(x.length,n);assert.equal(y.length,n);for(let i=0;i<n;i++){assert.equal(x[i].date,y[i].date);assert.equal(x[i].orders,y[i].orders);if(i)assert.ok(x[i-1].date<x[i].date);for(const row of [x[i],y[i]])for(const m of metrics)assert.ok(Number.isFinite(row[m.key]));}}});
+test('reconcile published case study metrics',()=>{assert.equal(aggregate(a,'orders'),10517);assert.equal(aggregate(a,'shipped'),4983);assert.equal(aggregate(b,'shipped'),5681);assert.equal(aggregate(b,'backlog'),4836);assert.equal(aggregate(c,'orders'),6178);assert.equal(aggregate(c,'shipped'),2371);assert.equal(aggregate(d,'shipped'),2157);assert.equal(aggregate(d,'backlog'),8857);assert.equal(comparison(4983,5681).toFixed(2),'14.01');});
+test('inclusive filters and snapshot semantics',()=>{const x=selectDays(a,a[3].date,a[6].date);assert.equal(x.length,4);assert.equal(aggregate(x,'backlog'),a[6].backlog);assert.equal(aggregate(x,'orders'),a.slice(3,7).reduce((sum,row)=>sum+row.orders,0));assert.deepEqual(selectDays(a,'2026-01-01','2025-12-01'),[]);assert.equal(aggregate([],'orders'),null);assert.equal(aggregate([],'backlog'),null);assert.equal(comparison(0,1),null);assert.equal(comparison(-1,1),null);assert.equal(throughput([]),null);assert.ok(Math.abs(throughput(a)-4983/10517*100)<1e-9);});
+test('CSV exports both selected arms only',()=>{const csv=csvRows(a.slice(0,2),b.slice(0,2),'Control','Optimized');assert.equal(csv.trim().split('\r\n').length,5);assert.ok(csv.includes('"Control",2025-12-01'));assert.ok(csv.includes('"Optimized",2025-12-02'));assert.ok(!csv.includes('2025-12-03'));});

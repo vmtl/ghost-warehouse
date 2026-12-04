@@ -2,9 +2,9 @@ name: Ghost Warehouse web validation
 on:
   push:
     branches: [main]
-    paths: ['app/**', 'lib/**', 'package.json', 'package-lock.json', 'tsconfig.json', 'next-env.d.ts', '.github/workflows/web_validation.yml']
+    paths: ['app/**', 'lib/**', 'tests/archive_dashboard.test.mjs', 'package.json', 'package-lock.json', 'tsconfig.json', 'next-env.d.ts', '.github/workflows/web_validation.yml']
   pull_request:
-    paths: ['app/**', 'lib/**', 'package.json', 'package-lock.json', 'tsconfig.json', 'next-env.d.ts', '.github/workflows/web_validation.yml']
+    paths: ['app/**', 'lib/**', 'tests/archive_dashboard.test.mjs', 'package.json', 'package-lock.json', 'tsconfig.json', 'next-env.d.ts', '.github/workflows/web_validation.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,4 +18,5 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
+      - run: node --experimental-strip-types --test tests/archive_dashboard.test.mjs
       - run: npm run build

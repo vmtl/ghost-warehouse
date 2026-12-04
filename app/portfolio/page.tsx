@@ -98,7 +98,7 @@ export default function Portfolio(){
     <div className="gw-kicker">Data engineering / business intelligence / operations analytics</div>
     <h1>Warehouse operations, engineered into insight.</h1>
     <p className="gw-lead">An end-to-end portfolio platform for a fictional automotive performance-parts warehouse. Explore the operational data model, analytical engineering, controlled experiments and decisions supported by the resulting evidence.</p>
-    <div className="gw-actions"><a href="#case-studies">Explore case studies</a><a href="#engineering">Technical implementation</a><a href={repo}>GitHub repository</a></div>
+    <div className="gw-actions"><a href="/archived-operations">Launch interactive dashboard</a><a href="#case-studies">Explore case studies</a><a href="#engineering">Technical implementation</a><a href={repo}>GitHub repository</a></div>
     <p className="gw-disclaimer">Independent synthetic simulation, not affiliated with BMW. No proprietary employer data or realized company outcomes. This page uses archived evidence and does not connect to Neon.</p>
     <div className="gw-metrics">{[{label:'Product SKUs',value:'2,500'},{label:'Storage locations',value:'8,000'},{label:'Simulated employees',value:'75'},{label:'Shipped orders uplift',value:pct(shippedA,shippedB)},{label:'Dimensional records¹',value:'313,579'}].map(m=><div className="metric" key={m.label}><span>{m.label}</span><strong>{m.value}</strong></div>)}</div>
     <p className="muted">¹ Isolated December analytical development checkpoint; not the current live database size.</p>
@@ -127,7 +127,7 @@ export default function Portfolio(){
       </div>
     </section>
     <section className="gw-section"><div className="gw-kicker">04 / Technical capabilities</div><h2>Skills demonstrated</h2><div className="gw-grid">{skills.map(s=><article className="panel" key={s.title}><h3>{s.title}</h3><p>{s.text}</p><a href={s.url}>Inspect implementation</a></article>)}</div></section>
-    <section className="gw-section"><h2>Explore the operational application</h2><p>The existing warehouse dashboards use PostgreSQL and may be unavailable during database quota exhaustion. This archived portfolio remains accessible independently of those routes.</p><div className="gw-source"><a href="/operations">Operations dashboard (requires database)</a><a href={repo}>Review source repository</a></div></section>
+    <section className="gw-section"><h2>Explore the operational application</h2><p>The existing warehouse dashboards use PostgreSQL and may be unavailable during database quota exhaustion. This archived portfolio remains accessible independently of those routes.</p><div className="gw-source"><a href="/archived-operations">Archived operations dashboard (no database)</a><a href="/operations">Operations dashboard (requires database)</a><a href={repo}>Review source repository</a></div></section>
     <footer className="gw-footer">Ghost Warehouse · Independent portfolio project · Historical simulation snapshots, not live facility telemetry.</footer>
   </main>;
 }

@@ -4,7 +4,7 @@
 
 Ghost Warehouse models a fictional automotive performance-parts distribution operation, from customer demand and purchase orders to inventory, fulfillment, financial reporting and analytical decision support. It demonstrates how operational transactions can become reliable business intelligence through Python, PostgreSQL, SQL, validation and a deployed Next.js application.
 
-[Explore the employer portfolio](https://ghost-warehouse.vercel.app/) · [Operations dashboard (requires Neon)](https://ghost-warehouse.vercel.app/operations) · [Existing case studies](https://ghost-warehouse.vercel.app/case-studies) · [Repository evidence](#selected-project-results)
+[Explore the employer portfolio](https://ghost-warehouse.vercel.app/) · [Interactive archived dashboard](https://ghost-warehouse.vercel.app/archived-operations) · [Operations dashboard (requires Neon)](https://ghost-warehouse.vercel.app/operations) · [Existing case studies](https://ghost-warehouse.vercel.app/case-studies) · [Repository evidence](#selected-project-results)
 
 > Independent portfolio simulation. All business data and financial outcomes are synthetic. No affiliation with BMW; no proprietary employer data, verified vehicle fitments, actual company revenue or realized savings are represented.
 
@@ -147,3 +147,7 @@ Some tests and reporting routes require a correctly initialized database. A comp
 ## Professional context
 
 This project extends practical experience in warehouse operations, SQL, Python, automated reporting and business intelligence into an independently developed data platform. It is intended for data engineering, analytics, operations intelligence and supply chain analytics review.
+
+## Archived operations intelligence
+
+The static `/archived-operations` route uses the verified experiment snapshot. Date filters, policy comparisons, nine metrics, daily drill-down and CSV exports run in the browser without Neon. Test the analytical functions with `node --experimental-strip-types --test tests/archive_dashboard.test.mjs`. Closing backlog is a point-in-time snapshot; receiving deferrals are cumulative repeated observations; the shipment-to-demand ratio is not cohort fulfillment.
