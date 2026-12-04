@@ -4,7 +4,7 @@
 
 Ghost Warehouse models a fictional automotive performance-parts distribution operation, from customer demand and purchase orders to inventory, fulfillment, financial reporting and analytical decision support. It demonstrates how operational transactions can become reliable business intelligence through Python, PostgreSQL, SQL, validation and a deployed Next.js application.
 
-[Explore the employer portfolio](https://ghost-warehouse.vercel.app/) · [Warehouse Command Center](https://ghost-warehouse.vercel.app/command-center) · [Interactive archived dashboard](https://ghost-warehouse.vercel.app/archived-operations) · [Data Engineering Explorer](https://ghost-warehouse.vercel.app/data-engineering) · [Operations dashboard (requires Neon)](https://ghost-warehouse.vercel.app/operations) · [Existing case studies](https://ghost-warehouse.vercel.app/case-studies) · [Repository evidence](#selected-project-results)
+[Explore the employer portfolio](https://ghost-warehouse.vercel.app/) · [Warehouse Command Center](https://ghost-warehouse.vercel.app/command-center) · [Interactive archived dashboard](https://ghost-warehouse.vercel.app/archived-operations) · [Data Engineering Explorer](https://ghost-warehouse.vercel.app/data-engineering) · [Operations dashboard (requires Neon)](https://ghost-warehouse.vercel.app/operations) · [Existing case studies](https://ghost-warehouse.vercel.app/portfolio#case-studies) · [Repository evidence](#selected-project-results)
 
 > Independent portfolio simulation. All business data and financial outcomes are synthetic. No affiliation with BMW; no proprietary employer data, verified vehicle fitments, actual company revenue or realized savings are represented.
 
@@ -40,9 +40,9 @@ Both arms passed 608 reconciliation checks. The optimized strategy also produced
 
 ### 2. Dimensional warehouse and data quality
 
-The isolated dimensional warehouse development checkpoint included approximately 313,579 records across 16 model tables, six core dimensions and seven core fact tables. It implements historical inventory snapshots, SCD Type 1 and Type 2 handling, ETL watermarks, lineage and 26 data quality rules.
+The selected source catalog documents six core dimensions, seven core fact tables and supporting historical snapshot and metadata tables. It implements historical inventory snapshots, SCD Type 1 and Type 2 handling, ETL watermarks, lineage and 26 data quality rules.
 
-Initial loads and no-change incremental refreshes were verified; new-date incremental ETL, automated production refresh and full-year materialization remain unverified or incomplete. This is a separately developed analytical model, not a claim that every public dashboard uses it.
+The archived explorer validates the selected schema catalog and a portable SQL example. Live initial loads, incremental refresh behavior and full-year materialization are outside the current release acceptance scope. This is a separately developed analytical model, not a claim that every public dashboard uses it.
 
 [Dimensional schema](https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql) · [ETL SQL](https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/026_dimensional_load.sql) · [Validation SQL](https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/027_dimensional_validation.sql)
 
@@ -70,7 +70,7 @@ The deterministic replay experiment matched twelve normalized business fingerpri
 
 ### 5. Inventory control and financial analytics
 
-Inventory auditing separates system quantities from independently observed physical counts. An isolated ICQA integration produced 25 planned cycle count assignments; no physical inventory accuracy improvement is claimed. The optimized December simulation produced $7.03M in modeled revenue, $2.42M gross profit and approximately 34.44% gross margin. These are synthetic results, not realized company performance.
+Inventory auditing separates system quantities from independently observed physical counts. An isolated ICQA integration produced 25 planned cycle count assignments; no physical inventory accuracy improvement is claimed. The optimized December simulation produced $7.03M in modeled shipment revenue, $1.79M in modeled operating income and approximately 25.45% modeled operating margin. The selected daily archive does not preserve COGS or individual expense components. These are synthetic results, not realized company performance.
 
 [ICQA integration evidence](docs/evidence/icqa-integration-2025-12-01.json) · [Financial model](docs/financial-model.md)
 
@@ -119,7 +119,7 @@ The existing application includes inventory, fulfillment, procurement, workforce
 
 ## Run and review locally
 
-Use Node.js 22 and an initialized non-production PostgreSQL database. Configure the database connection as an environment variable; never commit credentials.
+Use Node.js 22. The archived portfolio, Command Center and analytical workspaces build and run without a database connection. Only the separate live database-backed routes require an initialized non-production PostgreSQL database and appropriate environment variables; never commit credentials.
 
 ```bash
 npm install
@@ -187,3 +187,7 @@ The static `/research-library` route curates eight evidence records across opera
 ## Responsive layout acceptance
 
 The archive workspaces share module navigation with a current-page indicator. Narrow screens use contained horizontal chart/table scrolling, adaptive KPI grids and touch-sized controls. The web validation workflow starts the built Next.js application locally and runs Chromium at 1440, 768, 390 and 320 px widths across all 11 static routes. It checks document overflow, navigation, selected interactions and CSV export, and uploads viewport screenshots. Live database routes are deliberately excluded.
+
+## Release evidence audit
+
+At development checkpoint `82c9c45`, 954 selected numerical fields across 106 scenario-day records were compared to the original pinned receiving and replenishment archives; all matched. The audit confirmed the existence of 28 distinct pinned file references in the combined library, schema, engineering and portfolio evidence and successful completion of eight referenced historical workflow runs. Workflow conclusions do not independently re-execute the historical experiments. Cross-workspace consistency is checked automatically in `tests/evidence_integrity.test.mjs`. Historical data remains synthetic and frozen. The Chromium viewport review passed all 44 route/width checks; interaction acceptance is separate. No live database access was used.

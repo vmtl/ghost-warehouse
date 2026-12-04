@@ -48,6 +48,14 @@
       {
         "label": "Original experimental design (pre-run)",
         "url": "https://github.com/vmtl/ghost-warehouse/blob/db80ab2f6de751e54c69c2ce5b9891a76ec47e24/docs/predictive_replenishment_experiment.md"
+      },
+      {
+        "label": "Static policy final run",
+        "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/47131912849"
+      },
+      {
+        "label": "Predictive policy final run",
+        "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/47131933908"
       }
     ]
   },
@@ -98,7 +106,7 @@
         "url": "https://github.com/vmtl/ghost-warehouse/blob/c71455c2df45e190fbed78e93eb5fa2263a4c117/docs/evidence/deterministic-replay-2025-12-01.json"
       },
       {
-        "label": "Workflow run",
+        "label": "Associated CI test run",
         "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/46999401854"
       },
       {
@@ -128,7 +136,7 @@
         "url": "https://github.com/vmtl/ghost-warehouse/blob/1220fc86e5aeeedde4b06929180768be730f3b3c/sql/024_annual_order_line_index.sql"
       },
       {
-        "label": "Benchmark workflow run",
+        "label": "Associated CI test run",
         "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/47006790806"
       }
     ]
