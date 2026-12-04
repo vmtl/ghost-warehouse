@@ -159,3 +159,7 @@ The static `/data-engineering` route documents selected source DDL, foreign-key 
 ## Warehouse Command Center
 
 The static `/command-center` route is the unified archive workspace. It uses matched experiment data for its overview and links to available modules or explicitly labeled research evidence. The live dashboard remains separate. During consolidated release development, Vercel automatic builds are disabled only on the portfolio/data-engineering-explorer branch; remove that rule before preview verification.
+
+## Pipeline Control Center
+
+The static `/pipeline-control` route includes two 26-day receiving checkpoint histories (608 checks per arm), one-day deterministic fingerprint comparison, measured SQL component benchmark, separate accelerated-only integration validation, filtered quality rule registry and source-derived recovery guidance. All evidence is archived; no live database or scheduler is accessed. The indexed component benchmark is not an end-to-end replay speedup claim.
