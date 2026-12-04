@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import WorkspaceNav from '../workspace-nav';
 import snapshot from '../portfolio/experiment-snapshot.json';
 import {aggregate,comparison,throughput,csvRows,selectDays,metrics} from './model';
 import type {Day,Metric} from './model';
@@ -33,8 +34,8 @@ const selected=a.find(d=>d.date===chosen)??a[a.length-1],peer=b.find(d=>d.date==
 function changeScenario(key:Scenario){const n=scenarios[key];setScenario(key);setFrom(n.a[0].date);setTo(n.a[n.a.length-1].date);setChosen('');}
 function preset(n:number){setFrom(s.a[Math.max(0,s.a.length-n)].date);setTo(last);setChosen('');}
 function download(){const url=URL.createObjectURL(new Blob([csvRows(a,b,s.left,s.right)],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='ghost-warehouse-'+scenario+'-'+from+'-'+to+'.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-return <main className={styles.dashboard}>
-<div className={styles.top}><a href="/">← Portfolio home</a><span>ARCHIVED / NO DATABASE CONNECTION</span></div>
+return <main className={styles.dashboard}><WorkspaceNav active="operations"/>
+<div className={styles.top}><a href="/">Portfolio home</a><span>ARCHIVED / NO DATABASE CONNECTION</span></div>
 <div className={styles.hero}><div className={styles.kicker}>GHOST WAREHOUSE · OPERATIONS INTELLIGENCE</div><h1>Historical operations dashboard</h1><p>Explore original simulated operating days, compare policies, inspect daily records and export evidence. Calculations run locally in the browser from archived JSON.</p></div>
 <section className={styles.panel} aria-label="Dashboard filters"><div className={styles.filters}>
 <label>Experiment<select value={scenario} onChange={e=>changeScenario(e.target.value as Scenario)}><option value="receiving">Receiving and storage · Dec 2025</option><option value="replenishment">Replenishment · Dec 2025–Jan 2026</option></select></label>
