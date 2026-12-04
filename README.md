@@ -171,3 +171,7 @@ The static `/inventory-intelligence` workspace preserves 25 planned cycle-count 
 ## Receiving & Storage Intelligence
 
 The static `/receiving-intelligence` route compares the two matched December receiving policies, including 19 selectable flow and snapshot metrics, date filters, daily inspection, storage occupancy and CSV exports. All 26 daily demand fingerprints and 608 archived audit results per arm were checked when constructing the snapshot. Closing stock and storage measures use the last selected date; repeated deferrals are daily observations, not distinct units. No live database is accessed.
+
+## Financial Intelligence
+
+The static `/financial-intelligence` route compares modeled shipment revenue, operating income, margins and procurement commitments in both matched experiments. Predictive-study inventory valuation, backlog value and modeled carrying cost are preserved; missing December measures remain null. Monetary calculations use integer cents. A browser-only per-shipment cost sensitivity lab changes hypothetical modeled income without writing data. Cost residual is not COGS; detailed expenses are not reconstructed. The live financial route remains separate.
