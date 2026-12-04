@@ -163,3 +163,7 @@ The static `/command-center` route is the unified archive workspace. It uses mat
 ## Pipeline Control Center
 
 The static `/pipeline-control` route includes two 26-day receiving checkpoint histories (608 checks per arm), one-day deterministic fingerprint comparison, measured SQL component benchmark, separate accelerated-only integration validation, filtered quality rule registry and source-derived recovery guidance. All evidence is archived; no live database or scheduler is accessed. The indexed component benchmark is not an end-to-end replay speedup claim.
+
+## ICQA & Inventory Intelligence
+
+The static `/inventory-intelligence` workspace preserves 25 planned cycle-count assignments and null physical observations, supports search and CSV export, and exposes archived ledger integrity and matched daily inventory/storage snapshots. A clearly separated browser-only hypothetical variance lab illustrates count classification without persisting observations. Test with `node --experimental-strip-types --test tests/inventory_intelligence.test.mjs`.
