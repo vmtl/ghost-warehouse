@@ -4,3 +4,5 @@
 
 /* Archive-specific chart scrolling; do not hide document overflow. */
 .archive-chart-scroll{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain}.archive-chart-scroll:focus-visible{outline:2px solid #84b7ff;outline-offset:2px}.archive-chart-scroll svg{display:block}@media(max-width:700px){.archive-chart-scroll svg{min-width:520px}}
+/* Keep the archive masthead dominant; preserve one semantic page h1. */
+body:has([data-archive-masthead]) main h1{font-size:clamp(24px,4.4vw,44px);line-height:1.15;letter-spacing:-.025em}html:has([data-archive-masthead]){scroll-padding-top:66px}body:has([data-archive-masthead]) main{min-width:0}

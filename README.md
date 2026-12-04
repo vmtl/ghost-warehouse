@@ -191,3 +191,7 @@ The archive workspaces share module navigation with a current-page indicator. Na
 ## Release evidence audit
 
 At development checkpoint `82c9c45`, 954 selected numerical fields across 106 scenario-day records were compared to the original pinned receiving and replenishment archives; all matched. The audit confirmed the existence of 28 distinct pinned file references in the combined library, schema, engineering and portfolio evidence and successful completion of eight referenced historical workflow runs. Workflow conclusions do not independently re-execute the historical experiments. Cross-workspace consistency is checked automatically in `tests/evidence_integrity.test.mjs`. Historical data remains synthetic and frozen. The Chromium viewport review passed all 44 route/width checks; interaction acceptance is separate. No live database access was used.
+
+## Archive brand masthead
+
+All eleven archived routes share a centered, oversized Ghost Warehouse wordmark. During the first 120 pixels of scrolling it shrinks into a fixed upper-left masthead; scrolling back restores the centered brand. The page-specific semantic h1 remains intact. The reduced-motion preference switches between the two positions without interpolation. Live database routes are unchanged. Browser acceptance checks wordmark size hierarchy, centering, compact alignment and restoration at desktop and phone widths.

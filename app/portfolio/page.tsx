@@ -68,8 +68,8 @@ export default function Portfolio(){
   return <main className="gw-portfolio">
     <style>{`
       .gw-portfolio{max-width:1180px;padding:36px clamp(18px,4vw,48px);color:#e8edf5}
-      .gw-portfolio .gw-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:40px}
-      .gw-portfolio .gw-top strong{letter-spacing:.14em;font-size:13px;color:#a4c7ff}
+      .gw-portfolio .gw-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:24px}
+      
       .gw-portfolio .gw-pill{border:1px solid #355369;border-radius:30px;padding:6px 12px;color:#95e6d1;font-size:12px}
       .gw-portfolio h1{font-size:clamp(34px,5vw,58px);line-height:1.12;max-width:18ch;margin:12px 0 20px}
       .gw-portfolio .gw-lead{font-size:clamp(16px,2vw,20px);max-width:72ch;color:#bbc9dc}
@@ -95,7 +95,7 @@ export default function Portfolio(){
       @media(max-width:520px){.gw-portfolio .gw-actions a{width:100%;text-align:center;min-height:44px}.gw-portfolio .gw-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:360px){.gw-portfolio .gw-metrics{grid-template-columns:minmax(0,1fr)}}
       .gw-portfolio .gw-footer{border-top:1px solid #334155;padding-top:18px}
     `}</style>
-    <div className="gw-top"><strong>GHOST WAREHOUSE</strong><span className="gw-pill">Archived evidence · No live database required</span></div>
+    <div className="gw-top"><span className="gw-pill">Archived evidence · No live database required</span></div>
     <div className="gw-kicker">Data engineering / business intelligence / operations analytics</div>
     <h1>Warehouse operations, engineered into insight.</h1>
     <p className="gw-lead">An end-to-end portfolio platform for a fictional automotive performance-parts warehouse. Explore the operational data model, analytical engineering, controlled experiments and decisions supported by the resulting evidence.</p>
