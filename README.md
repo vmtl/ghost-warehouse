@@ -4,7 +4,7 @@
 
 Ghost Warehouse models a fictional automotive performance-parts distribution operation, from customer demand and purchase orders to inventory, fulfillment, financial reporting and analytical decision support. It demonstrates how operational transactions can become reliable business intelligence through Python, PostgreSQL, SQL, validation and a deployed Next.js application.
 
-[Explore the employer portfolio](https://ghost-warehouse.vercel.app/) · [Interactive archived dashboard](https://ghost-warehouse.vercel.app/archived-operations) · [Data Engineering Explorer](https://ghost-warehouse.vercel.app/data-engineering) · [Operations dashboard (requires Neon)](https://ghost-warehouse.vercel.app/operations) · [Existing case studies](https://ghost-warehouse.vercel.app/case-studies) · [Repository evidence](#selected-project-results)
+[Explore the employer portfolio](https://ghost-warehouse.vercel.app/) · [Warehouse Command Center](https://ghost-warehouse.vercel.app/command-center) · [Interactive archived dashboard](https://ghost-warehouse.vercel.app/archived-operations) · [Data Engineering Explorer](https://ghost-warehouse.vercel.app/data-engineering) · [Operations dashboard (requires Neon)](https://ghost-warehouse.vercel.app/operations) · [Existing case studies](https://ghost-warehouse.vercel.app/case-studies) · [Repository evidence](#selected-project-results)
 
 > Independent portfolio simulation. All business data and financial outcomes are synthetic. No affiliation with BMW; no proprietary employer data, verified vehicle fitments, actual company revenue or realized savings are represented.
 
@@ -155,3 +155,7 @@ The static `/archived-operations` route uses the verified experiment snapshot. D
 ## Data Engineering Explorer
 
 The static `/data-engineering` route documents selected source DDL, foreign-key relationships, lineage, quality rules and source-pinned code examples. Its portable archive SQL demonstration is independently executed in SQLite by `tests/test_engineering_explorer.py`; this is not a live PostgreSQL query or a production schema inventory.
+
+## Warehouse Command Center
+
+The static `/command-center` route is the unified archive workspace. It uses matched experiment data for its overview and links to available modules or explicitly labeled research evidence. The live dashboard remains separate. During consolidated release development, Vercel automatic builds are disabled only on the portfolio/data-engineering-explorer branch; remove that rule before preview verification.
