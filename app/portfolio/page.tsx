@@ -127,7 +127,7 @@ export default function Portfolio(){
       </div>
     </section>
     <section className="gw-section"><div className="gw-kicker">04 / Technical capabilities</div><h2>Skills demonstrated</h2><div className="gw-grid">{skills.map(s=><article className="panel" key={s.title}><h3>{s.title}</h3><p>{s.text}</p><a href={s.url}>Inspect implementation</a></article>)}</div></section>
-    <section className="gw-section"><h2>Explore the operational application</h2><p>The existing warehouse dashboards use PostgreSQL and may be unavailable during database quota exhaustion. This archived portfolio remains accessible independently of those routes.</p><div className="gw-source"><a href="/">Operations dashboard (requires database)</a><a href={repo}>Review source repository</a></div></section>
+    <section className="gw-section"><h2>Explore the operational application</h2><p>The existing warehouse dashboards use PostgreSQL and may be unavailable during database quota exhaustion. This archived portfolio remains accessible independently of those routes.</p><div className="gw-source"><a href="/operations">Operations dashboard (requires database)</a><a href={repo}>Review source repository</a></div></section>
     <footer className="gw-footer">Ghost Warehouse · Independent portfolio project · Historical simulation snapshots, not live facility telemetry.</footer>
   </main>;
 }

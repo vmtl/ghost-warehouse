@@ -1,4 +1,3 @@
-import { Dashboard } from './ui';
-export const dynamic='force-dynamic';
-export const runtime='nodejs';
-export default function Page(){return <Dashboard section="overview"/>;}
+import Portfolio from './portfolio/page';
+export const dynamic = 'force-static';
+export default Portfolio;

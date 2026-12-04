@@ -4,7 +4,7 @@
 
 Ghost Warehouse models a fictional automotive performance-parts distribution operation, from customer demand and purchase orders to inventory, fulfillment, financial reporting and analytical decision support. It demonstrates how operational transactions can become reliable business intelligence through Python, PostgreSQL, SQL, validation and a deployed Next.js application.
 
-[Explore the application](https://ghost-warehouse.vercel.app/) · [Operations dashboard](https://ghost-warehouse.vercel.app/) · [Existing case studies](https://ghost-warehouse.vercel.app/case-studies) · [Repository evidence](#selected-project-results)
+[Explore the employer portfolio](https://ghost-warehouse.vercel.app/) · [Operations dashboard (requires Neon)](https://ghost-warehouse.vercel.app/operations) · [Existing case studies](https://ghost-warehouse.vercel.app/case-studies) · [Repository evidence](#selected-project-results)
 
 > Independent portfolio simulation. All business data and financial outcomes are synthetic. No affiliation with BMW; no proprietary employer data, verified vehicle fitments, actual company revenue or realized savings are represented.
 
@@ -142,7 +142,7 @@ Some tests and reporting routes require a correctly initialized database. A comp
 - Forecasting is exploratory; intermittent demand, limited test dates and uncalibrated risk categories constrain interpretation.
 - Physical counts are not fabricated; inventory accuracy requires observed counts.
 - The dimensional warehouse and accelerated replay remain separately developed; full-year analytical materialization and production incremental refresh are not claimed.
-- Public application availability, data freshness and release alignment should be verified before employer distribution.
+- The employer-facing homepage renders archived evidence without a live PostgreSQL connection. The operational dashboard at /operations and related database-backed routes require Neon availability.
 
 ## Professional context
 
