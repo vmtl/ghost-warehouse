@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {summarize,speedRatio,checkpointCsv} from '../app/pipeline-control/model.ts';
+const e=JSON.parse(readFileSync(new URL('../app/pipeline-control/pipeline-evidence.json',import.meta.url),'utf8'));
+test('both receiving arms reconcile all daily and global checks',()=>{for(const a of e.receiving.arms){const s=summarize(a);assert.deepEqual(s,{days:26,expectedDays:26,through:'2025-12-30',checks:608,passed:608,nonPassing:0,contiguous:true,complete:true});assert.equal(checkpointCsv(a).trim().split('\n').length,27);assert.equal(summarize({...a,rows:a.rows.slice(1)}).complete,false);assert.equal(summarize({...a,rows:a.rows.map((r,i)=>i? r:{...r,passed:22,failed:1})}).complete,false);}});
+test('normalized fingerprints agree independently',()=>{assert.equal(e.reproducibility.fingerprints.length,12);for(const f of e.reproducibility.fingerprints){assert.equal(f.rowsA,f.rowsB);assert.equal(f.digestA,f.digestB);}assert.equal(e.reproducibility.fingerprints.reduce((s,f)=>s+f.rowsA,0),10045);});
+test('reported benchmark medians reproduce from samples',()=>{const median=a=>{const s=[...a].sort((a,b)=>a-b);return s[Math.floor(s.length/2)];};for(const r of e.benchmark.rows){assert.equal(median(r.name==='repeated'?r.originalSamples:r.originalSamples.slice(1)),r.original);assert.equal(median(r.name==='repeated'?r.indexedSamples:r.indexedSamples.slice(1)),r.indexed);assert.ok(speedRatio(r.original,r.indexed)>1);}assert.equal(e.benchmark.equivalence.except_all_bidirectional_differences,0);assert.equal(speedRatio(1,0),null);});
+test('accelerated integration remains separate from comparison',()=>{assert.equal(e.accelerated.operational+e.accelerated.financial,e.accelerated.checks);assert.equal(e.accelerated.failed,0);assert.equal(e.accelerated.timings.length,4);assert.match(e.accelerated.limitations,/Single-arm/);});

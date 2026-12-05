@@ -1,0 +1,2 @@
+export type Entry={id:string;category:string;title:string;scope:string;finding:string;method:string;validation:string;decision:string;limitation:string;route:string;sources:{label:string;url:string}[]};
+export function filter(entries:Entry[],category:string,query:string){const q=query.trim().toLowerCase();return entries.filter(e=>(category==='All'||e.category===category)&&(!q||[e.title,e.category,e.scope,e.finding,e.method,e.validation,e.decision,e.limitation].join(' ').toLowerCase().includes(q)));}

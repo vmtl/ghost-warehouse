@@ -1,0 +1,234 @@
+[
+  {
+    "id": "receiving",
+    "category": "Operations research",
+    "title": "Receiving optimization",
+    "scope": "Dec 1–30, 2025 · 26 matched operating days",
+    "finding": "Optimized placement and receiving priority increased receipts from 17,406 to 22,501 and shipments from 4,983 to 5,681; closing backlog fell from 5,534 to 4,836.",
+    "method": "Matched opening inventory, demand fingerprints and operating calendar; fixed orientation and chronological priority versus combined orientation-aware placement and demand priority.",
+    "validation": "608 passing reconciliation checks per arm; 26 matching daily demand fingerprints.",
+    "decision": "Prefer the combined optimized policy within this simulated study.",
+    "limitation": "The two policy changes were not isolated; receiving deferrals may repeat and physical labor throughput was not measured.",
+    "route": "/receiving-intelligence",
+    "sources": [
+      {
+        "label": "Frozen original archive",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/data/portfolio/receiving-experiment.json"
+      },
+      {
+        "label": "Workflow run 1",
+        "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/47006504949"
+      },
+      {
+        "label": "Workflow run 2",
+        "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/46986937315"
+      }
+    ]
+  },
+  {
+    "id": "predictive",
+    "category": "Data science",
+    "title": "Predictive replenishment",
+    "scope": "Dec 31, 2025–Jan 30, 2026 · 27 matched operating days",
+    "finding": "Static shipped 2,371 orders versus predictive 2,157; commitments $6.37M versus $11.07M. Final six days favored predictive on shipments and modeled income.",
+    "method": "Controlled forward policy comparison from the same optimized December checkpoint; 14-day demand history, lead-time safety stock and different order-up-to rules.",
+    "validation": "27 matching demand fingerprints; 1,242 experiment-date checks across arms; 2,458 total checks including inherited history and global checks.",
+    "decision": "Retain static policy on full-period results; investigate late performance separately.",
+    "limitation": "One synthetic scenario; late improvement does not establish stabilization or causation. No per-model forecast accuracy leaderboard is archived.",
+    "route": "/predictive-research",
+    "sources": [
+      {
+        "label": "Original final archive",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/f8340521c8e24ac7c87f672d4bec1e87fa37425b/docs/evidence/predictive-replenishment-2026-01-30.json"
+      },
+      {
+        "label": "Python purchasing policy",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/db80ab2f6de751e54c69c2ce5b9891a76ec47e24/scripts/replenishment.py"
+      },
+      {
+        "label": "Original experimental design (pre-run)",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/db80ab2f6de751e54c69c2ce5b9891a76ec47e24/docs/predictive_replenishment_experiment.md"
+      },
+      {
+        "label": "Static policy final run",
+        "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/47131912849"
+      },
+      {
+        "label": "Predictive policy final run",
+        "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/47131933908"
+      }
+    ]
+  },
+  {
+    "id": "icqa",
+    "category": "Inventory control",
+    "title": "ICQA integration",
+    "scope": "Dec 1, 2025 · one synthetic operating day",
+    "finding": "25 planned assignments, 124 system units, zero observed physical counts; count accuracy remains unavailable.",
+    "method": "Deterministic count planning, generated variance and status constraints; investigation workflow separate from ledger adjustments.",
+    "validation": "9 integrity checks passed; 2 carry-forward checks not evaluated; no failures reported.",
+    "decision": "Preserve missing observations as null; use explicit discrepancy workflows.",
+    "limitation": "One-day integration evidence is not a physical count or accuracy improvement.",
+    "route": "/inventory-intelligence",
+    "sources": [
+      {
+        "label": "ICQA original archive",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/f8340521c8e24ac7c87f672d4bec1e87fa37425b/docs/evidence/icqa-integration-2025-12-01.json"
+      },
+      {
+        "label": "Integration workflow run",
+        "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/46978932502"
+      },
+      {
+        "label": "Cycle-count schema",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/011_icqa_cycle_counts.sql"
+      },
+      {
+        "label": "Reporting definitions",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/012_icqa_dashboard.sql"
+      }
+    ]
+  },
+  {
+    "id": "replay",
+    "category": "Engineering validation",
+    "title": "Deterministic replay",
+    "scope": "Dec 1, 2025 · one operating day",
+    "finding": "12 of 12 normalized business entities matched; 10,045 records per branch; zero mismatches.",
+    "method": "Normalized business-row multiset MD5, retaining duplicate rows, excluding unstable surrogate IDs and completion timestamps as defined in SQL",
+    "validation": "Independent comparison across two archived branches; 94 tests in associated CI run.",
+    "decision": "Use deterministic fingerprints as reproducibility evidence.",
+    "limitation": "Inbound receipt count was zero in both runs; receipt behavior was not exercised. ICQA data is outside the normalized comparison scope. This archive preserves validation evidence, not full row contents or a restorable database. Matching MD5 fingerprints provide reproducibility evidence, not cryptographic proof of equality.",
+    "route": "/pipeline-control",
+    "sources": [
+      {
+        "label": "Original reproducibility archive",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/c71455c2df45e190fbed78e93eb5fa2263a4c117/docs/evidence/deterministic-replay-2025-12-01.json"
+      },
+      {
+        "label": "Associated CI test run",
+        "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/46999401854"
+      },
+      {
+        "label": "Fingerprint SQL",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/db80ab2f6de751e54c69c2ce5b9891a76ec47e24/sql/replay_business_fingerprints.sql"
+      }
+    ]
+  },
+  {
+    "id": "sql-performance",
+    "category": "Engineering validation",
+    "title": "Indexed SQL component benchmark",
+    "scope": "Dec 30, 2025 checkpoint · 17,135 pending lines",
+    "finding": "Median batch query 376.907 ms original versus 3.589 ms indexed; repeated lookup 5,389.736 ms versus 13.265 ms.",
+    "method": "Read-only EXPLAIN ANALYZE comparisons, covering index; matching ordered query results.",
+    "validation": "17,135 rows per query result; zero bidirectional EXCEPT ALL differences.",
+    "decision": "Use the measured component evidence to justify index optimization.",
+    "limitation": "Server execution time only; separate database branches. Not an end-to-end replay speedup.",
+    "route": "/pipeline-control",
+    "sources": [
+      {
+        "label": "Original benchmark archive",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/c71455c2df45e190fbed78e93eb5fa2263a4c117/docs/evidence/annual-order-line-performance-2025-12-30.json"
+      },
+      {
+        "label": "Covering index SQL",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/1220fc86e5aeeedde4b06929180768be730f3b3c/sql/024_annual_order_line_index.sql"
+      },
+      {
+        "label": "Associated CI test run",
+        "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/47006790806"
+      }
+    ]
+  },
+  {
+    "id": "accelerated",
+    "category": "Engineering validation",
+    "title": "Accelerated replay integration",
+    "scope": "Dec 31, 2025–Jan 3, 2026 · four measured days",
+    "finding": "700 passing reconciliation checks, zero failures, 163 historical automated tests, 12 live fingerprints verified.",
+    "method": "Bounded replay batches, isolated target, reconciliation and operational/financial audit coverage.",
+    "validation": "Accelerated-only approval; 400 operational and 300 financial checks in archive.",
+    "decision": "Archive accelerated integration as a distinct validation result.",
+    "limitation": "Single-arm integration validation; no controlled end-to-end speedup or independent replay equivalence measurement. Full annual materialization is not verified by this evidence.",
+    "route": "/pipeline-control",
+    "sources": [
+      {
+        "label": "Original approval archive",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/1220fc86e5aeeedde4b06929180768be730f3b3c/docs/evidence/annual-performance-approved.json"
+      },
+      {
+        "label": "Workflow run",
+        "url": "https://github.com/vmtl/ghost-warehouse/actions/runs/47186061906"
+      },
+      {
+        "label": "Python annual orchestration",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/1220fc86e5aeeedde4b06929180768be730f3b3c/scripts/annual_replay.py"
+      }
+    ]
+  },
+  {
+    "id": "dimensional",
+    "category": "Data engineering",
+    "title": "Dimensional warehouse and ETL",
+    "scope": "Selected source schema and archived analytical demonstration",
+    "finding": "41 selected table definitions, 10 lineage mappings, 26 quality rules and six code walkthroughs.",
+    "method": "Relational ledger, dimensional facts and dimensions, incremental watermarks, SCD history, validation and lineage registry.",
+    "validation": "Archived SQL demonstration independently executed in SQLite; source-derived catalog tests.",
+    "decision": "Expose the design and validation evidence separately from live production ETL.",
+    "limitation": "Selected catalog is not a live schema inventory. Production ETL and new-date incremental refresh are not established by the archive.",
+    "route": "/data-engineering",
+    "sources": [
+      {
+        "label": "Dimensional schema",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql"
+      },
+      {
+        "label": "Quality registry",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/034_data_quality.sql"
+      },
+      {
+        "label": "Lineage registry",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/031_etl_metadata.sql"
+      },
+      {
+        "label": "Incremental ETL",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/033_incremental_etl.sql"
+      },
+      {
+        "label": "SQLite verification test",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/f8340521c8e24ac7c87f672d4bec1e87fa37425b/tests/test_engineering_explorer.py"
+      }
+    ]
+  },
+  {
+    "id": "financial",
+    "category": "Business intelligence",
+    "title": "Modeled financial outcomes",
+    "scope": "December receiving and December–January replenishment studies",
+    "finding": "Optimized December modeled revenue $7,028,809.22 versus $5,952,779.57; modeled operating income $1,788,901.36 versus $1,430,357.72.",
+    "method": "Shipment-date recognition proxy, operating income and procurement commitments from preserved daily evidence; monetary aggregation in cents.",
+    "validation": "Matched dates and archived source totals; cost sensitivity calculator does not mutate archive.",
+    "decision": "Evaluate operational policy against modeled financial outcomes.",
+    "limitation": "Modeled figures are not accounting profit or cash receipts. Detailed expense components are unavailable in selected daily archives; commitments are not expenses.",
+    "route": "/financial-intelligence",
+    "sources": [
+      {
+        "label": "Financial model assumptions",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/f8340521c8e24ac7c87f672d4bec1e87fa37425b/docs/financial-model.md"
+      },
+      {
+        "label": "Revenue and COGS SQL",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/f8340521c8e24ac7c87f672d4bec1e87fa37425b/sql/financial_sales_daily.sql"
+      },
+      {
+        "label": "Cost and P&L SQL",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/f8340521c8e24ac7c87f672d4bec1e87fa37425b/sql/financial_cost_models.sql"
+      },
+      {
+        "label": "Original receiving archive",
+        "url": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/data/portfolio/receiving-experiment.json"
+      }
+    ]
+  }
+]

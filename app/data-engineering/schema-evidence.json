@@ -1,0 +1,552 @@
+[
+  {
+    "name": "ghost.facilities",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+    "ddl": "CREATE TABLE ghost.facilities (facility_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, code text NOT NULL UNIQUE, name text NOT NULL, square_feet integer NOT NULL CHECK(square_feet>0));",
+    "links": []
+  },
+  {
+    "name": "ghost.zones",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+    "ddl": "CREATE TABLE ghost.zones (zone_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, facility_id bigint NOT NULL REFERENCES ghost.facilities, code text NOT NULL, name text NOT NULL, zone_type text NOT NULL CHECK(zone_type IN ('STORAGE','RECEIVING','QUALITY','PACKING','SHIPPING')), UNIQUE(facility_id,code));",
+    "links": [
+      {
+        "columns": "facility_id",
+        "target": "ghost.facilities",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "ghost.locations",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+    "ddl": "CREATE TABLE ghost.locations (location_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, zone_id bigint NOT NULL REFERENCES ghost.zones, location_code text NOT NULL UNIQUE, aisle text, bay text, level_no integer, position_no integer, capacity_units integer CHECK(capacity_units>0), max_weight_kg numeric(12,2) CHECK(max_weight_kg>0), active boolean NOT NULL DEFAULT true);",
+    "links": [
+      {
+        "columns": "zone_id",
+        "target": "ghost.zones",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "ghost.brands",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+    "ddl": "CREATE TABLE ghost.brands (brand_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, name text NOT NULL UNIQUE, brand_type text NOT NULL CHECK(brand_type IN ('GENUINE','AFTERMARKET','SIMULATED')));",
+    "links": []
+  },
+  {
+    "name": "ghost.categories",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+    "ddl": "CREATE TABLE ghost.categories (category_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, name text NOT NULL UNIQUE);",
+    "links": []
+  },
+  {
+    "name": "ghost.products",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+    "ddl": "CREATE TABLE ghost.products (product_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, sku text NOT NULL UNIQUE, product_name text NOT NULL, category_id bigint NOT NULL REFERENCES ghost.categories, brand_id bigint NOT NULL REFERENCES ghost.brands, unit_cost numeric(12,2) NOT NULL CHECK(unit_cost>=0), retail_price numeric(12,2) NOT NULL CHECK(retail_price>=0), weight_kg numeric(10,3) CHECK(weight_kg>0), active boolean NOT NULL DEFAULT true, simulated boolean NOT NULL DEFAULT true);",
+    "links": [
+      {
+        "columns": "category_id",
+        "target": "ghost.categories",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "brand_id",
+        "target": "ghost.brands",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "ghost.vehicle_platforms",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+    "ddl": "CREATE TABLE ghost.vehicle_platforms (platform_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, chassis_code text NOT NULL UNIQUE, model_name text NOT NULL, generation text);",
+    "links": []
+  },
+  {
+    "name": "ghost.product_fitments",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+    "ddl": "CREATE TABLE ghost.product_fitments (product_id bigint NOT NULL REFERENCES ghost.products, platform_id bigint NOT NULL REFERENCES ghost.vehicle_platforms, fitment_note text, PRIMARY KEY(product_id,platform_id));",
+    "links": [
+      {
+        "columns": "product_id",
+        "target": "ghost.products",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "platform_id",
+        "target": "ghost.vehicle_platforms",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "ghost.suppliers",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+    "ddl": "CREATE TABLE ghost.suppliers (supplier_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, supplier_code text NOT NULL UNIQUE, supplier_name text NOT NULL, lead_time_days integer NOT NULL CHECK(lead_time_days>=0));",
+    "links": []
+  },
+  {
+    "name": "ghost.product_suppliers",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+    "ddl": "CREATE TABLE ghost.product_suppliers (product_id bigint NOT NULL REFERENCES ghost.products, supplier_id bigint NOT NULL REFERENCES ghost.suppliers, preferred boolean NOT NULL DEFAULT false, PRIMARY KEY(product_id,supplier_id));",
+    "links": [
+      {
+        "columns": "product_id",
+        "target": "ghost.products",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "supplier_id",
+        "target": "ghost.suppliers",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "ghost.customers",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+    "ddl": "CREATE TABLE ghost.customers (customer_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, customer_code text NOT NULL UNIQUE, customer_type text NOT NULL CHECK(customer_type IN ('RETAIL','WHOLESALE')), company_name text);",
+    "links": []
+  },
+  {
+    "name": "ghost.orders",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+    "ddl": "CREATE TABLE ghost.orders (order_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, order_number text NOT NULL UNIQUE, customer_id bigint NOT NULL REFERENCES ghost.customers, placed_at timestamptz NOT NULL, status text NOT NULL CHECK(status IN ('NEW','ALLOCATED','PICKING','PACKED','SHIPPED','CANCELLED')));",
+    "links": [
+      {
+        "columns": "customer_id",
+        "target": "ghost.customers",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "ghost.order_lines",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+    "ddl": "CREATE TABLE ghost.order_lines (order_line_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, order_id bigint NOT NULL REFERENCES ghost.orders, product_id bigint NOT NULL REFERENCES ghost.products, quantity integer NOT NULL CHECK(quantity>0), unit_price numeric(12,2) NOT NULL CHECK(unit_price>=0));",
+    "links": [
+      {
+        "columns": "order_id",
+        "target": "ghost.orders",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "product_id",
+        "target": "ghost.products",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "ghost.inventory_movements",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+    "ddl": "CREATE TABLE ghost.inventory_movements (movement_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, product_id bigint NOT NULL REFERENCES ghost.products, from_location_id bigint REFERENCES ghost.locations, to_location_id bigint REFERENCES ghost.locations, quantity integer NOT NULL CHECK(quantity>0), movement_type text NOT NULL CHECK(movement_type IN ('RECEIPT','PUTAWAY','TRANSFER','PICK','SHIP','ADJUSTMENT','RETURN')), occurred_at timestamptz NOT NULL, reference_type text, reference_id text, CHECK(from_location_id IS DISTINCT FROM to_location_id));",
+    "links": [
+      {
+        "columns": "product_id",
+        "target": "ghost.products",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "from_location_id",
+        "target": "ghost.locations",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "to_location_id",
+        "target": "ghost.locations",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "ghost.employees",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/006_operational_schema.sql",
+    "ddl": "CREATE TABLE IF NOT EXISTS ghost.employees (\n employee_id text PRIMARY KEY, employee_name text NOT NULL, department text NOT NULL,\n job_title text NOT NULL, shift text NOT NULL, shift_start time NOT NULL, shift_end time NOT NULL,\n hourly_rate_usd numeric(10,2) NOT NULL CHECK(hourly_rate_usd>=0), status text NOT NULL, simulated boolean NOT NULL\n);",
+    "links": []
+  },
+  {
+    "name": "ghost.allocations",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/006_operational_schema.sql",
+    "ddl": "CREATE TABLE IF NOT EXISTS ghost.allocations (\n order_line_id bigint NOT NULL REFERENCES ghost.order_lines, location_id bigint NOT NULL REFERENCES ghost.locations,\n quantity_reserved integer NOT NULL CHECK(quantity_reserved>0), reservation_status text NOT NULL,\n PRIMARY KEY(order_line_id,location_id)\n);",
+    "links": [
+      {
+        "columns": "order_line_id",
+        "target": "ghost.order_lines",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "location_id",
+        "target": "ghost.locations",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "ghost.pick_tasks",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/006_operational_schema.sql",
+    "ddl": "CREATE TABLE IF NOT EXISTS ghost.pick_tasks (\n pick_task_id text PRIMARY KEY, order_id bigint NOT NULL REFERENCES ghost.orders, employee_id text NOT NULL REFERENCES ghost.employees,\n task_status text NOT NULL, estimated_route_ft numeric NOT NULL CHECK(estimated_route_ft>=0), estimated_pick_minutes numeric NOT NULL CHECK(estimated_pick_minutes>=0), route_method text NOT NULL\n);",
+    "links": [
+      {
+        "columns": "order_id",
+        "target": "ghost.orders",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "employee_id",
+        "target": "ghost.employees",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "ghost.fulfillment_events",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/006_operational_schema.sql",
+    "ddl": "CREATE TABLE IF NOT EXISTS ghost.fulfillment_events (\n event_id text PRIMARY KEY, order_id bigint NOT NULL REFERENCES ghost.orders, event_type text NOT NULL CHECK(event_type IN ('ALLOCATED','PICKED','PACKED','SHIPPED')), occurred_at timestamptz NOT NULL, employee_id text REFERENCES ghost.employees\n);",
+    "links": [
+      {
+        "columns": "order_id",
+        "target": "ghost.orders",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "employee_id",
+        "target": "ghost.employees",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "ghost.pilot_imports",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/006_operational_schema.sql",
+    "ddl": "CREATE TABLE IF NOT EXISTS ghost.pilot_imports (batch_id text PRIMARY KEY, imported_at timestamptz NOT NULL DEFAULT now());",
+    "links": []
+  },
+  {
+    "name": "ghost.purchase_orders",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/009_procurement.sql",
+    "ddl": "CREATE TABLE ghost.purchase_orders (\n    purchase_order_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    po_number text NOT NULL UNIQUE,\n    supplier_id bigint NOT NULL REFERENCES ghost.suppliers(supplier_id),\n    ordered_on date NOT NULL,\n    expected_delivery_on date NOT NULL CHECK (expected_delivery_on >= ordered_on),\n    status text NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','PARTIALLY_RECEIVED','RECEIVED','CANCELLED')),\n    currency text NOT NULL DEFAULT 'USD' CHECK (currency = 'USD'),\n    UNIQUE (supplier_id, ordered_on),\n    UNIQUE (purchase_order_id, supplier_id)\n);",
+    "links": [
+      {
+        "columns": "supplier_id",
+        "target": "ghost.suppliers",
+        "targetColumns": "supplier_id"
+      }
+    ]
+  },
+  {
+    "name": "ghost.purchase_order_lines",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/009_procurement.sql",
+    "ddl": "CREATE TABLE ghost.purchase_order_lines (\n    purchase_order_line_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    purchase_order_id bigint NOT NULL,\n    supplier_id bigint NOT NULL,\n    product_id bigint NOT NULL,\n    quantity_ordered integer NOT NULL CHECK (quantity_ordered > 0),\n    unit_cost numeric(12,2) NOT NULL CHECK (unit_cost >= 0),\n    FOREIGN KEY (purchase_order_id, supplier_id) REFERENCES ghost.purchase_orders(purchase_order_id, supplier_id),\n    FOREIGN KEY (product_id, supplier_id) REFERENCES ghost.product_suppliers(product_id, supplier_id),\n    UNIQUE (purchase_order_id, product_id),\n    UNIQUE (purchase_order_line_id, product_id)\n);",
+    "links": [
+      {
+        "columns": "purchase_order_id, supplier_id",
+        "target": "ghost.purchase_orders",
+        "targetColumns": "purchase_order_id, supplier_id"
+      },
+      {
+        "columns": "product_id, supplier_id",
+        "target": "ghost.product_suppliers",
+        "targetColumns": "product_id, supplier_id"
+      }
+    ]
+  },
+  {
+    "name": "ghost.inbound_receipts",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/009_procurement.sql",
+    "ddl": "CREATE TABLE ghost.inbound_receipts (\n    receipt_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    receipt_code text NOT NULL UNIQUE,\n    purchase_order_line_id bigint NOT NULL,\n    product_id bigint NOT NULL,\n    location_id bigint NOT NULL REFERENCES ghost.locations(location_id),\n    quantity_received integer NOT NULL CHECK (quantity_received > 0),\n    received_at timestamptz NOT NULL,\n    movement_id bigint NOT NULL UNIQUE REFERENCES ghost.inventory_movements(movement_id),\n    FOREIGN KEY (purchase_order_line_id, product_id) REFERENCES ghost.purchase_order_lines(purchase_order_line_id, product_id)\n);",
+    "links": [
+      {
+        "columns": "location_id",
+        "target": "ghost.locations",
+        "targetColumns": "location_id"
+      },
+      {
+        "columns": "movement_id",
+        "target": "ghost.inventory_movements",
+        "targetColumns": "movement_id"
+      },
+      {
+        "columns": "purchase_order_line_id, product_id",
+        "target": "ghost.purchase_order_lines",
+        "targetColumns": "purchase_order_line_id, product_id"
+      }
+    ]
+  },
+  {
+    "name": "analytics.dim_date",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql",
+    "ddl": "CREATE TABLE analytics.dim_date (\n date_key date PRIMARY KEY, year_number integer NOT NULL, month_number integer NOT NULL,\n quarter_number integer NOT NULL, iso_week integer NOT NULL, iso_weekday integer NOT NULL,\n is_operating_day boolean NOT NULL\n);",
+    "links": []
+  },
+  {
+    "name": "analytics.dim_product",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql",
+    "ddl": "CREATE TABLE analytics.dim_product (\n product_key bigint PRIMARY KEY, sku text UNIQUE NOT NULL, product_name text,\n category_name text, brand_name text, unit_cost numeric, retail_price numeric,\n weight_kg numeric, package_volume_m3 numeric, active boolean\n);",
+    "links": []
+  },
+  {
+    "name": "analytics.dim_location",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql",
+    "ddl": "CREATE TABLE analytics.dim_location (\n location_key bigint PRIMARY KEY, location_code text UNIQUE NOT NULL, facility_code text,\n zone_code text, zone_type text, storage_type text, capacity_units integer,\n capacity_volume_m3 numeric, max_weight_kg numeric, active boolean, secure boolean\n);",
+    "links": []
+  },
+  {
+    "name": "analytics.dim_customer",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql",
+    "ddl": "CREATE TABLE analytics.dim_customer (\n customer_key bigint PRIMARY KEY, customer_code text UNIQUE NOT NULL, customer_type text, channel text\n);",
+    "links": []
+  },
+  {
+    "name": "analytics.dim_supplier",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql",
+    "ddl": "CREATE TABLE analytics.dim_supplier (\n supplier_key bigint PRIMARY KEY, supplier_code text UNIQUE NOT NULL, supplier_name text,\n supplier_type text, lead_time_days integer\n);",
+    "links": []
+  },
+  {
+    "name": "analytics.dim_employee",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql",
+    "ddl": "CREATE TABLE analytics.dim_employee (\n employee_key text PRIMARY KEY, department text, job_title text, shift text\n);",
+    "links": []
+  },
+  {
+    "name": "analytics.fact_order_line",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql",
+    "ddl": "CREATE TABLE analytics.fact_order_line (\n order_line_key bigint PRIMARY KEY, order_number text NOT NULL, source_line_code text UNIQUE NOT NULL,\n order_date_key date NOT NULL REFERENCES analytics.dim_date,\n product_key bigint NOT NULL REFERENCES analytics.dim_product,\n customer_key bigint NOT NULL REFERENCES analytics.dim_customer,\n quantity integer NOT NULL CHECK(quantity>0), unit_price numeric NOT NULL, ordered_value numeric NOT NULL,\n currency text NOT NULL\n);",
+    "links": [
+      {
+        "columns": "order_date_key",
+        "target": "analytics.dim_date",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "product_key",
+        "target": "analytics.dim_product",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "customer_key",
+        "target": "analytics.dim_customer",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "analytics.fact_shipment_line",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql",
+    "ddl": "CREATE TABLE analytics.fact_shipment_line (\n order_line_key bigint PRIMARY KEY REFERENCES analytics.fact_order_line,\n shipment_date_key date NOT NULL REFERENCES analytics.dim_date,\n product_key bigint NOT NULL REFERENCES analytics.dim_product,\n customer_key bigint NOT NULL REFERENCES analytics.dim_customer,\n quantity integer NOT NULL CHECK(quantity>0), revenue numeric NOT NULL, modeled_cogs numeric NOT NULL,\n currency text NOT NULL\n);",
+    "links": [
+      {
+        "columns": "order_line_key",
+        "target": "analytics.fact_order_line",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "shipment_date_key",
+        "target": "analytics.dim_date",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "product_key",
+        "target": "analytics.dim_product",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "customer_key",
+        "target": "analytics.dim_customer",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "analytics.fact_inventory_movement",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql",
+    "ddl": "CREATE TABLE analytics.fact_inventory_movement (\n movement_key bigint PRIMARY KEY, date_key date NOT NULL REFERENCES analytics.dim_date,\n product_key bigint NOT NULL REFERENCES analytics.dim_product,\n from_location_key bigint REFERENCES analytics.dim_location,\n to_location_key bigint REFERENCES analytics.dim_location,\n movement_type text NOT NULL, quantity integer NOT NULL CHECK(quantity>0),\n reference_type text, reference_id text,\n CHECK(from_location_key IS NOT NULL OR to_location_key IS NOT NULL)\n);",
+    "links": [
+      {
+        "columns": "date_key",
+        "target": "analytics.dim_date",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "product_key",
+        "target": "analytics.dim_product",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "from_location_key",
+        "target": "analytics.dim_location",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "to_location_key",
+        "target": "analytics.dim_location",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "analytics.fact_purchase_line",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql",
+    "ddl": "CREATE TABLE analytics.fact_purchase_line (\n purchase_line_key bigint PRIMARY KEY, po_number text NOT NULL,\n ordered_date_key date NOT NULL REFERENCES analytics.dim_date,\n expected_date_key date NOT NULL REFERENCES analytics.dim_date,\n product_key bigint NOT NULL REFERENCES analytics.dim_product,\n supplier_key bigint NOT NULL REFERENCES analytics.dim_supplier,\n quantity_ordered integer NOT NULL CHECK(quantity_ordered>0),\n unit_cost numeric NOT NULL, committed_value numeric NOT NULL, currency text NOT NULL\n);",
+    "links": [
+      {
+        "columns": "ordered_date_key",
+        "target": "analytics.dim_date",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "expected_date_key",
+        "target": "analytics.dim_date",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "product_key",
+        "target": "analytics.dim_product",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "supplier_key",
+        "target": "analytics.dim_supplier",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "analytics.fact_receipt",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql",
+    "ddl": "CREATE TABLE analytics.fact_receipt (\n receipt_key bigint PRIMARY KEY, receipt_code text UNIQUE NOT NULL,\n purchase_line_key bigint NOT NULL REFERENCES analytics.fact_purchase_line,\n receipt_date_key date NOT NULL REFERENCES analytics.dim_date,\n product_key bigint NOT NULL REFERENCES analytics.dim_product,\n supplier_key bigint NOT NULL REFERENCES analytics.dim_supplier,\n location_key bigint NOT NULL REFERENCES analytics.dim_location,\n movement_key bigint UNIQUE NOT NULL REFERENCES analytics.fact_inventory_movement,\n quantity_received integer NOT NULL CHECK(quantity_received>0)\n);",
+    "links": [
+      {
+        "columns": "purchase_line_key",
+        "target": "analytics.fact_purchase_line",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "receipt_date_key",
+        "target": "analytics.dim_date",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "product_key",
+        "target": "analytics.dim_product",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "supplier_key",
+        "target": "analytics.dim_supplier",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "location_key",
+        "target": "analytics.dim_location",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "movement_key",
+        "target": "analytics.fact_inventory_movement",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "analytics.fact_pick_task",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql",
+    "ddl": "CREATE TABLE analytics.fact_pick_task (\n pick_task_key text PRIMARY KEY, order_number text NOT NULL,\n shipment_date_key date NOT NULL REFERENCES analytics.dim_date,\n employee_key text NOT NULL REFERENCES analytics.dim_employee,\n estimated_route_ft numeric NOT NULL, estimated_pick_minutes numeric NOT NULL\n);",
+    "links": [
+      {
+        "columns": "shipment_date_key",
+        "target": "analytics.dim_date",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "employee_key",
+        "target": "analytics.dim_employee",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "analytics.fact_daily_operations",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql",
+    "ddl": "CREATE TABLE analytics.fact_daily_operations (\n date_key date PRIMARY KEY REFERENCES analytics.dim_date,\n opening_inventory bigint NOT NULL, closing_inventory bigint NOT NULL,\n opening_backlog integer NOT NULL, closing_backlog integer NOT NULL,\n new_orders integer NOT NULL, shipped_orders integer NOT NULL, shipped_units bigint NOT NULL,\n received_units bigint NOT NULL, deferred_units bigint NOT NULL, purchase_orders integer NOT NULL,\n ordered_units bigint NOT NULL, procurement_commitments numeric NOT NULL\n);",
+    "links": [
+      {
+        "columns": "date_key",
+        "target": "analytics.dim_date",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "analytics.fact_inventory_location_daily",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/028_inventory_snapshot_facts.sql",
+    "ddl": "CREATE TABLE analytics.fact_inventory_location_daily (\n date_key date NOT NULL REFERENCES analytics.dim_date,\n product_key bigint NOT NULL REFERENCES analytics.dim_product,\n location_key bigint NOT NULL REFERENCES analytics.dim_location,\n closing_units bigint NOT NULL CHECK(closing_units>0),\n inventory_value numeric NOT NULL CHECK(inventory_value>=0),\n occupied_volume_m3 numeric NOT NULL CHECK(occupied_volume_m3>=0),\n occupied_weight_kg numeric NOT NULL CHECK(occupied_weight_kg>=0),\n PRIMARY KEY(date_key,product_key,location_key)\n);",
+    "links": [
+      {
+        "columns": "date_key",
+        "target": "analytics.dim_date",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "product_key",
+        "target": "analytics.dim_product",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "location_key",
+        "target": "analytics.dim_location",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "analytics.fact_inventory_product_daily",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/028_inventory_snapshot_facts.sql",
+    "ddl": "CREATE TABLE analytics.fact_inventory_product_daily (\n date_key date NOT NULL REFERENCES analytics.dim_date,\n product_key bigint NOT NULL REFERENCES analytics.dim_product,\n closing_units bigint NOT NULL CHECK(closing_units>=0),\n occupied_locations bigint NOT NULL CHECK(occupied_locations>=0),\n ordered_units bigint NOT NULL CHECK(ordered_units>=0),\n shipped_units bigint NOT NULL CHECK(shipped_units>=0),\n received_units bigint NOT NULL CHECK(received_units>=0),\n inventory_value numeric NOT NULL CHECK(inventory_value>=0),\n annual_carrying_pct numeric NOT NULL CHECK(annual_carrying_pct>=0),\n estimated_daily_carrying_cost numeric NOT NULL CHECK(estimated_daily_carrying_cost>=0),\n PRIMARY KEY(date_key,product_key)\n);",
+    "links": [
+      {
+        "columns": "date_key",
+        "target": "analytics.dim_date",
+        "targetColumns": "primary key"
+      },
+      {
+        "columns": "product_key",
+        "target": "analytics.dim_product",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "analytics.dimension_version",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/030_dimension_version_history.sql",
+    "ddl": "CREATE TABLE analytics.dimension_version (\n version_key bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n entity_type text NOT NULL CHECK(entity_type IN ('product','supplier','location')),\n business_key bigint NOT NULL,\n attributes jsonb NOT NULL CHECK(jsonb_typeof(attributes)='object'),\n valid_from date NOT NULL,\n valid_to date,\n CHECK(valid_to IS NULL OR valid_to>valid_from),\n UNIQUE(entity_type,business_key,valid_from)\n);",
+    "links": []
+  },
+  {
+    "name": "analytics.etl_watermark",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/031_etl_metadata.sql",
+    "ddl": "CREATE TABLE analytics.etl_watermark (\n pipeline_name text PRIMARY KEY,\n through_date date NOT NULL REFERENCES analytics.dim_date,\n updated_at timestamptz NOT NULL DEFAULT clock_timestamp()\n);",
+    "links": [
+      {
+        "columns": "through_date",
+        "target": "analytics.dim_date",
+        "targetColumns": "primary key"
+      }
+    ]
+  },
+  {
+    "name": "analytics.etl_execution",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/031_etl_metadata.sql",
+    "ddl": "CREATE TABLE analytics.etl_execution (\n execution_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n pipeline_name text NOT NULL,\n started_at timestamptz NOT NULL DEFAULT clock_timestamp(),\n finished_at timestamptz,\n status text NOT NULL CHECK(status IN ('RUNNING','SUCCESS','FAILURE','NO_CHANGE')),\n from_exclusive date,\n through_date date,\n loaded_counts jsonb NOT NULL DEFAULT '{}'::jsonb,\n error_class text,\n CHECK((status='RUNNING')=(finished_at IS NULL))\n);",
+    "links": []
+  },
+  {
+    "name": "analytics.etl_lineage",
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/031_etl_metadata.sql",
+    "ddl": "CREATE TABLE analytics.etl_lineage (\n target_name text PRIMARY KEY, grain text NOT NULL, source_relations text[] NOT NULL,\n event_date_rule text NOT NULL, transformation text NOT NULL\n);",
+    "links": []
+  }
+]

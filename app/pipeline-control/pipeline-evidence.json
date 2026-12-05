@@ -1,0 +1,905 @@
+{
+  "receiving": {
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/data/portfolio/receiving-experiment.json",
+    "through": "2025-12-30",
+    "runUrls": [
+      "https://github.com/vmtl/ghost-warehouse/actions/runs/47006504949",
+      "https://github.com/vmtl/ghost-warehouse/actions/runs/46986937315"
+    ],
+    "limitations": "Completed synthetic study snapshot, not live monitoring or a restorable database backup.",
+    "arms": [
+      {
+        "mode": "control",
+        "capturedAt": "2026-12-03 17:38:44.593489+00",
+        "rows": [
+          {
+            "date": "2025-12-01",
+            "completedAt": "2026-12-02 22:35:34.358837+00",
+            "gap": null,
+            "orders": 527,
+            "shipped": 131,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-02",
+            "completedAt": "2026-12-02 22:39:47.000177+00",
+            "gap": 252.64134,
+            "orders": 506,
+            "shipped": 236,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-03",
+            "completedAt": "2026-12-02 22:44:51.90034+00",
+            "gap": 304.900163,
+            "orders": 500,
+            "shipped": 209,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-04",
+            "completedAt": "2026-12-02 22:50:02.857454+00",
+            "gap": 310.957114,
+            "orders": 531,
+            "shipped": 203,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-05",
+            "completedAt": "2026-12-02 22:56:18.649412+00",
+            "gap": 375.791958,
+            "orders": 503,
+            "shipped": 228,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-06",
+            "completedAt": "2026-12-02 23:04:32.797858+00",
+            "gap": 494.148446,
+            "orders": 402,
+            "shipped": 177,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-08",
+            "completedAt": "2026-12-02 23:11:05.750364+00",
+            "gap": 392.952506,
+            "orders": 508,
+            "shipped": 265,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-09",
+            "completedAt": "2026-12-02 23:20:56.840184+00",
+            "gap": 591.08982,
+            "orders": 536,
+            "shipped": 237,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-10",
+            "completedAt": "2026-12-02 23:31:38.342948+00",
+            "gap": 641.502764,
+            "orders": 258,
+            "shipped": 177,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-11",
+            "completedAt": "2026-12-02 23:40:24.90352+00",
+            "gap": 526.560572,
+            "orders": 386,
+            "shipped": 182,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-12",
+            "completedAt": "2026-12-02 23:49:52.033438+00",
+            "gap": 567.129918,
+            "orders": 306,
+            "shipped": 185,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-13",
+            "completedAt": "2026-12-02 23:59:12.052107+00",
+            "gap": 560.018669,
+            "orders": 199,
+            "shipped": 131,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-15",
+            "completedAt": "2026-12-03 00:07:33.705749+00",
+            "gap": 501.653642,
+            "orders": 242,
+            "shipped": 99,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-16",
+            "completedAt": "2026-12-03 00:15:48.46645+00",
+            "gap": 494.760701,
+            "orders": 513,
+            "shipped": 130,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-17",
+            "completedAt": "2026-12-03 00:50:32.181064+00",
+            "gap": 2083.714614,
+            "orders": 402,
+            "shipped": 200,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-18",
+            "completedAt": "2026-12-03 01:00:33.704+00",
+            "gap": 601.522936,
+            "orders": 468,
+            "shipped": 206,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-19",
+            "completedAt": "2026-12-03 01:11:59.563616+00",
+            "gap": 685.859616,
+            "orders": 323,
+            "shipped": 186,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-20",
+            "completedAt": "2026-12-03 01:24:05.852168+00",
+            "gap": 726.288552,
+            "orders": 293,
+            "shipped": 158,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-22",
+            "completedAt": "2026-12-03 01:36:51.210993+00",
+            "gap": 765.358825,
+            "orders": 456,
+            "shipped": 147,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-23",
+            "completedAt": "2026-12-03 01:50:26.657709+00",
+            "gap": 815.446716,
+            "orders": 475,
+            "shipped": 219,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-24",
+            "completedAt": "2026-12-03 02:03:53.562879+00",
+            "gap": 806.90517,
+            "orders": 467,
+            "shipped": 209,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-25",
+            "completedAt": "2026-12-03 02:17:52.689518+00",
+            "gap": 839.126639,
+            "orders": 149,
+            "shipped": 186,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-26",
+            "completedAt": "2026-12-03 02:30:47.83857+00",
+            "gap": 775.149052,
+            "orders": 363,
+            "shipped": 138,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-27",
+            "completedAt": "2026-12-03 02:45:21.72017+00",
+            "gap": 873.8816,
+            "orders": 410,
+            "shipped": 202,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-29",
+            "completedAt": "2026-12-03 03:00:35.258864+00",
+            "gap": 913.538694,
+            "orders": 374,
+            "shipped": 255,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-30",
+            "completedAt": "2026-12-03 03:17:44.046879+00",
+            "gap": 1028.788015,
+            "orders": 420,
+            "shipped": 287,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          }
+        ],
+        "global": [
+          {
+            "name": "historical_days_present",
+            "status": "PASS"
+          },
+          {
+            "name": "latest_backlog_balance",
+            "status": "PASS"
+          },
+          {
+            "name": "latest_inventory_balance",
+            "status": "PASS"
+          },
+          {
+            "name": "no_negative_stock",
+            "status": "PASS"
+          },
+          {
+            "name": "no_over_receipt",
+            "status": "PASS"
+          },
+          {
+            "name": "no_production_pilot",
+            "status": "PASS"
+          },
+          {
+            "name": "no_unreported_transaction_dates",
+            "status": "PASS"
+          },
+          {
+            "name": "opening_inventory_ledger",
+            "status": "PASS"
+          },
+          {
+            "name": "receipt_movement_match",
+            "status": "PASS"
+          },
+          {
+            "name": "shipped_line_allocation",
+            "status": "PASS"
+          }
+        ]
+      },
+      {
+        "mode": "optimized",
+        "capturedAt": "2026-12-03 17:38:48.444272+00",
+        "rows": [
+          {
+            "date": "2025-12-01",
+            "completedAt": "2026-12-02 22:38:27.354587+00",
+            "gap": null,
+            "orders": 527,
+            "shipped": 131,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-02",
+            "completedAt": "2026-12-02 22:39:27.553519+00",
+            "gap": 60.198932,
+            "orders": 506,
+            "shipped": 236,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-03",
+            "completedAt": "2026-12-02 22:41:00.226372+00",
+            "gap": 92.672853,
+            "orders": 500,
+            "shipped": 209,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-04",
+            "completedAt": "2026-12-02 22:42:40.634441+00",
+            "gap": 100.408069,
+            "orders": 531,
+            "shipped": 203,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-05",
+            "completedAt": "2026-12-02 22:44:03.035299+00",
+            "gap": 82.400858,
+            "orders": 503,
+            "shipped": 228,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-06",
+            "completedAt": "2026-12-02 22:46:13.604504+00",
+            "gap": 130.569205,
+            "orders": 402,
+            "shipped": 177,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-08",
+            "completedAt": "2026-12-02 22:48:17.813733+00",
+            "gap": 124.209229,
+            "orders": 508,
+            "shipped": 264,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-09",
+            "completedAt": "2026-12-02 22:50:25.622075+00",
+            "gap": 127.808342,
+            "orders": 536,
+            "shipped": 239,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-10",
+            "completedAt": "2026-12-02 22:52:56.501631+00",
+            "gap": 150.879556,
+            "orders": 258,
+            "shipped": 175,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-11",
+            "completedAt": "2026-12-02 22:55:03.052271+00",
+            "gap": 126.55064,
+            "orders": 386,
+            "shipped": 178,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-12",
+            "completedAt": "2026-12-02 22:57:42.930725+00",
+            "gap": 159.878454,
+            "orders": 306,
+            "shipped": 180,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-13",
+            "completedAt": "2026-12-02 23:00:27.240745+00",
+            "gap": 164.31002,
+            "orders": 199,
+            "shipped": 156,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-15",
+            "completedAt": "2026-12-02 23:03:11.680367+00",
+            "gap": 164.439622,
+            "orders": 242,
+            "shipped": 203,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-16",
+            "completedAt": "2026-12-02 23:06:07.406019+00",
+            "gap": 175.725652,
+            "orders": 513,
+            "shipped": 207,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-17",
+            "completedAt": "2026-12-02 23:09:12.309687+00",
+            "gap": 184.903668,
+            "orders": 402,
+            "shipped": 248,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-18",
+            "completedAt": "2026-12-02 23:12:47.305537+00",
+            "gap": 214.99585,
+            "orders": 468,
+            "shipped": 243,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-19",
+            "completedAt": "2026-12-02 23:16:10.049226+00",
+            "gap": 202.743689,
+            "orders": 323,
+            "shipped": 233,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-20",
+            "completedAt": "2026-12-02 23:20:11.072448+00",
+            "gap": 241.023222,
+            "orders": 293,
+            "shipped": 223,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-22",
+            "completedAt": "2026-12-02 23:23:34.48741+00",
+            "gap": 203.414962,
+            "orders": 456,
+            "shipped": 274,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-23",
+            "completedAt": "2026-12-02 23:27:41.985346+00",
+            "gap": 247.497936,
+            "orders": 475,
+            "shipped": 292,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-24",
+            "completedAt": "2026-12-02 23:31:57.304402+00",
+            "gap": 255.319056,
+            "orders": 467,
+            "shipped": 286,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-25",
+            "completedAt": "2026-12-02 23:36:19.771232+00",
+            "gap": 262.46683,
+            "orders": 149,
+            "shipped": 244,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-26",
+            "completedAt": "2026-12-02 23:40:33.380091+00",
+            "gap": 253.608859,
+            "orders": 363,
+            "shipped": 192,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-27",
+            "completedAt": "2026-12-02 23:44:41.68188+00",
+            "gap": 248.301789,
+            "orders": 410,
+            "shipped": 197,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-29",
+            "completedAt": "2026-12-02 23:49:23.664495+00",
+            "gap": 281.982615,
+            "orders": 374,
+            "shipped": 237,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          {
+            "date": "2025-12-30",
+            "completedAt": "2026-12-02 23:53:48.087259+00",
+            "gap": 264.422764,
+            "orders": 420,
+            "shipped": 226,
+            "checks": 23,
+            "passed": 23,
+            "failed": 0,
+            "notEvaluated": 0
+          }
+        ],
+        "global": [
+          {
+            "name": "historical_days_present",
+            "status": "PASS"
+          },
+          {
+            "name": "latest_backlog_balance",
+            "status": "PASS"
+          },
+          {
+            "name": "latest_inventory_balance",
+            "status": "PASS"
+          },
+          {
+            "name": "no_negative_stock",
+            "status": "PASS"
+          },
+          {
+            "name": "no_over_receipt",
+            "status": "PASS"
+          },
+          {
+            "name": "no_production_pilot",
+            "status": "PASS"
+          },
+          {
+            "name": "no_unreported_transaction_dates",
+            "status": "PASS"
+          },
+          {
+            "name": "opening_inventory_ledger",
+            "status": "PASS"
+          },
+          {
+            "name": "receipt_movement_match",
+            "status": "PASS"
+          },
+          {
+            "name": "shipped_line_allocation",
+            "status": "PASS"
+          }
+        ]
+      }
+    ]
+  },
+  "reproducibility": {
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/c71455c2df45e190fbed78e93eb5fa2263a4c117/docs/evidence/deterministic-replay-2025-12-01.json",
+    "scope": "Synthetic one-operating-day normalized business-record reproducibility; not a database backup",
+    "result": {
+      "entities_matched": 12,
+      "entities_compared": 12,
+      "records_per_branch": 10045,
+      "mismatches": 0
+    },
+    "method": "Normalized business-row multiset MD5, retaining duplicate rows, excluding unstable surrogate IDs and completion timestamps as defined in SQL",
+    "ci": "https://github.com/vmtl/ghost-warehouse/actions/runs/46999401854",
+    "limitations": [
+      "Inbound receipt count was zero in both runs; receipt behavior was not exercised.",
+      "ICQA data is outside the normalized comparison scope.",
+      "This archive preserves validation evidence, not full row contents or a restorable database.",
+      "Matching MD5 fingerprints provide reproducibility evidence, not cryptographic proof of equality."
+    ],
+    "fingerprints": [
+      {
+        "entity": "allocations",
+        "rowsA": 357,
+        "rowsB": 357,
+        "digestA": "dddbf3f9e448fcda8678456db7264633",
+        "digestB": "dddbf3f9e448fcda8678456db7264633"
+      },
+      {
+        "entity": "daily_operations",
+        "rowsA": 1,
+        "rowsB": 1,
+        "digestA": "b20bc89174d8d0064cc21614c238b114",
+        "digestB": "b20bc89174d8d0064cc21614c238b114"
+      },
+      {
+        "entity": "fulfillment_events",
+        "rowsA": 524,
+        "rowsB": 524,
+        "digestA": "cd6970264eb7c4ed321a198eab318daf",
+        "digestB": "cd6970264eb7c4ed321a198eab318daf"
+      },
+      {
+        "entity": "historical_scenario",
+        "rowsA": 1,
+        "rowsB": 1,
+        "digestA": "d27017801c3af60ac5954d37d96af57b",
+        "digestB": "d27017801c3af60ac5954d37d96af57b"
+      },
+      {
+        "entity": "inbound_receipts",
+        "rowsA": 0,
+        "rowsB": 0,
+        "digestA": "d41d8cd98f00b204e9800998ecf8427e",
+        "digestB": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      {
+        "entity": "inventory_balance",
+        "rowsA": 2977,
+        "rowsB": 2977,
+        "digestA": "a9ac8cface9a540b1b1788f7422c62af",
+        "digestB": "a9ac8cface9a540b1b1788f7422c62af"
+      },
+      {
+        "entity": "inventory_movements",
+        "rowsA": 3334,
+        "rowsB": 3334,
+        "digestA": "c67ecb6b6c948d609df16b23b076b62e",
+        "digestB": "c67ecb6b6c948d609df16b23b076b62e"
+      },
+      {
+        "entity": "order_lines",
+        "rowsA": 1626,
+        "rowsB": 1626,
+        "digestA": "d5feaecdeeb3e385260d1e3f73ca355e",
+        "digestB": "d5feaecdeeb3e385260d1e3f73ca355e"
+      },
+      {
+        "entity": "orders",
+        "rowsA": 527,
+        "rowsB": 527,
+        "digestA": "35fa0ce168059fe0d43baddaf5d3b4eb",
+        "digestB": "35fa0ce168059fe0d43baddaf5d3b4eb"
+      },
+      {
+        "entity": "pick_tasks",
+        "rowsA": 131,
+        "rowsB": 131,
+        "digestA": "eec67853cbff9ba2fbff1e4720c26312",
+        "digestB": "eec67853cbff9ba2fbff1e4720c26312"
+      },
+      {
+        "entity": "purchase_order_lines",
+        "rowsA": 537,
+        "rowsB": 537,
+        "digestA": "753c29477d83a7a9364e00c48100f7dc",
+        "digestB": "753c29477d83a7a9364e00c48100f7dc"
+      },
+      {
+        "entity": "purchase_orders",
+        "rowsA": 30,
+        "rowsB": 30,
+        "digestA": "21a085e96373a243dad5a0c7542f1e8f",
+        "digestB": "21a085e96373a243dad5a0c7542f1e8f"
+      }
+    ]
+  },
+  "benchmark": {
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/c71455c2df45e190fbed78e93eb5fa2263a4c117/docs/evidence/annual-order-line-performance-2025-12-30.json",
+    "scope": "Read-only SQL component benchmark; NOT an end-to-end replay benchmark",
+    "checkpoint": "2025-12-30",
+    "workload": {
+      "orders": 4836,
+      "lines": 17135,
+      "indexBytes": 1581056
+    },
+    "sampling": "Six single and batch executions, first excluded from reported median; three repeated executions, all included. Separate database branches, server execution time only.",
+    "indexSql": "-- Tested in annual-performance-lab only. Apply to future annual branch after review.\nCREATE INDEX order_lines_order_id_line_idx ON ghost.order_lines (order_id,order_line_id) INCLUDE (product_id,quantity);\n",
+    "explain": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)",
+    "plans": {
+      "original": "Sequential scan; 4,836 repeated loops",
+      "indexed": "Index-only scan, zero heap fetches in measured plans"
+    },
+    "equivalence": {
+      "baseline_rows": 17135,
+      "accelerated_rows": 17135,
+      "except_all_bidirectional_differences": 0,
+      "ordered_digest": "c1f02d2e05b139c2b32a77f874190bd8"
+    },
+    "limitations": [
+      "Server-side repeated lookup emulation excludes application round trips, Python processing, writes and commit time.",
+      "Separate compute environments and cache effects may affect measured times; not a generalized speedup guarantee.",
+      "Batch query uses SQL-generated array rather than the application's bound array; planner may differ.",
+      "Only one synthetic 26-day checkpoint; no full multi-day accelerated replay or live bulk-write equivalence test.",
+      "No production optimization or annual simulation approved by this benchmark. The index can be recreated from migration 024."
+    ],
+    "rows": [
+      {
+        "name": "single",
+        "original": 1.122,
+        "indexed": 0.032,
+        "originalSamples": [
+          1.162,
+          1.099,
+          1.106,
+          1.122,
+          1.198,
+          1.197
+        ],
+        "indexedSamples": [
+          0.051,
+          0.031,
+          0.032,
+          0.032,
+          0.034,
+          0.034
+        ]
+      },
+      {
+        "name": "batch",
+        "original": 376.907,
+        "indexed": 3.589,
+        "originalSamples": [
+          379.053,
+          404.23,
+          367.311,
+          364.784,
+          381.015,
+          376.907
+        ],
+        "indexedSamples": [
+          6.132,
+          3.551,
+          3.556,
+          3.589,
+          3.811,
+          3.854
+        ]
+      },
+      {
+        "name": "repeated",
+        "original": 5389.736,
+        "indexed": 13.265,
+        "originalSamples": [
+          5376.001,
+          5389.736,
+          5399.579
+        ],
+        "indexedSamples": [
+          13.35,
+          13.147,
+          13.265
+        ]
+      }
+    ],
+    "ci": "https://github.com/vmtl/ghost-warehouse/actions/runs/47006790806"
+  },
+  "accelerated": {
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/1220fc86e5aeeedde4b06929180768be730f3b3c/docs/evidence/annual-performance-approved.json",
+    "checks": 700,
+    "failed": 0,
+    "tests": 163,
+    "verifiedFingerprints": 12,
+    "operational": 400,
+    "financial": 300,
+    "operationalDifferences": 0,
+    "timings": [
+      {
+        "date": "2025-12-31",
+        "seconds": 21.54
+      },
+      {
+        "date": "2026-01-01",
+        "seconds": 14.99
+      },
+      {
+        "date": "2026-01-02",
+        "seconds": 14.78
+      },
+      {
+        "date": "2026-01-03",
+        "seconds": 12.623
+      }
+    ],
+    "limitations": "Single-arm integration validation; no controlled end-to-end speedup or independent replay equivalence measurement.",
+    "ci": "https://github.com/vmtl/ghost-warehouse/actions/runs/47186061906"
+  }
+}

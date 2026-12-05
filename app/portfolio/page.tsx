@@ -29,12 +29,12 @@ function BacklogChart({a,b,labels}:{a:Day[];b:Day[];labels:[string,string]}) {
   const y=(n:number)=>196-n/max*166;
   const line=(rows:Day[])=>rows.map((d,i)=>x(i)+','+y(d.backlog)).join(' ');
   return <figure className="gw-chart"><figcaption>Closing order backlog by operating day</figcaption><div className="legend"><span><i style={{background:'#a3b4cb'}}/>{labels[0]}</span><span><i style={{background:'#5ee0c1'}}/>{labels[1]}</span></div>
-    <svg viewBox="0 0 710 232" role="img" aria-label={'Closing backlog: '+labels[0]+' '+fmt.format(a[a.length-1].backlog)+'; '+labels[1]+' '+fmt.format(b[b.length-1].backlog)+' orders at period end.'} className="chart">
+    <div className="archive-chart-scroll" role="region" aria-label="Scrollable backlog chart" tabIndex={0}><svg viewBox="0 0 710 232" role="img" aria-label={'Closing backlog: '+labels[0]+' '+fmt.format(a[a.length-1].backlog)+'; '+labels[1]+' '+fmt.format(b[b.length-1].backlog)+' orders at period end.'} className="chart">
       {[0,.25,.5,.75,1].map(v=><g key={v}><line x1="52" x2="684" y1={y(max*v)} y2={y(max*v)} stroke="#334155" strokeDasharray="4 5"/><text x="45" y={y(max*v)+3} textAnchor="end">{fmt.format(max*v)}</text></g>)}
       <polyline points={line(a)} fill="none" stroke="#a3b4cb" strokeWidth="3" strokeLinejoin="round"/>
       <polyline points={line(b)} fill="none" stroke="#5ee0c1" strokeWidth="3" strokeLinejoin="round"/>
       {a.map((d,i)=>(i===0||i===a.length-1||i%7===0)&&<text key={d.date} x={x(i)} y="218" textAnchor="middle">{d.date.slice(5)}</text>)}
-    </svg><p className="muted">Synthetic daily records. See the source archive for the complete observations.</p></figure>;
+    </svg></div><p className="muted">Synthetic daily records. See the source archive for the complete observations.</p></figure>;
 }
 const skills=[
   {title:'SQL & relational modeling',text:'Operational schema, constraints, inventory ledger, aggregation, reporting views and reconciliation.',url:repo+'/tree/main/sql'},
@@ -68,8 +68,8 @@ export default function Portfolio(){
   return <main className="gw-portfolio">
     <style>{`
       .gw-portfolio{max-width:1180px;padding:36px clamp(18px,4vw,48px);color:#e8edf5}
-      .gw-portfolio .gw-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:40px}
-      .gw-portfolio .gw-top strong{letter-spacing:.14em;font-size:13px;color:#a4c7ff}
+      .gw-portfolio .gw-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:24px}
+      
       .gw-portfolio .gw-pill{border:1px solid #355369;border-radius:30px;padding:6px 12px;color:#95e6d1;font-size:12px}
       .gw-portfolio h1{font-size:clamp(34px,5vw,58px);line-height:1.12;max-width:18ch;margin:12px 0 20px}
       .gw-portfolio .gw-lead{font-size:clamp(16px,2vw,20px);max-width:72ch;color:#bbc9dc}
@@ -92,16 +92,16 @@ export default function Portfolio(){
       .gw-portfolio .gw-flow small{display:block;color:#a8b9cc}
       .gw-portfolio .gw-source{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px}
       .gw-portfolio .gw-kicker{color:#a7b9d0;font-size:12px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase}
+      @media(max-width:520px){.gw-portfolio .gw-actions a{width:100%;text-align:center;min-height:44px}.gw-portfolio .gw-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:360px){.gw-portfolio .gw-metrics{grid-template-columns:minmax(0,1fr)}}
       .gw-portfolio .gw-footer{border-top:1px solid #334155;padding-top:18px}
     `}</style>
-    <div className="gw-top"><strong>GHOST WAREHOUSE</strong><span className="gw-pill">Archived evidence · No live database required</span></div>
+    <div className="gw-top"><span className="gw-pill">Archived evidence · No live database required</span></div>
     <div className="gw-kicker">Data engineering / business intelligence / operations analytics</div>
     <h1>Warehouse operations, engineered into insight.</h1>
     <p className="gw-lead">An end-to-end portfolio platform for a fictional automotive performance-parts warehouse. Explore the operational data model, analytical engineering, controlled experiments and decisions supported by the resulting evidence.</p>
-    <div className="gw-actions"><a href="/archived-operations">Launch interactive dashboard</a><a href="#case-studies">Explore case studies</a><a href="#engineering">Technical implementation</a><a href={repo}>GitHub repository</a></div>
+    <div className="gw-actions"><a href="/command-center">Launch Warehouse Command Center</a><a href="/archived-operations">Interactive dashboard</a><a href="#case-studies">Explore case studies</a><a href="/research-library">Research Evidence Library</a><a href="/data-engineering">Data Engineering Explorer</a><a href={repo}>GitHub repository</a></div>
     <p className="gw-disclaimer">Independent synthetic simulation, not affiliated with BMW. No proprietary employer data or realized company outcomes. This page uses archived evidence and does not connect to Neon.</p>
-    <div className="gw-metrics">{[{label:'Product SKUs',value:'2,500'},{label:'Storage locations',value:'8,000'},{label:'Simulated employees',value:'75'},{label:'Shipped orders uplift',value:pct(shippedA,shippedB)},{label:'Dimensional records¹',value:'313,579'}].map(m=><div className="metric" key={m.label}><span>{m.label}</span><strong>{m.value}</strong></div>)}</div>
-    <p className="muted">¹ Isolated December analytical development checkpoint; not the current live database size.</p>
+    <div className="gw-metrics">{[{label:'Product SKUs',value:'2,500'},{label:'Storage locations',value:'8,000'},{label:'Simulated employees',value:'75'},{label:'Shipped orders uplift',value:pct(shippedA,shippedB)},{label:'Data quality rules',value:'26'}].map(m=><div className="metric" key={m.label}><span>{m.label}</span><strong>{m.value}</strong></div>)}</div>
     <section id="case-studies" className="gw-section">
       <div className="gw-kicker">01 / Business analytics</div><h2>Receiving and storage optimization</h2>
       <p>December 1–30, 2025 · 26 matched operating days. Compare chronological receiving and fixed orientation against demand-prioritized receiving and orientation-aware placement.</p>
@@ -120,9 +120,9 @@ export default function Portfolio(){
       <div className="gw-kicker">03 / Data engineering</div><h2>From transactions to analytical models</h2>
       <div className="gw-flow" aria-label="Conceptual data flow"><div><strong>Python</strong><small>Deterministic events</small></div><div><strong>PostgreSQL</strong><small>Operational ledger</small></div><div><strong>SQL</strong><small>Reporting &amp; reconciliation</small></div><div><strong>Dimensional ETL</strong><small>Isolated development</small></div><div><strong>Next.js</strong><small>Dashboards &amp; archive</small></div></div>
       <div className="gw-grid">
-        <article className="panel"><h3>Dimensional warehouse</h3><p>Six core dimensions, seven core fact tables, SCD handling, historical inventory snapshots and 26 validation rules. Initial and no-change incremental loads verified; full-year materialization and live new-date refresh remain incomplete.</p><a href={dimensional+'sql/025_dimensional_warehouse.sql'}>Schema SQL</a> · <a href={dimensional+'sql/026_dimensional_load.sql'}>ETL SQL</a></article>
-        <article className="panel"><h3>Pipeline reliability</h3><p>Twelve normalized business fingerprints matched in a deterministic replay experiment. A separate accelerated-only validation passed 700 checks and 163 tests without a contemporaneous baseline speed comparison.</p><a href={repo+'/blob/main/docs/evidence/deterministic-replay-2025-12-01.json'}>Replay evidence</a> · <a href={replay+'docs/evidence/annual-performance-approved.json'}>Performance evidence</a></article>
-        <article className="panel"><h3>Inventory control &amp; quality assurance</h3><p>25 planned cycle counts in an isolated integration. Physical observations were not fabricated, so no inventory accuracy improvement is claimed.</p><a href={repo+'/blob/main/docs/evidence/icqa-integration-2025-12-01.json'}>ICQA evidence</a></article>
+        <article className="panel"><h3>Dimensional warehouse</h3><p>Six core dimensions, seven core fact tables, SCD handling, historical inventory snapshots and 26 validation rules. The archived explorer verifies selected source definitions and a portable SQL example; live ETL refresh and full-year materialization are outside current release acceptance.</p><a href={dimensional+'sql/025_dimensional_warehouse.sql'}>Schema SQL</a> · <a href={dimensional+'sql/026_dimensional_load.sql'}>ETL SQL</a></article>
+        <article className="panel"><h3>Pipeline reliability</h3><p>Twelve normalized business fingerprints matched in a deterministic replay experiment. A separate accelerated-only validation passed 700 checks and 163 tests without a contemporaneous baseline speed comparison.</p><a href={repo+'/blob/8d0f2c2c0cb3e9a03a10a37654b6891fe2d2d288/docs/evidence/deterministic-replay-2025-12-01.json'}>Replay evidence</a> · <a href={replay+'docs/evidence/annual-performance-approved.json'}>Performance evidence</a></article>
+        <article className="panel"><h3>Inventory control &amp; quality assurance</h3><p>25 planned cycle counts in an isolated integration. Physical observations were not fabricated, so no inventory accuracy improvement is claimed.</p><a href={repo+'/blob/8d0f2c2c0cb3e9a03a10a37654b6891fe2d2d288/docs/evidence/icqa-integration-2025-12-01.json'}>ICQA evidence</a></article>
         <article className="panel"><h3>Financial intelligence</h3><p>{usd.format(total(r.optimized,'revenue'))} modeled shipment revenue for the optimized December experiment. Financial reporting connects fulfillment, procurement, labor and modeled costs.</p><a href={repo+'/blob/main/docs/financial-model.md'}>Financial methodology</a></article>
       </div>
     </section>

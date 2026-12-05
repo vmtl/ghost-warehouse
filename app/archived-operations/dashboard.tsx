@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import WorkspaceNav from '../workspace-nav';
 import snapshot from '../portfolio/experiment-snapshot.json';
 import {aggregate,comparison,throughput,csvRows,selectDays,metrics} from './model';
 import type {Day,Metric} from './model';
@@ -20,7 +21,7 @@ const low=Math.min(0,...a.map(d=>d[metric]),...b.map(d=>d[metric])),high=Math.ma
 const x=(i:number)=>90+650*i/Math.max(1,a.length-1),y=(v:number)=>205-170*(v-low)/(high-low);
 return <figure className={styles.figure}><figcaption>{label(metric,true)} by operating day</figcaption><div className={styles.legend}>{[left,right].map((t,i)=><span key={t}><i style={{background:colors[i]}}/>{t}</span>)}</div><svg viewBox="0 0 770 244" role="img" aria-label={'Daily '+label(metric,true)+' comparison for '+left+' and '+right}>
 {[0,.25,.5,.75,1].map(f=>{const v=low+(high-low)*f;return <g key={f}><line x1="90" x2="740" y1={y(v)} y2={y(v)} stroke="#34445a" strokeDasharray="4 5"/><text x="83" y={y(v)+4} textAnchor="end">{display(v,metric)}</text></g>})}
-{[a,b].map((rows,j)=><g key={j}><polyline points={rows.map((d,i)=>x(i)+','+y(d[metric])).join(' ')} fill="none" stroke={colors[j]} strokeWidth="3"/>{rows.map((d,i)=><circle key={d.date} cx={x(i)} cy={y(d[metric])} r="3" fill={colors[j]}><title>{d.date}: {display(d[metric],metric)}</title></circle>)}</g>)}
+{[a,b].map((rows,j)=><g key={j}><polyline points={rows.map((d,i)=>x(i)+','+y(d[metric])).join(' ')} fill="none" stroke={colors[j]} strokeWidth="3"/>{rows.map((d,i)=><circle key={d.date} cx={x(i)} cy={y(d[metric])} r="3" fill={colors[j]}><title>{d.date+': '+display(d[metric],metric)}</title></circle>)}</g>)}
 {a.map((d,i)=>(i===0||i===a.length-1||i%Math.max(1,Math.ceil(a.length/5))===0)&&<text key={d.date} x={x(i)} y="230" textAnchor="middle">{d.date.slice(5)}</text>)}</svg></figure>;
 }
 export default function ArchiveDashboard(){
@@ -33,8 +34,8 @@ const selected=a.find(d=>d.date===chosen)??a[a.length-1],peer=b.find(d=>d.date==
 function changeScenario(key:Scenario){const n=scenarios[key];setScenario(key);setFrom(n.a[0].date);setTo(n.a[n.a.length-1].date);setChosen('');}
 function preset(n:number){setFrom(s.a[Math.max(0,s.a.length-n)].date);setTo(last);setChosen('');}
 function download(){const url=URL.createObjectURL(new Blob([csvRows(a,b,s.left,s.right)],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='ghost-warehouse-'+scenario+'-'+from+'-'+to+'.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-return <main className={styles.dashboard}>
-<div className={styles.top}><a href="/">← Portfolio home</a><span>ARCHIVED / NO DATABASE CONNECTION</span></div>
+return <main className={styles.dashboard}><WorkspaceNav active="operations"/>
+<div className={styles.top}><a href="/">Portfolio home</a><span>ARCHIVED / NO DATABASE CONNECTION</span></div>
 <div className={styles.hero}><div className={styles.kicker}>GHOST WAREHOUSE · OPERATIONS INTELLIGENCE</div><h1>Historical operations dashboard</h1><p>Explore original simulated operating days, compare policies, inspect daily records and export evidence. Calculations run locally in the browser from archived JSON.</p></div>
 <section className={styles.panel} aria-label="Dashboard filters"><div className={styles.filters}>
 <label>Experiment<select value={scenario} onChange={e=>changeScenario(e.target.value as Scenario)}><option value="receiving">Receiving and storage · Dec 2025</option><option value="replenishment">Replenishment · Dec 2025–Jan 2026</option></select></label>

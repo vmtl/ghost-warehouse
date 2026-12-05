@@ -1,0 +1,477 @@
+{
+  "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/data/portfolio/receiving-experiment.json",
+  "arms": {
+    "control": [
+      {
+        "date": "2025-12-01",
+        "closingInventory": 19210,
+        "occupied": 2918,
+        "empty": 4682,
+        "occupancy": 38.39473684210526,
+        "volumeUtilization": 8.26547791619479,
+        "overCapacity": 1546
+      },
+      {
+        "date": "2025-12-02",
+        "closingInventory": 18078,
+        "occupied": 2817,
+        "empty": 4783,
+        "occupancy": 37.06578947368421,
+        "volumeUtilization": 7.408791218384296,
+        "overCapacity": 1445
+      },
+      {
+        "date": "2025-12-03",
+        "closingInventory": 17161,
+        "occupied": 2730,
+        "empty": 4870,
+        "occupancy": 35.921052631578945,
+        "volumeUtilization": 6.750585421385429,
+        "overCapacity": 1370
+      },
+      {
+        "date": "2025-12-04",
+        "closingInventory": 16286,
+        "occupied": 2638,
+        "empty": 4962,
+        "occupancy": 34.71052631578947,
+        "volumeUtilization": 6.132155837108343,
+        "overCapacity": 1297
+      },
+      {
+        "date": "2025-12-05",
+        "closingInventory": 15579,
+        "occupied": 2715,
+        "empty": 4885,
+        "occupancy": 35.723684210526315,
+        "volumeUtilization": 5.9820028548508875,
+        "overCapacity": 1210
+      },
+      {
+        "date": "2025-12-06",
+        "closingInventory": 15127,
+        "occupied": 2847,
+        "empty": 4753,
+        "occupancy": 37.46052631578947,
+        "volumeUtilization": 5.952802449037373,
+        "overCapacity": 1151
+      },
+      {
+        "date": "2025-12-08",
+        "closingInventory": 15002,
+        "occupied": 3390,
+        "empty": 4210,
+        "occupancy": 44.60526315789474,
+        "volumeUtilization": 6.855262386749716,
+        "overCapacity": 1072
+      },
+      {
+        "date": "2025-12-09",
+        "closingInventory": 14625,
+        "occupied": 3600,
+        "empty": 4000,
+        "occupancy": 47.36842105263158,
+        "volumeUtilization": 7.189414283691959,
+        "overCapacity": 1019
+      },
+      {
+        "date": "2025-12-10",
+        "closingInventory": 14513,
+        "occupied": 3914,
+        "empty": 3686,
+        "occupancy": 51.5,
+        "volumeUtilization": 7.471880945639864,
+        "overCapacity": 983
+      },
+      {
+        "date": "2025-12-11",
+        "closingInventory": 14266,
+        "occupied": 4110,
+        "empty": 3490,
+        "occupancy": 54.078947368421055,
+        "volumeUtilization": 7.634275009437523,
+        "overCapacity": 934
+      },
+      {
+        "date": "2025-12-12",
+        "closingInventory": 14363,
+        "occupied": 4574,
+        "empty": 3026,
+        "occupancy": 60.18421052631579,
+        "volumeUtilization": 8.048230947999246,
+        "overCapacity": 896
+      },
+      {
+        "date": "2025-12-13",
+        "closingInventory": 14250,
+        "occupied": 4684,
+        "empty": 2916,
+        "occupancy": 61.63157894736842,
+        "volumeUtilization": 8.1775091897886,
+        "overCapacity": 870
+      },
+      {
+        "date": "2025-12-15",
+        "closingInventory": 14408,
+        "occupied": 4943,
+        "empty": 2657,
+        "occupancy": 65.03947368421052,
+        "volumeUtilization": 8.281190909305398,
+        "overCapacity": 857
+      },
+      {
+        "date": "2025-12-16",
+        "closingInventory": 14223,
+        "occupied": 4986,
+        "empty": 2614,
+        "occupancy": 65.60526315789474,
+        "volumeUtilization": 8.150152769913175,
+        "overCapacity": 826
+      },
+      {
+        "date": "2025-12-17",
+        "closingInventory": 13755,
+        "occupied": 4865,
+        "empty": 2735,
+        "occupancy": 64.01315789473684,
+        "volumeUtilization": 7.804758187051718,
+        "overCapacity": 789
+      },
+      {
+        "date": "2025-12-18",
+        "closingInventory": 13386,
+        "occupied": 4872,
+        "empty": 2728,
+        "occupancy": 64.10526315789474,
+        "volumeUtilization": 7.622942501887505,
+        "overCapacity": 743
+      },
+      {
+        "date": "2025-12-19",
+        "closingInventory": 13272,
+        "occupied": 5013,
+        "empty": 2587,
+        "occupancy": 65.96052631578948,
+        "volumeUtilization": 7.501520373254058,
+        "overCapacity": 704
+      },
+      {
+        "date": "2025-12-20",
+        "closingInventory": 13252,
+        "occupied": 5167,
+        "empty": 2433,
+        "occupancy": 67.98684210526316,
+        "volumeUtilization": 7.499247192336731,
+        "overCapacity": 683
+      },
+      {
+        "date": "2025-12-22",
+        "closingInventory": 13821,
+        "occupied": 5646,
+        "empty": 1954,
+        "occupancy": 74.28947368421052,
+        "volumeUtilization": 7.688709855134013,
+        "overCapacity": 664
+      },
+      {
+        "date": "2025-12-23",
+        "closingInventory": 13439,
+        "occupied": 5462,
+        "empty": 2138,
+        "occupancy": 71.86842105263158,
+        "volumeUtilization": 6.925269559267648,
+        "overCapacity": 629
+      },
+      {
+        "date": "2025-12-24",
+        "closingInventory": 13448,
+        "occupied": 5655,
+        "empty": 1945,
+        "occupancy": 74.40789473684211,
+        "volumeUtilization": 6.970030023121933,
+        "overCapacity": 596
+      },
+      {
+        "date": "2025-12-25",
+        "closingInventory": 13442,
+        "occupied": 5783,
+        "empty": 1817,
+        "occupancy": 76.09210526315789,
+        "volumeUtilization": 7.1291498914684786,
+        "overCapacity": 575
+      },
+      {
+        "date": "2025-12-26",
+        "closingInventory": 13675,
+        "occupied": 6053,
+        "empty": 1547,
+        "occupancy": 79.64473684210526,
+        "volumeUtilization": 7.4716568634390335,
+        "overCapacity": 556
+      },
+      {
+        "date": "2025-12-27",
+        "closingInventory": 13479,
+        "occupied": 5973,
+        "empty": 1627,
+        "occupancy": 78.59210526315789,
+        "volumeUtilization": 6.857534588523971,
+        "overCapacity": 523
+      },
+      {
+        "date": "2025-12-29",
+        "closingInventory": 13904,
+        "occupied": 6331,
+        "empty": 1269,
+        "occupancy": 83.30263157894737,
+        "volumeUtilization": 6.756711671857305,
+        "overCapacity": 483
+      },
+      {
+        "date": "2025-12-30",
+        "closingInventory": 13671,
+        "occupied": 6313,
+        "empty": 1287,
+        "occupancy": 83.0657894736842,
+        "volumeUtilization": 6.321748525386939,
+        "overCapacity": 454
+      }
+    ],
+    "optimized": [
+      {
+        "date": "2025-12-01",
+        "closingInventory": 19210,
+        "occupied": 2918,
+        "empty": 4682,
+        "occupancy": 38.39473684210526,
+        "volumeUtilization": 8.26547791619479,
+        "overCapacity": 1546
+      },
+      {
+        "date": "2025-12-02",
+        "closingInventory": 18078,
+        "occupied": 2817,
+        "empty": 4783,
+        "occupancy": 37.06578947368421,
+        "volumeUtilization": 7.408791218384296,
+        "overCapacity": 1445
+      },
+      {
+        "date": "2025-12-03",
+        "closingInventory": 17161,
+        "occupied": 2730,
+        "empty": 4870,
+        "occupancy": 35.921052631578945,
+        "volumeUtilization": 6.750585421385429,
+        "overCapacity": 1370
+      },
+      {
+        "date": "2025-12-04",
+        "closingInventory": 16286,
+        "occupied": 2638,
+        "empty": 4962,
+        "occupancy": 34.71052631578947,
+        "volumeUtilization": 6.132155837108343,
+        "overCapacity": 1297
+      },
+      {
+        "date": "2025-12-05",
+        "closingInventory": 15579,
+        "occupied": 2670,
+        "empty": 4930,
+        "occupancy": 35.13157894736842,
+        "volumeUtilization": 5.9820028548508875,
+        "overCapacity": 1210
+      },
+      {
+        "date": "2025-12-06",
+        "closingInventory": 15127,
+        "occupied": 2732,
+        "empty": 4868,
+        "occupancy": 35.94736842105263,
+        "volumeUtilization": 5.952802449037373,
+        "overCapacity": 1151
+      },
+      {
+        "date": "2025-12-08",
+        "closingInventory": 15005,
+        "occupied": 3081,
+        "empty": 4519,
+        "occupancy": 40.53947368421053,
+        "volumeUtilization": 6.8631344611174026,
+        "overCapacity": 1072
+      },
+      {
+        "date": "2025-12-09",
+        "closingInventory": 14627,
+        "occupied": 3220,
+        "empty": 4380,
+        "occupancy": 42.36842105263158,
+        "volumeUtilization": 7.18843298178558,
+        "overCapacity": 1019
+      },
+      {
+        "date": "2025-12-10",
+        "closingInventory": 14540,
+        "occupied": 3404,
+        "empty": 4196,
+        "occupancy": 44.78947368421053,
+        "volumeUtilization": 7.547982151283503,
+        "overCapacity": 984
+      },
+      {
+        "date": "2025-12-11",
+        "closingInventory": 14298,
+        "occupied": 3533,
+        "empty": 4067,
+        "occupancy": 46.48684210526316,
+        "volumeUtilization": 7.633087592015855,
+        "overCapacity": 934
+      },
+      {
+        "date": "2025-12-12",
+        "closingInventory": 14470,
+        "occupied": 3890,
+        "empty": 3710,
+        "occupancy": 51.18421052631579,
+        "volumeUtilization": 8.230494372876556,
+        "overCapacity": 895
+      },
+      {
+        "date": "2025-12-13",
+        "closingInventory": 14607,
+        "occupied": 4203,
+        "empty": 3397,
+        "occupancy": 55.30263157894737,
+        "volumeUtilization": 8.54507410815402,
+        "overCapacity": 867
+      },
+      {
+        "date": "2025-12-15",
+        "closingInventory": 14667,
+        "occupied": 4491,
+        "empty": 3109,
+        "occupancy": 59.0921052631579,
+        "volumeUtilization": 8.603987070592677,
+        "overCapacity": 826
+      },
+      {
+        "date": "2025-12-16",
+        "closingInventory": 14413,
+        "occupied": 4540,
+        "empty": 3060,
+        "occupancy": 59.73684210526316,
+        "volumeUtilization": 8.43404298791997,
+        "overCapacity": 783
+      },
+      {
+        "date": "2025-12-17",
+        "closingInventory": 14074,
+        "occupied": 4568,
+        "empty": 3032,
+        "occupancy": 60.10526315789474,
+        "volumeUtilization": 8.26621990609664,
+        "overCapacity": 744
+      },
+      {
+        "date": "2025-12-18",
+        "closingInventory": 13779,
+        "occupied": 4577,
+        "empty": 3023,
+        "occupancy": 60.223684210526315,
+        "volumeUtilization": 8.011806872876557,
+        "overCapacity": 696
+      },
+      {
+        "date": "2025-12-19",
+        "closingInventory": 13662,
+        "occupied": 4658,
+        "empty": 2942,
+        "occupancy": 61.28947368421053,
+        "volumeUtilization": 7.840727420724802,
+        "overCapacity": 659
+      },
+      {
+        "date": "2025-12-20",
+        "closingInventory": 13444,
+        "occupied": 4646,
+        "empty": 2954,
+        "occupancy": 61.13157894736842,
+        "volumeUtilization": 7.706180716779917,
+        "overCapacity": 629
+      },
+      {
+        "date": "2025-12-22",
+        "closingInventory": 13641,
+        "occupied": 4773,
+        "empty": 2827,
+        "occupancy": 62.80263157894737,
+        "volumeUtilization": 7.346477633069083,
+        "overCapacity": 597
+      },
+      {
+        "date": "2025-12-23",
+        "closingInventory": 13394,
+        "occupied": 4764,
+        "empty": 2836,
+        "occupancy": 62.68421052631579,
+        "volumeUtilization": 6.860518096451491,
+        "overCapacity": 557
+      },
+      {
+        "date": "2025-12-24",
+        "closingInventory": 13297,
+        "occupied": 4878,
+        "empty": 2722,
+        "occupancy": 64.1842105263158,
+        "volumeUtilization": 6.7275421149490375,
+        "overCapacity": 520
+      },
+      {
+        "date": "2025-12-25",
+        "closingInventory": 13243,
+        "occupied": 4946,
+        "empty": 2654,
+        "occupancy": 65.07894736842105,
+        "volumeUtilization": 6.719282028595696,
+        "overCapacity": 501
+      },
+      {
+        "date": "2025-12-26",
+        "closingInventory": 13392,
+        "occupied": 5142,
+        "empty": 2458,
+        "occupancy": 67.65789473684211,
+        "volumeUtilization": 7.024213736315591,
+        "overCapacity": 472
+      },
+      {
+        "date": "2025-12-27",
+        "closingInventory": 13549,
+        "occupied": 5278,
+        "empty": 2322,
+        "occupancy": 69.44736842105263,
+        "volumeUtilization": 6.997201137221593,
+        "overCapacity": 450
+      },
+      {
+        "date": "2025-12-29",
+        "closingInventory": 14136,
+        "occupied": 5522,
+        "empty": 2078,
+        "occupancy": 72.65789473684211,
+        "volumeUtilization": 6.809175302000755,
+        "overCapacity": 429
+      },
+      {
+        "date": "2025-12-30",
+        "closingInventory": 14174,
+        "occupied": 5609,
+        "empty": 1991,
+        "occupancy": 73.80263157894737,
+        "volumeUtilization": 6.805459477633069,
+        "overCapacity": 410
+      }
+    ]
+  }
+}

@@ -1,153 +1,118 @@
 # Ghost Warehouse | Operations Intelligence
 
-**An end-to-end data engineering and warehouse analytics portfolio project.**
+**Independent data engineering, analytics and applied data science portfolio**
 
-Ghost Warehouse models a fictional automotive performance-parts distribution operation, from customer demand and purchase orders to inventory, fulfillment, financial reporting and analytical decision support. It demonstrates how operational transactions can become reliable business intelligence through Python, PostgreSQL, SQL, validation and a deployed Next.js application.
+Ghost Warehouse models a fictional automotive performance-parts distribution operation, from transactional demand, procurement and inventory to reconciled reporting and evidence-based policy decisions. The project combines Python simulation, PostgreSQL, SQL modeling, controlled experiments and a Next.js / TypeScript analytical application.
 
-[Explore the employer portfolio](https://ghost-warehouse.vercel.app/) · [Interactive archived dashboard](https://ghost-warehouse.vercel.app/archived-operations) · [Operations dashboard (requires Neon)](https://ghost-warehouse.vercel.app/operations) · [Existing case studies](https://ghost-warehouse.vercel.app/case-studies) · [Repository evidence](#selected-project-results)
+[Public portfolio](https://ghost-warehouse.vercel.app/) · [Release candidate (PR #9)](https://github.com/vmtl/ghost-warehouse/pull/9) · [Employer review guide](docs/portfolio/reviewer-guide.md) · [Run locally](docs/portfolio/local-review.md) · [Architecture](docs/portfolio/architecture.md)
 
-> Independent portfolio simulation. All business data and financial outcomes are synthetic. No affiliation with BMW; no proprietary employer data, verified vehicle fitments, actual company revenue or realized savings are represented.
+> **Release status:** Portfolio Edition v2.0 is a development release candidate, not yet verified in production. The public URL may display the earlier release. The archived application builds without Neon. Live database-backed routes are separate.
+>
+> All business data and financial outcomes are synthetic. No affiliation with BMW, proprietary employer data, actual company revenue or realized savings is represented.
 
-## Project scope
+## Results at a glance
 
-| Entity | Simulated scale |
-| --- | ---: |
-| Product SKUs | 2,500 |
-| Warehouse locations | 8,000 |
-| Employees | 75 |
-| Suppliers | 30 |
-| Customers | 60 |
+| Controlled study | Observed synthetic result | Evidence |
+| --- | --- | --- |
+| December receiving optimization | +29.27% received units; +14.01% shipped orders; −12.61% closing backlog | [Original matched archive](https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/data/portfolio/receiving-experiment.json) |
+| Financial outcomes | $7.03M modeled shipment revenue; $1.79M modeled operating income in optimized December arm | [Financial workspace data](app/financial-intelligence/financial-evidence.json) |
+| Predictive replenishment | Static policy retained: 2,371 vs 2,157 shipped orders and lower procurement commitments | [Original final archive](docs/evidence/predictive-replenishment-2026-01-30.json) |
+| Indexed SQL benchmark | Median batch query 376.907 ms → 3.589 ms, 17,135 equivalent result rows | [Benchmark evidence](docs/evidence/annual-order-line-performance-2025-12-30.json) |
+| Deterministic replay | 12/12 normalized entity fingerprints matched | [Replay evidence](docs/evidence/deterministic-replay-2025-12-01.json) |
+| Dimensional and quality design | 41 selected schema definitions, 26 quality rules, 10 lineage mappings | [Schema](app/data-engineering/schema-evidence.json) · [Engineering evidence](app/data-engineering/engineering-evidence.json) |
 
-The warehouse models demand generation, receiving, storage placement, inventory allocation, picking, shipping, backorders and replenishment. Facility geometry and product packaging assumptions are illustrative, not engineering certifications.
+The receiving study combines orientation-aware placement with demand-prioritized receiving; it does not isolate individual effects. SQL benchmark timings are component-level server execution, not end-to-end replay speedup. Financial figures are modeled, not accounting results.
 
-## Selected project results
+## Application walkthrough
 
-### 1. Receiving and storage optimization
+Start with the Command Center, then use the shared module navigation to explore a specific discipline. These paths describe the release candidate and work in the local archived application.
 
-A controlled December 2025 simulation compared fixed-orientation, chronological receiving with orientation-aware placement and demand-prioritized receiving. Both arms received the same 10,517 customer orders over 26 operating days.
+| Workspace | Route | What to review |
+| --- | --- | --- |
+| Employer portfolio | `/`, `/portfolio` | Case studies, skills and evidence |
+| Warehouse Command Center | `/command-center` | Overview and module navigation |
+| Historical operations | `/archived-operations` | Matched KPIs, date filters, charts and CSV |
+| Receiving & storage | `/receiving-intelligence` | Inbound flows, capacity and placement policy |
+| Inventory & ICQA | `/inventory-intelligence` | Count work queue, ledger checks, hypothetical variance |
+| Financial intelligence | `/financial-intelligence` | Modeled margins, commitments, sensitivity |
+| Predictive research | `/predictive-research` | Forecast methods, policy experiment, reorder lab |
+| Data Engineering Explorer | `/data-engineering` | Schema, SQL/Python examples, ETL and lineage |
+| Pipeline Control Center | `/pipeline-control` | Checkpoints, reproducibility and benchmark evidence |
+| Research Evidence Library | `/research-library` | Eight evidence records, 30 source references |
 
-| KPI | Control | Optimized | Change |
-| --- | ---: | ---: | ---: |
-| Shipped orders | 4,983 | 5,681 | +14.01% |
-| Shipped units | 23,605 | 28,197 | +19.45% |
-| Received units | 17,406 | 22,501 | +29.27% |
-| Closing order backlog | 5,534 | 4,836 | −12.61% |
-| Cumulative receiving deferrals | 140,536 | 93,244 | −33.65% |
-
-Both arms passed 608 reconciliation checks. The optimized strategy also produced 704 additional empty locations. The interventions were combined, so their separate causal effects were not isolated. Deferrals are cumulative daily observations, not unique units.
-
-[Archived experiment data](https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/data/portfolio/receiving-experiment.json) · [Experiment implementation](https://github.com/vmtl/ghost-warehouse/tree/5cbe69be215c144978daa1e562d897afb446ac68)
-
-### 2. Dimensional warehouse and data quality
-
-The isolated dimensional warehouse development checkpoint included approximately 313,579 records across 16 model tables, six core dimensions and seven core fact tables. It implements historical inventory snapshots, SCD Type 1 and Type 2 handling, ETL watermarks, lineage and 26 data quality rules.
-
-Initial loads and no-change incremental refreshes were verified; new-date incremental ETL, automated production refresh and full-year materialization remain unverified or incomplete. This is a separately developed analytical model, not a claim that every public dashboard uses it.
-
-[Dimensional schema](https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/025_dimensional_warehouse.sql) · [ETL SQL](https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/026_dimensional_load.sql) · [Validation SQL](https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/027_dimensional_validation.sql)
-
-### 3. Predictive replenishment: an evidence-based decision
-
-A 27-operating-day experiment compared static procurement with demand-driven replenishment using recent demand history, supplier lead times and statistical safety stock.
-
-| KPI | Static | Predictive |
-| --- | ---: | ---: |
-| New customer orders | 6,178 | 6,178 |
-| Shipped orders | 2,371 | 2,157 |
-| Procurement value | $6.37M | $11.07M |
-| Modeled operating income | $297,426 | $211,153 |
-| Closing backlog | 8,643 | 8,857 |
-
-The predictive strategy performed worse overall, despite some late-period improvement. Static replenishment remained the approved policy. The experiment demonstrates model evaluation, cost-benefit analysis and the decision not to deploy an underperforming policy.
-
-[Archived experiment results](docs/evidence/predictive-replenishment-2026-01-30.json) · [Experiment implementation](https://github.com/vmtl/ghost-warehouse/tree/db80ab2f6de751e54c69c2ce5b9891a76ec47e24)
-
-### 4. Pipeline reliability and performance engineering
-
-The deterministic replay experiment matched twelve normalized business fingerprints. A separate accelerated historical replay integration passed 700 reconciliation checks with zero failures and 163 automated tests; it used batch database operations, indexing and reduced round trips. The accelerated-only integration did not run a contemporaneous baseline and therefore does not establish an end-to-end speedup.
-
-[Deterministic replay evidence](docs/evidence/deterministic-replay-2025-12-01.json) · [Accelerated integration evidence](https://github.com/vmtl/ghost-warehouse/blob/1220fc86e5aeeedde4b06929180768be730f3b3c/docs/evidence/annual-performance-approved.json) · [Workflow runs](https://github.com/vmtl/ghost-warehouse/actions)
-
-### 5. Inventory control and financial analytics
-
-Inventory auditing separates system quantities from independently observed physical counts. An isolated ICQA integration produced 25 planned cycle count assignments; no physical inventory accuracy improvement is claimed. The optimized December simulation produced $7.03M in modeled revenue, $2.42M gross profit and approximately 34.44% gross margin. These are synthetic results, not realized company performance.
-
-[ICQA integration evidence](docs/evidence/icqa-integration-2025-12-01.json) · [Financial model](docs/financial-model.md)
+[Browser screenshots from the passed pre-masthead checkpoint](https://github.com/vmtl/ghost-warehouse/actions/runs/47369790597/artifacts/15859074052) (44 initial-viewport screenshots; GitHub sign-in and retention apply). [Screenshot review guide](docs/portfolio/local-review.md#browser-review-and-screenshots) explains how to regenerate current captures. The latest branding is not shown in that older artifact.
 
 ## Architecture
 
 ```mermaid
-flowchart TD
-    A[Deterministic Python simulation] --> B[Neon PostgreSQL operational schema]
-    B --> C[Inventory movement ledger and transaction records]
-    C --> D[SQL reporting views and reconciliation]
-    D --> E[Next.js / TypeScript dashboards]
-    E --> F[Vercel application]
-    C -. isolated analytical development .-> G[Dimensional facts and dimensions]
-    G --> H[ETL validation and analytical snapshots]
-    I[GitHub Actions] --> A
-    I --> D
-    D --> J[Archived experiment evidence]
+flowchart LR
+  A[Python simulation] --> B[PostgreSQL operational transactions]
+  B --> C[Inventory movement ledger]
+  C --> D[SQL reporting and reconciliation]
+  C -. isolated development .-> E[Dimensional warehouse and ETL]
+  E --> F[Quality rules and lineage]
+  D --> G[Archived research evidence]
+  F --> G
+  G --> H[Static Next.js workspaces]
+  D --> I[Separate live database routes]
+  J[GitHub Actions validation] --> G
+  J --> H
 ```
 
-| Layer | Technology and responsibilities |
+The ledger is the authoritative quantity source. Historical operating days use independent transactions and replay coordination. The archive path uses preserved, version-controlled JSON and pure browser calculations; it does not require a live PostgreSQL session. The dimensional model and replay performance implementations are preserved on pinned development checkpoints rather than represented as active production ETL.
+
+[Detailed architecture and data boundaries](docs/portfolio/architecture.md)
+
+## Technical capabilities
+
+| Discipline | Evidence of implementation |
 | --- | --- |
-| Simulation and orchestration | Python, deterministic demand, GitHub Actions |
-| Database | PostgreSQL / Neon, relational constraints, inventory ledger, transactional operations |
-| Analytical modeling | SQL views, reconciliation, dimensional modeling in a separate development branch |
-| Application | Next.js, TypeScript, React, node-postgres |
-| Deployment and validation | Vercel, GitHub, Python unittest, CI |
+| Data engineering | Relational constraints, fact/dimension grains, SCD 1/2 design, incremental watermarks, lineage, reconciliation |
+| Data analytics | SQL aggregations, inventory snapshots, matched KPI comparisons, daily drill-down and CSV |
+| Applied data science | Chronological evaluation design, moving averages, pooled linear model, Croston/SBA/TSB, policy selection |
+| Business intelligence | Operational and financial scorecards, procurement exposure, modeled cost sensitivity |
+| Software engineering | Python, TypeScript, React, Next.js, GitHub Actions, automated regression and browser acceptance |
 
-The inventory movement ledger is the authoritative quantity source. Historical operating days use independent transactions and replay coordination to support recovery from interrupted runs.
+**Stack:** Python 3.11 · PostgreSQL / Neon · SQL · Next.js 16 · React 19 · TypeScript · node-postgres · GitHub Actions · Playwright · Vercel.
 
-## Explore the implementation
+## Reproduce the archive locally
 
-The default branch contains the existing application, SQL reporting and archived evidence. More recent analytical and replay implementations are maintained in isolated branches; their evidence is linked above rather than presented as already integrated into production.
-
-| Area | Source |
-| --- | --- |
-| Web application | [app/](app/) · [lib/](lib/) |
-| Operational and reporting SQL | [sql/](sql/) |
-| Python automation | [scripts/](scripts/) |
-| Automated tests | [tests/](tests/) |
-| CI and workflow definitions | [.github/workflows/](.github/workflows/) |
-| Historical evidence | [docs/evidence/](docs/evidence/) |
-| Dimensional model | [Development checkpoint](https://github.com/vmtl/ghost-warehouse/tree/8f3513eb8aa8416b70b1d52693265b75866a720c) |
-| Replay performance | [Development checkpoint](https://github.com/vmtl/ghost-warehouse/tree/1220fc86e5aeeedde4b06929180768be730f3b3c) |
-
-The existing application includes inventory, fulfillment, procurement, workforce, financial intelligence, storage optimization, predictive and prescriptive analytics, data quality and engineering views. Its earlier case studies include [capacity optimization](https://ghost-warehouse.vercel.app/case-studies/capacity), [pipeline governance](https://ghost-warehouse.vercel.app/case-studies/governance) and [loss prevention](https://ghost-warehouse.vercel.app/case-studies/loss-prevention). These are separate synthetic rehearsals; calibrated exposure and hypothetical savings are not realized results.
-
-## Run and review locally
-
-Use Node.js 22 and an initialized non-production PostgreSQL database. Configure the database connection as an environment variable; never commit credentials.
+Use Node.js 22. From the release candidate checkout:
 
 ```bash
-npm install
-npm run typecheck
+npm install --no-audit --no-fund
 npm run build
-npm run dev
+npm run start -- --hostname 127.0.0.1 --port 3100
 ```
 
-Python tests can be run from the repository root:
+Open http://127.0.0.1:3100/ in a browser. No database credentials are needed for the archived routes listed above. See the [local review guide](docs/portfolio/local-review.md) for the exact branch, test commands, screenshot generation and Windows notes. Do not run historical simulation or database migrations against a production database.
 
-```bash
-python -m unittest discover -s tests
-```
+## Validation and provenance
 
-Some tests and reporting routes require a correctly initialized database. A complete clean-room setup covering all analytical dependencies has not yet been verified. The [historical foundation instructions](https://github.com/vmtl/ghost-warehouse/blob/8d0f2c2c0cb3e9a03a10a37654b6891fe2d2d288/README.md) preserve original schema, seeding and loader commands; they are not a complete deployment guide. Run experiments only in isolated non-production databases.
+- 954 selected numeric values across 106 scenario-day records matched the original receiving and replenishment archives at the evidence-audit checkpoint.
+- 28 distinct pinned source files and eight associated historical workflow runs were verified in that audit; these counts overlap with the library's 30 reference entries.
+- 32 analytical tests, Python regression, fulfillment pilot and production build passed at the prior release checkpoint. All 44 viewport checks and the interaction/runtime suite passed at commit `a0cdb10`.
+- The new scroll-collapsing masthead has additional browser acceptance assertions; final candidate validation and deployment are separate gates.
+- Archived research checks belong to different experiments and can include inherited history. They must not be added together as unique validations.
 
-## Current scope and limitations
+[CI workflows](.github/workflows/) · [Cross-workspace integrity tests](tests/evidence_integrity.test.mjs) · [Browser acceptance suite](tests/layout_review.mjs) · [Release candidate notes](docs/portfolio/release-v2.0.md)
 
-- Synthetic simulation results demonstrate methods and engineering capabilities, not real-world warehouse outcomes.
-- Forecasting is exploratory; intermittent demand, limited test dates and uncalibrated risk categories constrain interpretation.
-- Physical counts are not fabricated; inventory accuracy requires observed counts.
-- The dimensional warehouse and accelerated replay remain separately developed; full-year analytical materialization and production incremental refresh are not claimed.
-- The employer-facing homepage renders archived evidence without a live PostgreSQL connection. The operational dashboard at /operations and related database-backed routes require Neon availability.
+## Repository map
 
-## Professional context
+| Location | Purpose |
+| --- | --- |
+| [app/](app/) | Static analytical workspaces and separate live application |
+| [lib/](lib/) | Reporting and database integration |
+| [scripts/](scripts/) | Simulation and automation |
+| [sql/](sql/) | Operational schema and reporting |
+| [tests/](tests/) | Python and TypeScript verification |
+| [docs/evidence/](docs/evidence/) | Preserved historical evidence |
+| [docs/portfolio/](docs/portfolio/) | Employer guide, architecture, reproducibility and release notes |
 
-This project extends practical experience in warehouse operations, SQL, Python, automated reporting and business intelligence into an independently developed data platform. It is intended for data engineering, analytics, operations intelligence and supply chain analytics review.
+## Scope and limitations
 
-## Archived operations intelligence
+The simulation represents 2,500 SKUs, 8,000 locations (7,600 eligible active non-secure locations in the receiving comparison), 75 employees, 30 suppliers and 60 customers. Geometry and packaging assumptions are illustrative. Physical observations are absent in the one-day ICQA integration; count accuracy is unavailable. No per-model numerical forecasting leaderboard is preserved. Live incremental ETL, full annual materialization and live database-backed dashboards are outside this archive's release acceptance. Procurement commitments are not cash expenses; modeled operating income is not realized profit.
 
-The static `/archived-operations` route uses the verified experiment snapshot. Date filters, policy comparisons, nine metrics, daily drill-down and CSV exports run in the browser without Neon. Test the analytical functions with `node --experimental-strip-types --test tests/archive_dashboard.test.mjs`. Closing backlog is a point-in-time snapshot; receiving deferrals are cumulative repeated observations; the shipment-to-demand ratio is not cohort fulfillment.
+[Detailed prior development documentation](docs/portfolio/development-history.md) · [Financial model assumptions](docs/financial-model.md) · [Research evidence index](app/research-library/evidence-index.json)
+
+This project extends practical warehouse operations, reporting, SQL and Python experience into an independently developed data platform. It is designed for data analyst, BI analyst, data engineering, supply chain analytics and applied data science review.

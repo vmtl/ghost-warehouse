@@ -1,0 +1,357 @@
+{
+  "quality": [
+    {
+      "id": "order_lines",
+      "dimension": "Completeness",
+      "severity": "CRITICAL",
+      "description": "Order-line counts and ordered value match source"
+    },
+    {
+      "id": "shipment_lines",
+      "dimension": "Completeness",
+      "severity": "CRITICAL",
+      "description": "Shipment-line counts match source"
+    },
+    {
+      "id": "shipment_daily_financials",
+      "dimension": "Accuracy",
+      "severity": "CRITICAL",
+      "description": "Daily revenue and modeled cost reconcile"
+    },
+    {
+      "id": "inventory_movement_rows",
+      "dimension": "Completeness",
+      "severity": "CRITICAL",
+      "description": "Movement counts match source"
+    },
+    {
+      "id": "inventory_balance_by_location",
+      "dimension": "Accuracy",
+      "severity": "CRITICAL",
+      "description": "Ledger balances match by product and location"
+    },
+    {
+      "id": "purchase_lines",
+      "dimension": "Consistency",
+      "severity": "CRITICAL",
+      "description": "Purchase counts and commitments match source"
+    },
+    {
+      "id": "receipt_lines",
+      "dimension": "Consistency",
+      "severity": "CRITICAL",
+      "description": "Receipt counts and quantities match source"
+    },
+    {
+      "id": "pick_tasks",
+      "dimension": "Consistency",
+      "severity": "HIGH",
+      "description": "Picking counts and modeled minutes match source"
+    },
+    {
+      "id": "daily_operations",
+      "dimension": "Consistency",
+      "severity": "CRITICAL",
+      "description": "Daily operations match source"
+    },
+    {
+      "id": "product_dimension",
+      "dimension": "Completeness",
+      "severity": "HIGH",
+      "description": "Product dimension count matches source"
+    },
+    {
+      "id": "location_dimension",
+      "dimension": "Completeness",
+      "severity": "HIGH",
+      "description": "Location dimension count matches source"
+    },
+    {
+      "id": "customer_dimension",
+      "dimension": "Completeness",
+      "severity": "HIGH",
+      "description": "Customer dimension count matches source"
+    },
+    {
+      "id": "supplier_dimension",
+      "dimension": "Completeness",
+      "severity": "HIGH",
+      "description": "Supplier dimension count matches source"
+    },
+    {
+      "id": "employee_dimension",
+      "dimension": "Completeness",
+      "severity": "HIGH",
+      "description": "Employee dimension count matches source"
+    },
+    {
+      "id": "contiguous_versions",
+      "dimension": "Consistency",
+      "severity": "HIGH",
+      "description": "Historical dimension intervals are contiguous"
+    },
+    {
+      "id": "one_current_per_key",
+      "dimension": "Uniqueness",
+      "severity": "CRITICAL",
+      "description": "Exactly one current version per business key"
+    },
+    {
+      "id": "current_matches_observation",
+      "dimension": "Accuracy",
+      "severity": "HIGH",
+      "description": "Current version matches observed dimension"
+    },
+    {
+      "id": "snapshot_daily_totals",
+      "dimension": "Accuracy",
+      "severity": "CRITICAL",
+      "description": "Every completed date reconciles inventory, shipments and receipts"
+    },
+    {
+      "id": "snapshot_location_rows",
+      "dimension": "Accuracy",
+      "severity": "CRITICAL",
+      "description": "Location snapshots match reconstructed ledger"
+    },
+    {
+      "id": "snapshot_product_rows",
+      "dimension": "Accuracy",
+      "severity": "CRITICAL",
+      "description": "Product snapshots match dense product source"
+    },
+    {
+      "id": "product_snapshot_coverage",
+      "dimension": "Completeness",
+      "severity": "HIGH",
+      "description": "Every product has a snapshot for each operating date"
+    },
+    {
+      "id": "master_measure_validity",
+      "dimension": "Validity",
+      "severity": "HIGH",
+      "description": "Product cost and physical measures are valid"
+    },
+    {
+      "id": "watermark_alignment",
+      "dimension": "Timeliness",
+      "severity": "HIGH",
+      "description": "ETL checkpoint matches latest completed source date"
+    },
+    {
+      "id": "source_calendar",
+      "dimension": "Consistency",
+      "severity": "CRITICAL",
+      "description": "Source operating dates are contiguous, excluding Sundays"
+    },
+    {
+      "id": "fact_history_present",
+      "dimension": "Completeness",
+      "severity": "CRITICAL",
+      "description": "Historical operating data exists"
+    },
+    {
+      "id": "receipt_reference_match",
+      "dimension": "Referential integrity",
+      "severity": "CRITICAL",
+      "description": "Receipt product and supplier match purchase line and movement"
+    }
+  ],
+  "lineage": [
+    {
+      "target": "fact_order_line",
+      "grain": "order line",
+      "sources": [
+        "ghost.orders",
+        "ghost.order_lines"
+      ],
+      "eventDate": "Chicago placed date",
+      "transformation": "quantity times unit price; ordered demand, not revenue"
+    },
+    {
+      "target": "fact_shipment_line",
+      "grain": "shipped order line",
+      "sources": [
+        "ghost.orders",
+        "ghost.order_lines",
+        "ghost.fulfillment_events",
+        "ghost.products"
+      ],
+      "eventDate": "Chicago SHIPPED event date",
+      "transformation": "quantity times price and static modeled unit cost"
+    },
+    {
+      "target": "fact_inventory_movement",
+      "grain": "movement",
+      "sources": [
+        "ghost.inventory_movements"
+      ],
+      "eventDate": "Chicago movement date",
+      "transformation": "signed endpoints retained; quantity positive"
+    },
+    {
+      "target": "fact_purchase_line",
+      "grain": "purchase order line",
+      "sources": [
+        "ghost.purchase_orders",
+        "ghost.purchase_order_lines"
+      ],
+      "eventDate": "ordered_on",
+      "transformation": "quantity times purchase unit cost"
+    },
+    {
+      "target": "fact_receipt",
+      "grain": "receipt",
+      "sources": [
+        "ghost.inbound_receipts",
+        "ghost.purchase_order_lines"
+      ],
+      "eventDate": "Chicago receipt date",
+      "transformation": "supplier resolved from purchase line"
+    },
+    {
+      "target": "fact_pick_task",
+      "grain": "completed pick task",
+      "sources": [
+        "ghost.pick_tasks",
+        "ghost.orders",
+        "ghost.fulfillment_events"
+      ],
+      "eventDate": "Chicago shipment date",
+      "transformation": "modeled route and duration"
+    },
+    {
+      "target": "fact_daily_operations",
+      "grain": "operating day",
+      "sources": [
+        "ghost.daily_operations"
+      ],
+      "eventDate": "operating_date",
+      "transformation": "daily committed measures"
+    },
+    {
+      "target": "fact_inventory_location_daily",
+      "grain": "date / product / location",
+      "sources": [
+        "analytics.fact_inventory_movement",
+        "analytics.dim_product",
+        "analytics.fact_daily_operations"
+      ],
+      "eventDate": "operating date close",
+      "transformation": "signed cumulative movement balances; positive stock only"
+    },
+    {
+      "target": "fact_inventory_product_daily",
+      "grain": "date / product",
+      "sources": [
+        "analytics.fact_inventory_location_daily",
+        "analytics.fact_order_line",
+        "analytics.fact_shipment_line",
+        "analytics.fact_receipt",
+        "analytics.dim_product",
+        "ghost.financial_assumptions"
+      ],
+      "eventDate": "operating date close",
+      "transformation": "dense catalog, zero stock explicit, modeled carrying cost"
+    },
+    {
+      "target": "dimension_version",
+      "grain": "entity / business key / observation date",
+      "sources": [
+        "analytics.dim_product",
+        "analytics.dim_supplier",
+        "analytics.dim_location"
+      ],
+      "eventDate": "observed date, not retroactive",
+      "transformation": "SCD2 attribute change detection"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Inventory movement ledger",
+      "language": "SQL",
+      "source": "https://github.com/vmtl/ghost-warehouse/blob/a3d2bf7dbde53c2ed98f7dd20ef77b5c9802daa1/sql/001_schema.sql",
+      "description": "Signed receipt and issue endpoints reconstruct on-hand quantities at product/location grain. Orders are not stock movements.",
+      "code": "CREATE VIEW ghost.inventory_balance AS\nSELECT product_id, location_id, SUM(delta) AS on_hand\nFROM (SELECT product_id,to_location_id AS location_id,quantity::bigint AS delta FROM ghost.inventory_movements WHERE to_location_id IS NOT NULL\nUNION ALL SELECT product_id,from_location_id AS location_id,-quantity::bigint AS delta FROM ghost.inventory_movements WHERE from_location_id IS NOT NULL) m\nGROUP BY product_id,location_id;"
+    },
+    {
+      "title": "Category sales reporting",
+      "language": "SQL",
+      "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/027_dimensional_validation.sql",
+      "description": "Join shipped order lines to product dimensions; aggregate revenue, modeled COGS and gross profit by shipment date and category.",
+      "code": "CREATE VIEW analytics.sales_by_category_daily AS\nSELECT s.shipment_date_key,p.category_name,count(*) shipped_lines,sum(s.quantity) shipped_units,sum(s.revenue) revenue,sum(s.modeled_cogs) modeled_cogs,sum(s.revenue-s.modeled_cogs) modeled_gross_profit\nFROM analytics.fact_shipment_line s JOIN analytics.dim_product p USING(product_key) GROUP BY 1,2;"
+    },
+    {
+      "title": "SCD Type 2 history",
+      "language": "SQL",
+      "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/030_dimension_version_history.sql",
+      "description": "Store one active version per business key and close validity intervals when observed attributes change. Earlier history is not fabricated.",
+      "code": "CREATE TABLE analytics.dimension_version (\n version_key bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n entity_type text NOT NULL CHECK(entity_type IN ('product','supplier','location')),\n business_key bigint NOT NULL,\n attributes jsonb NOT NULL CHECK(jsonb_typeof(attributes)='object'),\n valid_from date NOT NULL,\n valid_to date,\n CHECK(valid_to IS NULL OR valid_to>valid_from),\n UNIQUE(entity_type,business_key,valid_from)\n);\nCREATE UNIQUE INDEX dimension_version_current_idx ON analytics.dimension_version(entity_type,business_key) WHERE valid_to IS NULL;\nCREATE INDEX dimension_version_lookup_idx ON analytics.dimension_version(entity_type,business_key,valid_from,valid_to);"
+    },
+    {
+      "title": "Incremental ETL checkpoint",
+      "language": "PL/pgSQL",
+      "source": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/033_incremental_etl.sql",
+      "description": "Load committed daily facts between exclusive previous watermark and inclusive new checkpoint; duplicate keys are ignored. Selected lines from a larger procedure.",
+      "code": " SELECT through_date INTO STRICT lo FROM analytics.etl_watermark WHERE pipeline_name='dimensional_daily' FOR UPDATE;\n INSERT INTO analytics.fact_daily_operations SELECT operating_date,opening_inventory,closing_inventory,opening_backlog,closing_backlog,new_orders,shipped_orders,shipped_units,units_received,units_deferred_receiving,purchase_orders_created,units_ordered,purchase_value FROM ghost.daily_operations WHERE operating_date > lo AND operating_date <= hi ON CONFLICT(date_key) DO NOTHING;\n IF hi>lo THEN UPDATE analytics.etl_watermark SET through_date=hi,updated_at=clock_timestamp() WHERE pipeline_name='dimensional_daily'; END IF;\n UPDATE analytics.etl_execution SET status=CASE WHEN hi=lo THEN 'NO_CHANGE' ELSE 'SUCCESS' END,finished_at=clock_timestamp(),loaded_counts=counts WHERE execution_id=run_key;"
+    },
+    {
+      "title": "Covering index",
+      "language": "SQL",
+      "source": "https://github.com/vmtl/ghost-warehouse/blob/1220fc86e5aeeedde4b06929180768be730f3b3c/sql/024_annual_order_line_index.sql",
+      "description": "Index order ID and line ID; include product and quantity for batch order-line lookup. The single-arm benchmark does not establish speedup.",
+      "code": "-- Tested in annual-performance-lab only. Apply to future annual branch after review.\nCREATE INDEX order_lines_order_id_line_idx ON ghost.order_lines (order_id,order_line_id) INCLUDE (product_id,quantity);"
+    },
+    {
+      "title": "Bounded historical replay",
+      "language": "Python",
+      "source": "https://github.com/vmtl/ghost-warehouse/blob/1220fc86e5aeeedde4b06929180768be730f3b3c/scripts/annual_replay.py",
+      "description": "Validate chronological checkpoint boundaries and reject no-progress continuation before producing a machine-readable batch result.",
+      "code": "def batch_result(before,after,through):\n    if through not in DAYS or tuple(before)!=DAYS[:len(before)] or tuple(after)!=DAYS[:len(after)]:\n        raise ValueError(\"Invalid annual result checkpoint\")\n    if len(after)<len(before) or (after and after[-1]>through):\n        raise ValueError(\"Unexpected annual result boundary\")\n    complete=bool(after and after[-1]==through)\n    committed=len(after)-len(before)\n    if not complete and committed==0:\n        raise RuntimeError(\"Annual batch made no progress; automatic continuation stopped\")\n    return {\"complete\":complete,\"committed\":committed,\"days\":len(after),\n            \"through\":after[-1].isoformat() if after else None,\n            \"target\":through.isoformat(),\"remaining\":DAYS.index(through)+1-len(after)}"
+    }
+  ],
+  "qualitySource": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/034_data_quality.sql",
+  "lineageSource": "https://github.com/vmtl/ghost-warehouse/blob/8f3513eb8aa8416b70b1d52693265b75866a720c/sql/031_etl_metadata.sql",
+  "performance": {
+    "source": "https://github.com/vmtl/ghost-warehouse/blob/1220fc86e5aeeedde4b06929180768be730f3b3c/docs/evidence/annual-performance-approved.json",
+    "checks": 700,
+    "failed": 0,
+    "tests": 163,
+    "timings": [
+      {
+        "date": "2025-12-31",
+        "seconds": 21.54
+      },
+      {
+        "date": "2026-01-01",
+        "seconds": 14.99
+      },
+      {
+        "date": "2026-01-02",
+        "seconds": 14.78
+      },
+      {
+        "date": "2026-01-03",
+        "seconds": 12.623
+      }
+    ],
+    "limitation": "Single-arm integration validation; no controlled end-to-end speedup or independent replay equivalence measurement."
+  },
+  "query": "SELECT scenario,\n       COUNT(*) AS operating_days,\n       SUM(orders) AS new_orders,\n       SUM(shipped) AS shipped_orders,\n       ROUND(100.0 * SUM(shipped) / NULLIF(SUM(orders), 0), 2) AS throughput_pct\nFROM archived_daily\nGROUP BY scenario\nORDER BY scenario;",
+  "results": [
+    {
+      "scenario": "control",
+      "operating_days": 26,
+      "new_orders": 10517,
+      "shipped_orders": 4983,
+      "throughput_pct": 47.38
+    },
+    {
+      "scenario": "optimized",
+      "operating_days": 26,
+      "new_orders": 10517,
+      "shipped_orders": 5681,
+      "throughput_pct": 54.02
+    }
+  ]
+}

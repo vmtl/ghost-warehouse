@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {metric,windowRows,change,csv} from '../app/receiving-intelligence/model.ts';
+const e=JSON.parse(readFileSync(new URL('../app/receiving-intelligence/receiving-evidence.json',import.meta.url),'utf8')),a=e.arms.control.daily,b=e.arms.optimized.daily;
+test('matched daily demand and audit counts',()=>{assert.equal(a.length,26);assert.equal(b.length,26);assert.equal(e.arms.control.auditPassed,608);assert.equal(e.arms.optimized.auditPassed,608);for(let i=0;i<a.length;i++){assert.equal(a[i].date,b[i].date);assert.ok(a[i].demandFingerprint);assert.equal(a[i].demandFingerprint,b[i].demandFingerprint);assert.equal(a[i].orders,b[i].orders);assert.equal(a[i].empty+a[i].occupied,7600);assert.equal(b[i].empty+b[i].occupied,7600);}});
+test('flow metrics reconcile to published experiment',()=>{assert.equal(metric(a,'received'),17406);assert.equal(metric(b,'received'),22501);assert.equal(metric(a,'deferred'),140536);assert.equal(metric(b,'deferred'),93244);assert.equal(metric(a,'shipped'),4983);assert.equal(metric(b,'shipped'),5681);assert.equal(change(0,1),null);assert.equal(change(null,1),null);});
+test('snapshot metrics and inclusive date range',()=>{assert.equal(metric(a,'empty'),1287);assert.equal(metric(b,'empty'),1991);assert.equal(metric(b,'overCapacity'),410);assert.equal(metric(b,'inventory'),14174);const x=windowRows(b,b[2].date,b[4].date);assert.equal(x.length,3);assert.equal(metric(x,'empty'),b[4].empty);assert.equal(metric([], 'inventory'),null);assert.deepEqual(windowRows(a,'2026-01-01','2025-12-01'),[]);});
+test('CSV contains both arms and selected dates',()=>{const s=csv(a.slice(0,2),b.slice(0,2));assert.equal(s.trim().split('\r\n').length,5);assert.ok(s.includes('control,2025-12-01'));assert.ok(s.includes('optimized,2025-12-02'));assert.ok(!s.includes('2025-12-03'));});
