@@ -1,9 +1,9 @@
 {
-  "version": "1.2",
+  "version": "1.3",
   "export_date": "2026-12-08",
-  "workbook": "Ghost_Warehouse_Executive_Operations_v1.2.xlsx",
-  "workbook_sha256": "ce347c1624810f7e8ce01b134c71c173416aa36d69f7ce86db31cf3f30ccbd3c",
-  "workbook_bytes": 59672,
+  "workbook": "Ghost_Warehouse_Executive_Operations_v1.3.xlsx",
+  "workbook_sha256": "793649048eee8037a238a992466ebd061526d78febfcd610f11040bac97725ef",
+  "workbook_bytes": 65709,
   "source_repository": "vmtl/ghost-warehouse-bi",
   "source_commit": "0ebd319fb56546ef29b57318d71f83222664e540",
   "source_directory": "data/public/v1/",
