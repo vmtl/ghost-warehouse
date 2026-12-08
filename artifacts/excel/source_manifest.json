@@ -1,0 +1,24 @@
+{
+  "version": "1.2",
+  "export_date": "2026-12-08",
+  "workbook": "Ghost_Warehouse_Executive_Operations_v1.2.xlsx",
+  "workbook_sha256": "ce347c1624810f7e8ce01b134c71c173416aa36d69f7ce86db31cf3f30ccbd3c",
+  "workbook_bytes": 59672,
+  "source_repository": "vmtl/ghost-warehouse-bi",
+  "source_commit": "0ebd319fb56546ef29b57318d71f83222664e540",
+  "source_directory": "data/public/v1/",
+  "observed_date_range": [
+    "2025-12-01",
+    "2026-01-30"
+  ],
+  "source_rows": {
+    "DimDate": 61,
+    "DimScenario": 4,
+    "FactDailyOperations": 106,
+    "FactInventorySnapshot": 106,
+    "FactFinancialPerformance": 106
+  },
+  "synthetic": true,
+  "external_connections": false,
+  "native_excel_acceptance": "pending"
+}
