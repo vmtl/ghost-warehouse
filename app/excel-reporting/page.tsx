@@ -23,7 +23,7 @@ export default function ExcelReporting() {
     <p style={{maxWidth:760,color:'#bbc9dc',fontSize:18}}>A standalone management reporting workbook that connects archived fulfillment evidence to interactive policy comparisons, performance targets and financial what-if analysis.</p>
     <p className="muted">Version {manifest.version} · Export {manifest.export_date} · Observations 2025-12-01 to 2026-01-30 · Native Excel acceptance pending</p>
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,190px),1fr))',gap:14,margin:'24px 0'}}>
-      {['13 worksheets','5 charts','383 source records','4 policy alternatives'].map(item=><div className="panel" key={item} style={{margin:0}}><strong>{item}</strong></div>)}
+      {['14 worksheets','5 charts','383 source records','4 policy alternatives'].map(item=><div className="panel" key={item} style={{margin:0}}><strong>{item}</strong></div>)}
     </div>
     <section className="panel">
       <h2>Download the workbook</h2>
@@ -37,6 +37,7 @@ export default function ExcelReporting() {
         {[
           ['Executive dashboard','Select a policy and compare throughput, backlog and modeled income.'],
           ['Daily trends','Explore operating-day financial and inventory records.'],
+          ['Daily diagnostics','Identify days missing illustrative targets, negative modeled income and successive backlog changes.'],
           ['Management scorecard','Adjust illustrative targets and inspect favorable or unfavorable variances.'],
           ['Financial what-if','Change revenue, operating costs and fixed expenses; explore a 25-case sensitivity matrix.']
         ].map(([title,detail])=><article key={title}><h3>{title}</h3><p>{detail}</p></article>)}
