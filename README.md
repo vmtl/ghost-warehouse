@@ -116,3 +116,7 @@ The simulation represents 2,500 SKUs, 8,000 locations (7,600 eligible active non
 [Detailed prior development documentation](docs/portfolio/development-history.md) · [Financial model assumptions](docs/financial-model.md) · [Research evidence index](app/research-library/evidence-index.json)
 
 This project extends practical warehouse operations, reporting, SQL and Python experience into an independently developed data platform. It is designed for data analyst, BI analyst, data engineering, supply chain analytics and applied data science review.
+
+## Offline Excel reporting
+
+[Executive Operations Intelligence](/app/excel-reporting/page.tsx) adds a standalone management scorecard, daily trends and financial what-if analysis. See [artifact documentation](artifacts/excel/README.md) and [source manifest](artifacts/excel/source_manifest.json). Workbook publication and native Microsoft Excel acceptance are separate release gates.

@@ -1,0 +1,11 @@
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+const root = new URL('../artifacts/excel/',import.meta.url);
+const manifest = JSON.parse(readFileSync(new URL('source_manifest.json',root),'utf8'));
+const path = fileURLToPath(new URL(manifest.workbook,root));
+const data = readFileSync(path);
+if(data.length !== manifest.workbook_bytes) throw Error('Workbook size differs from manifest');
+if(createHash('sha256').update(data).digest('hex') !== manifest.workbook_sha256) throw Error('Workbook checksum differs from manifest');
+if(data.subarray(0,4).toString('hex') !== '504b0304') throw Error('Not an XLSX ZIP container');
+console.log('Workbook integrity verified:',manifest.workbook,manifest.workbook_sha256);
