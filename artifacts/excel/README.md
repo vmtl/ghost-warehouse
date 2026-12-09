@@ -1,6 +1,6 @@
 # Ghost Warehouse — Executive Operations Intelligence (Excel)
  
-**Version:** 2.0 · **Export date:** 2026-12-09 · **Status:** review candidate, native Microsoft Excel acceptance pending.
+**Version:** 2.0 · **Export date:** 2026-12-09 · **Status:** owner-tested Excel desktop release; saved package integrity verified.
 
 The workbook is a self-contained, macro-free .xlsx export. It does not contact Neon, GitHub, or the web application when opened. All operational and financial data are synthetic. The export date is not the date of the underlying observations (2025-12-01 through 2026-01-30).
 
@@ -23,6 +23,6 @@ The binary review candidate must be uploaded unchanged as `Ghost_Warehouse_Execu
 
 Source: [published BI v1 extracts](https://github.com/vmtl/ghost-warehouse-bi/tree/0ebd319fb56546ef29b57318d71f83222664e540/data/public/v1). See [data dictionary](https://github.com/vmtl/ghost-warehouse-bi/blob/0ebd319fb56546ef29b57318d71f83222664e540/docs/data_dictionary.md). No live database changes are required.
 
-## v2.0 acceptance boundary
+## v2.0 acceptance evidence
 
-Includes backlog recovery, statistical analysis, exception priorities, Period Explorer, Pivot Analysis and Analyst Explorer. Native pivot, dynamic arrays and sparklines are present; the exported slicer cache is empty. Verify slicer behavior in Excel, or remove/repair it before release. Sheet protection and print setup are not implemented. Check dynamic formulas, pivot refresh, chart updates and period selection in desktop Excel. Any saved changes require recomputing the binary manifest before publishing.
+The owner recreated the Scenario slicer using desktop Excel, reported a clean reopen and verified the corrected Period Explorer and dynamic Analyst Explorer. VBA development utilities configured protection and print layouts, and the final workbook was saved as macro-free XLSX. Package inspection verified 24 worksheets, 12 charts, seven tables, one PivotTable, four native slicer items (receiving optimized selected), 23 protected sheets, 17 navigation links, 24 print areas, zero cached formula errors and all 128 ZIP entry checksums. Pivot Analysis is intentionally unprotected. Physical print output and every possible input combination have not been independently tested. Some internal text retains review-candidate wording. Any future saved changes require recomputing the manifest.
