@@ -1,5 +1,8 @@
 # Excel artifact changelog
 
+## 2.0 — 2026-12-09
+Adds inventory, capacity, financial performance, backlog planning, statistical analysis, exception ranking, period exploration, navigation, native pivot and dynamic analyst exploration. 24 worksheets, 12 charts, seven tables. Slicer cache is incomplete; native testing, protection and print setup remain outstanding.
+
 ## 1.3 — 2026-12-08
 Added Daily Diagnostics with five daily target checks, negative modeled income days and successive observed backlog changes. Guide now points to this repository. Native Excel acceptance pending.
 
