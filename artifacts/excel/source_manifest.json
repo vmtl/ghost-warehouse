@@ -2,8 +2,8 @@
   "version": "2.0",
   "export_date": "2026-12-09",
   "workbook": "Ghost_Warehouse_Executive_Operations_v2.0_Final.xlsx",
-  "workbook_sha256": "be142d5e249fff3ad22efb29571c24bb50aa45430f5b6242689416763579efa9",
-  "workbook_bytes": 131118,
+  "workbook_sha256": "ce1d310fbc360ccf280a5f900b9b6cf9d34e8fb92d89232d73d0714f356ef420",
+  "workbook_bytes": 250850,
   "source_repository": "vmtl/ghost-warehouse-bi",
   "source_commit": "0ebd319fb56546ef29b57318d71f83222664e540",
   "source_directory": "data/public/v1/",
@@ -20,13 +20,20 @@
   },
   "synthetic": true,
   "external_connections": false,
-  "native_excel_acceptance": "pending",
+  "native_excel_acceptance": "Owner reported clean reopen after slicer repair and successful Analyst Explorer and Period Explorer fixes; saved package inspected",
   "worksheet_count": 24,
   "chart_count": 12,
   "structured_table_count": 7,
   "known_limitations": [
-    "Exported slicer cache empty; native slicer compatibility unverified",
-    "Worksheet protection and native print setup not implemented",
-    "No native Microsoft Excel acceptance yet"
-  ]
+    "Synthetic historical evidence; planning assumptions are illustrative, not forecasts",
+    "Pivot Analysis is intentionally unprotected",
+    "Print layouts configured; physical print output not independently assessed",
+    "Some in-workbook text retains review-candidate wording"
+  ],
+  "workbook_git_blob": "45367bd98d3217c9ef9c041311b96b132d26b3bb",
+  "protected_worksheet_count": 23,
+  "print_area_count": 24,
+  "native_pivot_count": 1,
+  "slicer_policy_count": 4,
+  "navigation_link_count": 17
 }
